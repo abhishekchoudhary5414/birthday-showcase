@@ -14,6 +14,7 @@ export async function POST(req: NextRequest) {
     const file = formData.get('file') as File | null;
     const websiteId = String(formData.get('websiteId') || '');
     const caption = String(formData.get('caption') || '');
+    const folder = String(formData.get('folder') || '');
 
     if (!file || !websiteId) {
       return NextResponse.json({ error: 'File and websiteId are required' }, { status: 400 });
@@ -134,24 +135,27 @@ export async function POST(req: NextRequest) {
         url: publicImageUrl,
         source: 'GOOGLE_DRIVE',
         externalId: driveFile.id,
+        folder: folder || null,
       },
     });
 
-    const existingGallery =
-      ((website.draftContent as Record<string, unknown>)?.galleryImages as {
-        url: string;
-        caption?: string;
-      }[]) || [];
+    if (!folder || folder === 'gallery') {
+      const existingGallery =
+        ((website.draftContent as Record<string, unknown>)?.galleryImages as {
+          url: string;
+          caption?: string;
+        }[]) || [];
 
-    const updatedContent = {
-      ...(website.draftContent as Record<string, unknown>),
-      galleryImages: [...existingGallery, { url: publicImageUrl, caption }],
-    };
+      const updatedContent = {
+        ...(website.draftContent as Record<string, unknown>),
+        galleryImages: [...existingGallery, { url: publicImageUrl, caption }],
+      };
 
-    await prisma.website.update({
-      where: { id: website.id },
-      data: { draftContent: updatedContent as object },
-    });
+      await prisma.website.update({
+        where: { id: website.id },
+        data: { draftContent: updatedContent as object },
+      });
+    }
 
     return NextResponse.json({ media, url: publicImageUrl });
   } catch (err) {

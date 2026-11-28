@@ -23,7 +23,7 @@ export function PublicPhotosClient({
   backHref: string;
   photos: PhotoItem[];
 }) {
-  const isBarbie = themeSlug === 'barbie-princess';
+  const isBarbie = /barbie|princess/i.test(themeSlug);
   const accent = isBarbie ? '#d81b60' : '#2e7d32';
   const accentDark = isBarbie ? '#ad1457' : '#1b5e20';
   const pageBg = isBarbie
@@ -118,16 +118,65 @@ export function PublicPhotosClient({
                   transition: 'transform 0.2s ease',
                 }}
               >
-                <img
-                  src={photo.url}
-                  alt={photo.caption || 'Celebration photo'}
-                  style={{ width: '100%', height: 220, objectFit: 'cover', display: 'block' }}
-                />
-                {photo.caption && (
-                  <div style={{ padding: '12px 14px', fontSize: 13, fontWeight: 600, color: '#374151' }}>
-                    {photo.caption}
-                  </div>
+                {/\.(mp4|webm|mov|m4v)(\?|$)/i.test(photo.url) || /\.(mp4|webm|mov|m4v)$/i.test(photo.caption || '') ? (
+                  <video
+                    src={photo.url}
+                    controls
+                    style={{ width: '100%', height: 220, objectFit: 'cover', display: 'block', background: '#000' }}
+                  />
+                ) : (
+                  <img
+                    src={photo.url}
+                    alt={photo.caption || 'Celebration photo'}
+                    style={{ width: '100%', height: 220, objectFit: 'cover', display: 'block' }}
+                  />
                 )}
+                <div style={{ padding: '12px 14px' }}>
+                  {photo.caption && (
+                    <div style={{ fontSize: 13, fontWeight: 600, color: '#374151', marginBottom: 10, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      {photo.caption}
+                    </div>
+                  )}
+                  <div style={{ display: 'flex', gap: 8 }}>
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSelected(photo);
+                      }}
+                      style={{
+                        flex: 1,
+                        background: '#ffffff',
+                        color: accentDark,
+                        border: `1px solid ${cardBorder}`,
+                        borderRadius: 8,
+                        padding: '6px 10px',
+                        fontSize: 12,
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      👁 View
+                    </button>
+                    <a
+                      href={photo.url}
+                      download={photo.caption || 'celebration-media'}
+                      onClick={(e) => e.stopPropagation()}
+                      style={{
+                        flex: 1,
+                        textAlign: 'center',
+                        textDecoration: 'none',
+                        background: accent,
+                        color: '#ffffff',
+                        borderRadius: 8,
+                        padding: '6px 10px',
+                        fontSize: 12,
+                        fontWeight: 700,
+                      }}
+                    >
+                      ⬇ Download
+                    </a>
+                  </div>
+                </div>
               </div>
             ))}
           </div>
@@ -160,29 +209,56 @@ export function PublicPhotosClient({
               boxShadow: '0 20px 50px rgba(0,0,0,0.35)',
             }}
           >
-            <img
-              src={selected.url}
-              alt={selected.caption || 'Photo'}
-              style={{ width: '100%', maxHeight: '75vh', objectFit: 'contain', background: '#111827', display: 'block' }}
-            />
-            <div style={{ padding: '14px 18px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            {/\.(mp4|webm|mov|m4v)(\?|$)/i.test(selected.url) || /\.(mp4|webm|mov|m4v)$/i.test(selected.caption || '') ? (
+              <video
+                src={selected.url}
+                controls
+                autoPlay
+                style={{ width: '100%', maxHeight: '75vh', objectFit: 'contain', background: '#111827', display: 'block' }}
+              />
+            ) : (
+              <img
+                src={selected.url}
+                alt={selected.caption || 'Photo'}
+                style={{ width: '100%', maxHeight: '75vh', objectFit: 'contain', background: '#111827', display: 'block' }}
+              />
+            )}
+            <div style={{ padding: '14px 18px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
               <span style={{ fontWeight: 700, fontSize: 14, color: '#111827' }}>
                 {selected.caption || 'Celebration Photo'}
               </span>
-              <button
-                onClick={() => setSelected(null)}
-                style={{
-                  background: accent,
-                  color: '#ffffff',
-                  border: 'none',
-                  borderRadius: 8,
-                  padding: '6px 14px',
-                  fontWeight: 700,
-                  cursor: 'pointer',
-                }}
-              >
-                Close
-              </button>
+              <div style={{ display: 'flex', gap: 8 }}>
+                <a
+                  href={selected.url}
+                  download={selected.caption || 'celebration-media'}
+                  style={{
+                    textDecoration: 'none',
+                    background: '#ffffff',
+                    color: accentDark,
+                    border: `1px solid ${cardBorder}`,
+                    borderRadius: 8,
+                    padding: '6px 14px',
+                    fontSize: 13,
+                    fontWeight: 700,
+                  }}
+                >
+                  ⬇ Download
+                </a>
+                <button
+                  onClick={() => setSelected(null)}
+                  style={{
+                    background: accent,
+                    color: '#ffffff',
+                    border: 'none',
+                    borderRadius: 8,
+                    padding: '6px 14px',
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                  }}
+                >
+                  Close
+                </button>
+              </div>
             </div>
           </div>
         </div>

@@ -57,7 +57,7 @@ function QuizManager({
   saving: boolean;
   savedMsg: string;
 }) {
-  const isBarbie = website.theme.slug === 'barbie-princess';
+  const isBarbie = /barbie|princess/i.test(website.theme.slug);
   const themeAccent = isBarbie ? '#d81b60' : '#2e7d32';
   const themeSoftBorder = isBarbie ? 'rgba(216,27,96,0.2)' : 'rgba(46,125,50,0.2)';
   const existing = (website.draftContent?.quizQuestions as QuizQuestionItem[]) || [];
@@ -322,7 +322,7 @@ function QuizManager({
                       key={oIdx}
                       size="small"
                       label={opt}
-                      color={item.answer === oIdx ? 'success' : 'default'}
+                      color={item.answer === oIdx ? (isBarbie ? 'secondary' : 'success') : 'default'}
                       variant={item.answer === oIdx ? 'filled' : 'outlined'}
                     />
                   ))}

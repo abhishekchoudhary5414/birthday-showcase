@@ -33,5 +33,5 @@ export async function POST(
     data: { isConnected: false },
   });
 
-  return NextResponse.redirect(new URL('/admin/integrations', req.url));
+  return NextResponse.redirect(new URL('/admin/dashboard?tab=integrations', req.url));
 }

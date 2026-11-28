@@ -37,7 +37,7 @@ interface GuestRow {
 }
 
 function InvitationsManager({ website }: { website: WebsiteItem }) {
-  const isBarbie = website.theme.slug === 'barbie-princess';
+  const isBarbie = /barbie|princess/i.test(website.theme.slug);
   const themeAccent = isBarbie ? '#d81b60' : '#2e7d32';
   const themeDark = isBarbie ? '#ad1457' : '#1b5e20';
   const themeSoftBg = isBarbie ? 'rgba(216,27,96,0.06)' : 'rgba(46,125,50,0.06)';

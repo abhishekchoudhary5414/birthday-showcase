@@ -40,7 +40,7 @@ export default async function IntegrationsPage() {
   });
 
   const byProvider = Object.fromEntries(records.map((r) => [r.provider, r]));
-  const isBarbie = activeWebsite?.theme.slug === 'barbie-princess';
+  const isBarbie = /barbie|princess/i.test(activeWebsite?.theme.slug || '');
   const themeAccent = isBarbie ? '#d81b60' : '#2e7d32';
   const bannerGradient = isBarbie
     ? 'linear-gradient(135deg, #ad1457 0%, #d81b60 55%, #ec407a 100%)'
@@ -193,7 +193,7 @@ export default async function IntegrationsPage() {
                         size="small"
                         icon={isConnected ? <CheckCircleIcon sx={{ fontSize: 15 }} /> : undefined}
                         label={isConnected ? 'Connected' : 'Not Connected'}
-                        color={isConnected ? 'success' : 'default'}
+                        color={isConnected ? (isBarbie ? 'secondary' : 'success') : 'default'}
                         sx={{ fontWeight: 700 }}
                       />
                     </Stack>

@@ -27,7 +27,7 @@ export async function GET(
 
   const code = req.nextUrl.searchParams.get('code');
   if (!code) {
-    return NextResponse.redirect(new URL('/admin/integrations?error=missing_code', req.url));
+    return NextResponse.redirect(new URL('/admin/dashboard?tab=integrations&error=missing_code', req.url));
   }
 
   const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
@@ -52,7 +52,7 @@ export async function GET(
 
     const tokenData = await tokenRes.json();
     if (!tokenRes.ok || !tokenData.access_token) {
-      return NextResponse.redirect(new URL('/admin/integrations?error=oauth_failed', req.url));
+      return NextResponse.redirect(new URL('/admin/dashboard?tab=integrations&error=oauth_failed', req.url));
     }
 
     const userRes = await fetch('https://www.googleapis.com/oauth2/v2/userinfo', {
@@ -111,5 +111,5 @@ export async function GET(
     }
   }
 
-  return NextResponse.redirect(new URL('/admin/integrations?connected=1', req.url));
+  return NextResponse.redirect(new URL('/admin/dashboard?tab=integrations&connected=1', req.url));
 }

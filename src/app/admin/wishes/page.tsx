@@ -30,7 +30,7 @@ interface WishItem {
 }
 
 function WishesManager({ website }: { website: WebsiteItem }) {
-  const isBarbie = website.theme.slug === 'barbie-princess';
+  const isBarbie = /barbie|princess/i.test(website.theme.slug);
   const themeAccent = isBarbie ? '#d81b60' : '#2e7d32';
   const themeSoftBg = isBarbie ? 'rgba(216,27,96,0.08)' : 'rgba(46,125,50,0.08)';
   const themeSoftBorder = isBarbie ? 'rgba(216,27,96,0.2)' : 'rgba(46,125,50,0.2)';

@@ -85,7 +85,7 @@ async function compressImage(file: File, maxDim = 1600, quality = 0.82): Promise
 }
 
 function PhotoUploadsManager({ website }: { website: WebsiteItem }) {
-  const isBarbie = website.theme.slug === 'barbie-princess';
+  const isBarbie = /barbie|princess/i.test(website.theme.slug);
   const themeAccent = isBarbie ? '#d81b60' : '#2e7d32';
   const themeSoftBg = isBarbie ? 'rgba(216,27,96,0.06)' : '#f3f7f0';
   const themeSoftBorder = isBarbie ? 'rgba(216,27,96,0.2)' : '#e3eadf';

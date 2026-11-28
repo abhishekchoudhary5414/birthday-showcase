@@ -145,6 +145,14 @@ function EventDetailsForm({
     });
   }, [website.id, website.draftContent]);
 
+  const isBarbie = /barbie|princess/i.test(website.theme.slug);
+  const bannerGradient = isBarbie
+    ? 'linear-gradient(135deg, #ad1457 0%, #d81b60 60%, #ec407a 100%)'
+    : 'linear-gradient(135deg, #1b5e20 0%, #2e7d32 60%, #43a047 100%)';
+  const bannerShadow = isBarbie
+    ? '0 12px 28px rgba(216, 27, 96, 0.22)'
+    : '0 12px 28px rgba(46, 125, 50, 0.2)';
+
   return (
     <Stack spacing={3}>
       {savedMsg && <Alert severity="success" sx={{ borderRadius: 2.5 }}>{savedMsg}</Alert>}
@@ -154,9 +162,9 @@ function EventDetailsForm({
       <Card
         sx={{
           borderRadius: 4,
-          background: 'linear-gradient(135deg, #1b5e20 0%, #2e7d32 60%, #43a047 100%)',
+          background: bannerGradient,
           color: '#ffffff',
-          boxShadow: '0 12px 28px rgba(46, 125, 50, 0.2)',
+          boxShadow: bannerShadow,
         }}
       >
         <CardContent sx={{ p: { xs: 2.5, md: 3 } }}>
