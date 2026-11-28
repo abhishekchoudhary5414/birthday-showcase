@@ -5,27 +5,43 @@ import { Gift, CheckCircle, ExternalLink, Sparkles, Crown } from "lucide-react";
 import { GiftItem } from "@/lib/db";
 import { soundEffects } from "@/lib/soundEffects";
 
+const PREVIEW_GIFT_ITEMS: GiftItem[] = [
+  { id: 'p1', title: 'Royal Tiara Set', description: 'A sparkling tiara for the princess birthday star.', priceEstimate: '₹899', link: 'https://www.amazon.in/', imageUrl: '/themes/barbie/princess-aurelia.jpg', isReserved: false },
+  { id: 'p2', title: 'Enchanted Storybook', description: 'A beautiful storybook filled with magical adventures.', priceEstimate: '₹699', link: 'https://www.amazon.in/', imageUrl: '/themes/barbie/princess-cinderella.jpg', isReserved: false },
+  { id: 'p3', title: 'Princess Dress-Up Kit', description: 'A delightful dress-up set for imaginative play.', priceEstimate: '₹1,299', link: 'https://www.amazon.in/', imageUrl: '/themes/barbie/princess-ariel.jpg', isReserved: true, reservedBy: 'A Royal Friend' },
+  { id: 'p4', title: 'Crystal Jewelry Box', description: 'A keepsake box for treasured jewelry and memories.', priceEstimate: '₹1,499', link: 'https://www.amazon.in/', imageUrl: '/themes/barbie/princess-rapunzel.jpg', isReserved: false },
+  { id: 'p5', title: 'Royal Tea Party Set', description: 'An elegant pretend tea set for magical celebrations.', priceEstimate: '₹999', link: 'https://www.amazon.in/', imageUrl: '/themes/barbie/princess-belle.jpg', isReserved: false },
+  { id: 'p6', title: 'Magical Castle Building Set', description: 'Build a sparkling castle for the princess kingdom.', priceEstimate: '₹1,799', link: 'https://www.amazon.in/', imageUrl: '/themes/barbie/princess-aurora.jpg', isReserved: false },
+  { id: 'p7', title: 'Personalized Princess Frame', description: 'A keepsake photo frame for cherished birthday moments.', priceEstimate: '₹799', link: 'https://www.amazon.in/', imageUrl: '/themes/barbie/princess-moana.jpg', isReserved: false },
+];
+
 export default function GiftRegistrySection({
   websiteId,
   gifts: propGifts,
+  isPreview = false,
 }: {
   websiteId?: string;
   gifts?: GiftItem[];
+  isPreview?: boolean;
 } = {}) {
-  const [gifts, setGifts] = useState<GiftItem[]>(propGifts || []);
+  const [gifts, setGifts] = useState<GiftItem[]>(isPreview ? PREVIEW_GIFT_ITEMS : (propGifts || []));
   const [reservingGift, setReservingGift] = useState<GiftItem | null>(null);
   const [guestName, setGuestName] = useState("");
   const [guestEmail, setGuestEmail] = useState("");
   const [statusMessage, setStatusMessage] = useState("");
 
   useEffect(() => {
+    if (isPreview) {
+      setGifts(PREVIEW_GIFT_ITEMS);
+      return;
+    }
     if (propGifts) {
       setGifts(propGifts);
     }
-  }, [propGifts]);
+  }, [propGifts, isPreview]);
 
   const loadGifts = () => {
-    if (propGifts) return;
+    if (isPreview || propGifts) return;
     fetch("/api/public")
       .then((res) => res.json())
       .then((json) => {
@@ -45,6 +61,12 @@ export default function GiftRegistrySection({
   const handleReserveSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!reservingGift || !guestName.trim()) return;
+
+    if (isPreview) {
+      soundEffects.playMagicSparkle();
+      setStatusMessage("Preview mode — gift reservation is disabled.");
+      return;
+    }
 
     try {
       if (websiteId) {

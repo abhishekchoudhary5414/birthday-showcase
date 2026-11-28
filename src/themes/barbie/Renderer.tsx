@@ -135,7 +135,11 @@ export function BarbieRenderer({ content, websiteId, isPreview }: BarbieRenderer
           quizQuestions={content.quizQuestions as { q: string; a: string }[]}
         />
         <GallerySection />
-        <GiftRegistrySection websiteId={websiteId} gifts={content.gifts as any} />
+        <GiftRegistrySection
+          websiteId={websiteId}
+          gifts={content.gifts as any}
+          isPreview={isPreview}
+        />
         <WishWallSection />
         <RSVPSection websiteId={websiteId} />
         <LiveStreamSection />
