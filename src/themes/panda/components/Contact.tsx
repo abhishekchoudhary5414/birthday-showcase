@@ -3,7 +3,7 @@
 import styles from './Contact.module.css';
 
 import React, { useState, useEffect } from 'react';
-import { MapPin, Navigation, Phone, Mail, Clock, Car, Sparkles } from 'lucide-react';
+import { MapPin, Phone, Mail, Clock, Sparkles } from 'lucide-react';
 
 interface EventData {
   eventTitle?: string;
@@ -50,7 +50,6 @@ export const Contact: React.FC = () => {
 
   const hasVenue = Boolean(eventData.venueName && eventData.venueName.trim());
   const fullAddress = [eventData.venueName, eventData.venueAddress, eventData.venueCity].filter(Boolean).join(', ');
-  const googleMapsUrl = eventData.venueMapUrl || (fullAddress ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(fullAddress)}` : '#');
 
   return (
     <section id="contact" className={`section-wrapper ${styles['contact-section'] || 'contact-section'}`}>
@@ -108,31 +107,7 @@ export const Contact: React.FC = () => {
                     </p>
                   </div>
                 </div>
-
-                <div className={styles['venue-info-item']}>
-                  <Car className={styles['item-icon']} size={20} />
-                  <div>
-                    <h4 className={styles['info-title']}>Parking &amp; Strollers</h4>
-                    <p className={styles['info-desc']}>
-                      Complimentary guest parking and fully paved stroller-friendly ramps to the celebration area.
-                    </p>
-                  </div>
-                </div>
               </div>
-
-              {hasVenue && (
-                <div className={styles['venue-actions']}>
-                  <a
-                    href={googleMapsUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn-primary"
-                  >
-                    <Navigation size={18} />
-                    <span>Get Directions on Google Maps</span>
-                  </a>
-                </div>
-              )}
             </div>
 
             {/* Host Emergency Contacts */}
@@ -183,16 +158,6 @@ export const Contact: React.FC = () => {
                 <p style={{ color: '#4A6B52', maxWidth: '340px', fontSize: '0.92rem', marginBottom: '20px' }}>
                   {[eventData.venueAddress, eventData.venueCity].filter(Boolean).join(', ')}
                 </p>
-                <a
-                  href={googleMapsUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn-primary"
-                  style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}
-                >
-                  <Navigation size={18} />
-                  <span>Open in Google Maps</span>
-                </a>
               </div>
             ) : (
               <div style={{ padding: '40px 24px', textAlign: 'center', background: '#F8FAF7', borderRadius: '14px', border: '1.5px dashed #DCE8D2', minHeight: '320px', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center' }}>

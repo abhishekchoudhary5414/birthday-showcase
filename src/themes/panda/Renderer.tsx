@@ -102,7 +102,7 @@ export function PandaRenderer({ content, websiteId, isPreview }: PandaRendererPr
       />
       <About />
       <Timeline />
-      <Gallery />
+      <Gallery websiteId={websiteId} />
       <RSVP websiteId={websiteId} />
       <GiftRegistry limit={4} showAllLink={true} />
       <Games

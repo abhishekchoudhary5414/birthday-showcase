@@ -14,6 +14,25 @@ export async function GET(req: NextRequest) {
       });
 
   const c = (site?.publishedContent as Record<string, unknown>) || {};
+
+  const timelineSections = site
+    ? await prisma.timelineSection.findMany({
+        where: { websiteId: site.id },
+        orderBy: { sortOrder: 'asc' },
+        include: { photos: { orderBy: { sortOrder: 'asc' }, take: 1 } },
+      })
+    : [];
+
+  const databaseTimeline = timelineSections.map((section) => ({
+    id: section.id,
+    month: section.month,
+    date: section.date || '',
+    title: section.title,
+    description: section.description || '',
+    tag: section.tag || '',
+    imageUrl: section.photos[0]?.imageUrl || '',
+  }));
+
   return NextResponse.json({
     event: {
       childName: c.childName || c.celebrantName || 'Birthday Star',
@@ -33,6 +52,12 @@ export async function GET(req: NextRequest) {
       dressCode:
         c.dressCode ||
         'Pastel forest tones, sage, cream, or your cutest panda-inspired accents!',
+      timeline:
+        databaseTimeline.length > 0
+          ? databaseTimeline
+          : Array.isArray(c.timeline)
+          ? c.timeline
+          : [],
     },
   });
 }

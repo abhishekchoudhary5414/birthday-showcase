@@ -102,7 +102,7 @@ export function IntegrationsSection() {
                     <Typography variant="body2" color="text.secondary">
                       {p.desc}
                     </Typography>
-                    {conn?.accountEmail && (
+                    {isConnected && conn?.accountEmail && (
                       <Typography variant="caption" color="primary" display="block" mt={1}>
                         Account: {conn.accountEmail}
                       </Typography>

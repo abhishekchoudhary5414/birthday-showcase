@@ -59,17 +59,17 @@ enum EmailStatus {
 }
 
 model User {
-  id           String   @id @default(cuid())
-  email        String   @unique
-  name         String
-  passwordHash String?
+  id                 String   @id @default(cuid())
+  email              String   @unique
+  name               String
+  passwordHash       String?
   role               UserRole @default(CUSTOMER)
   isActive           Boolean  @default(false)
   mustChangePassword Boolean  @default(false)
   selectedWebsiteId  String?
   customerSlug       String   @unique
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
 
   activationTokens ActivationToken[]
   orders           Order[]
@@ -114,9 +114,11 @@ model Theme {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
-  orders    Order[]
-  purchases ThemePurchase[]
-  websites  Website[]
+  orders            Order[]
+  purchases         ThemePurchase[]
+  websites          Website[]
+  timelineTemplates ThemeTimelineTemplate[]
+  galleryTemplates  ThemeGalleryTemplate[]
 
   @@index([slug])
 }
@@ -193,13 +195,17 @@ model Website {
   createdAt        DateTime      @default(now())
   updatedAt        DateTime      @updatedAt
 
-  user      User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
-  theme     Theme                 @relation(fields: [themeId], references: [id])
-  media     Media[]
-  guests    Guest[]
-  wishes    Wish[]
-  quizAttempts QuizAttempt[]
-  redirects WebsiteSlugRedirect[]
+  user                 User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  theme                Theme                 @relation(fields: [themeId], references: [id])
+  media                Media[]
+  guests               Guest[]
+  wishes               Wish[]
+  timelineSections     TimelineSection[]
+  timelinePhotos       TimelinePhoto[]
+  gallerySections      GallerySection[]
+  galleryPhotos        GalleryPhoto[]
+  websiteSlugRedirects WebsiteSlugRedirect[]
+  quizAttempts         QuizAttempt[]
 
   @@unique([userId, themeId, slug])
   @@index([userId])
@@ -264,17 +270,17 @@ model OAuthIntegration {
 }
 
 model Guest {
-  id         String     @id @default(cuid())
-  websiteId  String
-  name       String
-  email      String?
-  phone      String?
+  id             String     @id @default(cuid())
+  websiteId      String
+  name           String
+  email          String?
+  phone          String?
   rsvpStatus     RsvpStatus @default(PENDING)
   guestCount     Int        @default(1)
   dietPreference String?
   message        String?
-  createdAt  DateTime   @default(now())
-  updatedAt  DateTime   @updatedAt
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
 
   website Website @relation(fields: [websiteId], references: [id], onDelete: Cascade)
 
@@ -343,4 +349,111 @@ model ActivityLog {
 
   @@index([userId])
   @@index([createdAt])
+}
+
+model ThemeTimelineTemplate {
+  id          String   @id @default(cuid())
+  themeId     String
+  month       String
+  date        String?
+  title       String
+  description String?
+  tag         String?
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  theme Theme @relation(fields: [themeId], references: [id], onDelete: Cascade)
+
+  @@index([themeId])
+  @@index([themeId, sortOrder])
+}
+
+model ThemeGalleryTemplate {
+  id        String   @id @default(cuid())
+  themeId   String
+  title     String
+  caption   String?
+  imageUrl  String?
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  theme Theme @relation(fields: [themeId], references: [id], onDelete: Cascade)
+
+  @@index([themeId])
+  @@index([themeId, sortOrder])
+}
+
+model TimelineSection {
+  id          String   @id @default(cuid())
+  websiteId   String
+  month       String
+  date        String?
+  title       String
+  description String?
+  tag         String?
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  website Website         @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+  photos  TimelinePhoto[]
+
+  @@index([websiteId])
+  @@index([websiteId, sortOrder])
+}
+
+model TimelinePhoto {
+  id         String   @id @default(cuid())
+  websiteId  String
+  sectionId  String?
+  fileName   String?
+  imageUrl   String
+  externalId String?
+  caption    String?
+  sortOrder  Int      @default(0)
+  createdAt  DateTime @default(now())
+
+  website Website          @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+  section TimelineSection? @relation(fields: [sectionId], references: [id], onDelete: SetNull)
+
+  @@index([websiteId])
+  @@index([sectionId])
+  @@index([websiteId, sortOrder])
+}
+
+model GallerySection {
+  id          String   @id @default(cuid())
+  websiteId   String
+  badge       String   @default("Memories in the Bamboo Forest")
+  title       String   @default("Photo & Video Gallery")
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  website Website        @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+  photos  GalleryPhoto[]
+
+  @@unique([websiteId])
+}
+
+model GalleryPhoto {
+  id         String   @id @default(cuid())
+  websiteId  String
+  sectionId  String?
+  title      String?
+  caption    String?
+  imageUrl   String
+  mediaType  String   @default("PHOTO")
+  externalId String?
+  sortOrder  Int      @default(0)
+  createdAt  DateTime @default(now())
+
+  website Website         @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+  section GallerySection? @relation(fields: [sectionId], references: [id], onDelete: SetNull)
+
+  @@index([websiteId])
+  @@index([sectionId])
+  @@index([websiteId, sortOrder])
 }

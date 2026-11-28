@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, createContext, useContext } from 'react';
+import React, { useEffect, useState, createContext, useContext } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import EventDetailsPage from '@/app/admin/event-details/page';
@@ -77,8 +77,8 @@ export function AdminShell({
   websiteOptions = [],
   selectedWebsiteId = '',
 }: AdminShellProps) {
-  const [activeSection, setActiveSection] = useState('overview');
   const router = useRouter();
+  const [activeSection, setActiveSection] = useState('overview');
   const [mobileOpen, setMobileOpen] = useState(false);
   const [desktopOpen, setDesktopOpen] = useState(true);
   const drawerWidth = desktopOpen ? DRAWER_WIDTH : 72;
@@ -104,20 +104,20 @@ export function AdminShell({
   });
 
   const navItems = [
-    { label: 'Overview', key: 'overview', href: '/admin/dashboard', icon: <DashboardIcon /> },
-    { label: 'Connect Accounts', key: 'integrations', href: '/admin/dashboard?section=integrations', icon: <ExtensionIcon /> },
-    { label: 'Event Details', key: 'event-details', href: '/admin/dashboard?section=event-details', icon: <EventNoteIcon /> },
-    { label: 'Guest List', key: 'guests', href: '/admin/dashboard?section=guests', icon: <PeopleIcon /> },
-    { label: 'RSVP Management', key: 'rsvp', href: '/admin/dashboard?section=rsvp', icon: <HowToRegIcon /> },
-    { label: 'Gift Registry', key: 'gifts', href: '/admin/dashboard?section=gifts', icon: <CardGiftcardIcon /> },
-    { label: 'Live Streaming', key: 'livestream', href: '/admin/dashboard?section=livestream', icon: <VideocamIcon /> },
-    { label: 'Email Invitations', key: 'invitations', href: '/admin/dashboard?section=invitations', icon: <EmailOutlinedIcon /> },
-    { label: 'Birthday Wishes', key: 'wishes', href: '/admin/dashboard?section=wishes', icon: <FavoriteIcon /> },
-    { label: 'Birthday Quiz', key: 'quiz', href: '/admin/dashboard?section=quiz', icon: <SportsEsportsIcon /> },
-    { label: 'Timeline Photos', key: 'timeline', href: '/admin/dashboard?section=timeline', icon: <CollectionsBookmarkIcon /> },
-    { label: 'Gallery Management', key: 'gallery', href: '/admin/dashboard?section=gallery', icon: <PhotoLibraryIcon /> },
-    { label: 'Photo Uploads', key: 'media', href: '/admin/dashboard?section=media', icon: <CloudUploadIcon /> },
-    { label: 'Settings', key: 'settings', href: '/admin/dashboard?section=settings', icon: <SettingsIcon /> },
+    { label: 'Overview', key: 'overview', icon: <DashboardIcon /> },
+    { label: 'Connect Accounts', key: 'integrations', icon: <ExtensionIcon /> },
+    { label: 'Event Details', key: 'event-details', icon: <EventNoteIcon /> },
+    { label: 'Guest List', key: 'guests', icon: <PeopleIcon /> },
+    { label: 'RSVP Management', key: 'rsvp', icon: <HowToRegIcon /> },
+    { label: 'Gift Registry', key: 'gifts', icon: <CardGiftcardIcon /> },
+    { label: 'Live Streaming', key: 'livestream', icon: <VideocamIcon /> },
+    { label: 'Email Invitations', key: 'invitations', icon: <EmailOutlinedIcon /> },
+    { label: 'Birthday Wishes', key: 'wishes', icon: <FavoriteIcon /> },
+    { label: 'Birthday Quiz', key: 'quiz', icon: <SportsEsportsIcon /> },
+    { label: 'Timeline Photos', key: 'timeline', icon: <CollectionsBookmarkIcon /> },
+    { label: 'Gallery Management', key: 'gallery', icon: <PhotoLibraryIcon /> },
+    { label: 'Photo Uploads', key: 'media', icon: <CloudUploadIcon /> },
+    { label: 'Settings', key: 'settings', icon: <SettingsIcon /> },
   ];
 
   const handleLogout = async () => {
@@ -173,7 +173,9 @@ export function AdminShell({
               selected={active}
               onClick={() => {
                 setActiveSection(item.key);
+                window.localStorage.setItem('admin_active_section', item.key);
                 setMobileOpen(false);
+                router.push('/admin/dashboard');
               }}
               sx={{
                 borderRadius: 2.5,
@@ -212,6 +214,15 @@ export function AdminShell({
       </Box>
     </Box>
   );
+
+  useEffect(() => {
+    const savedSection = window.localStorage.getItem('admin_active_section');
+    if (savedSection) setActiveSection(savedSection);
+  }, []);
+
+  useEffect(() => {
+    window.localStorage.setItem('admin_active_section', activeSection);
+  }, [activeSection]);
 
   return (
     <AdminShellContext.Provider value={true}>

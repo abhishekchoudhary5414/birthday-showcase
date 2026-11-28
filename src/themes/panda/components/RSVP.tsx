@@ -52,7 +52,6 @@ export const RSVP: React.FC<{ websiteId?: string }> = ({ websiteId }) => {
     guestsCount?: number;
     message: string;
   } | null>(null);
-  const [showCountdown, setShowCountdown] = useState<number>(3);
 
   const [eventData, setEventData] = useState<{
     eventTitle?: string;
@@ -127,7 +126,7 @@ export const RSVP: React.FC<{ websiteId?: string }> = ({ websiteId }) => {
 
         // If email was provided in URL query, check if an RSVP already exists in the database
         if (cleanEmail) {
-          fetch(`/api/rsvp?email=${encodeURIComponent(cleanEmail)}`)
+          fetch(`/api/rsvp?websiteId=${encodeURIComponent(websiteId || '')}&email=${encodeURIComponent(cleanEmail)}`)
             .then((res) => res.json())
             .then((data) => {
               if (data && data.exists && data.rsvp) {
@@ -150,25 +149,6 @@ export const RSVP: React.FC<{ websiteId?: string }> = ({ websiteId }) => {
       console.error('Error parsing RSVP prefill query params:', err);
     }
   }, []);
-
-  // 3-second countdown timer to transition from existing RSVP notification to RSVP form
-  useEffect(() => {
-    if (!existingStatusBanner) return;
-
-    setShowCountdown(3);
-    const interval = setInterval(() => {
-      setShowCountdown((prev) => {
-        if (prev <= 1) {
-          clearInterval(interval);
-          setExistingStatusBanner(null);
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-
-    return () => clearInterval(interval);
-  }, [existingStatusBanner]);
 
   // Check if previously submitted locally (only if no query params were provided)
   useEffect(() => {
@@ -449,43 +429,6 @@ export const RSVP: React.FC<{ websiteId?: string }> = ({ websiteId }) => {
                 >
                   {existingStatusBanner.message}
                 </p>
-
-                {/* 3-Second Countdown Progress Bar */}
-                <div
-                  style={{
-                    background: '#ffffff',
-                    border: '1px solid #e2e8f0',
-                    borderRadius: '14px',
-                    padding: '12px 18px',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '10px',
-                    fontSize: '0.84rem',
-                    color: '#64748b',
-                    fontWeight: 600,
-                  }}
-                >
-                  <Sparkles size={16} color="#789B63" />
-                  <span>Loading RSVP form in <strong>{showCountdown} second{showCountdown === 1 ? '' : 's'}</strong>...</span>
-                </div>
-
-                <div style={{ marginTop: '16px' }}>
-                  <button
-                    type="button"
-                    onClick={() => setExistingStatusBanner(null)}
-                    style={{
-                      background: 'none',
-                      border: 'none',
-                      color: '#294B35',
-                      fontWeight: 700,
-                      fontSize: '0.86rem',
-                      cursor: 'pointer',
-                      textDecoration: 'underline',
-                    }}
-                  >
-                    Open RSVP form right now →
-                  </button>
-                </div>
               </div>
             ) : submittedRSVP ? (
               <div className={styles['rsvp-success-state']}>
@@ -579,6 +522,29 @@ export const RSVP: React.FC<{ websiteId?: string }> = ({ websiteId }) => {
                       placeholder="jessica@example.com"
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                      onBlur={async () => {
+                        const email = formData.email.trim();
+                        if (!email || !websiteId || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return;
+
+                        try {
+                          const res = await fetch(`/api/rsvp?websiteId=${encodeURIComponent(websiteId)}&email=${encodeURIComponent(email.toLowerCase())}`);
+                          const data = await res.json();
+                          if (data?.exists && data.rsvp) {
+                            const attending = data.rsvp.attending === 'yes';
+                            setExistingStatusBanner({
+                              attending: attending ? 'yes' : 'no',
+                              fullName: data.rsvp.full_name || formData.fullName || 'Dear Guest',
+                              email,
+                              guestsCount: data.rsvp.guests_count || 1,
+                              message: attending
+                                ? `Warm greetings, ${data.rsvp.full_name}! This email is already confirmed with ${data.rsvp.guests_count || 1} guest(s). Your RSVP is already on the guest list.`
+                                : `Thank you, ${data.rsvp.full_name}! This email is already recorded as unable to attend.`,
+                            });
+                          }
+                        } catch (error) {
+                          console.error('RSVP email lookup error:', error);
+                        }
+                      }}
                     />
                     {errors.email && <span className={styles['error-text']}>{errors.email}</span>}
                   </div>

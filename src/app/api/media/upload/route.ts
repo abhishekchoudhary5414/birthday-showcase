@@ -50,7 +50,16 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const accessToken = decryptToken(driveConn.encryptedAccessToken);
+    let accessToken: string;
+    try {
+      accessToken = decryptToken(driveConn.encryptedAccessToken);
+    } catch (err) {
+      console.error('Drive token decryption error:', err);
+      return NextResponse.json(
+        { error: 'Google Drive credentials need to be reconnected.', reconnectRequired: true },
+        { status: 409 }
+      );
+    }
     const arrayBuffer = await file.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
 
@@ -87,8 +96,18 @@ export async function POST(req: NextRequest) {
 
     const driveFile = await uploadRes.json();
     if (!uploadRes.ok || !driveFile.id) {
+      if (uploadRes.status === 401) {
+        await prisma.oAuthIntegration.update({
+          where: { id: driveConn.id },
+          data: { isConnected: false },
+        });
+        return NextResponse.json(
+          { error: 'Google Drive account is not connected or expired. Please connect in Connect Accounts.' },
+          { status: 401 }
+        );
+      }
       return NextResponse.json(
-        { error: driveFile.error?.message || 'Google Drive upload failed (token may be expired)' },
+        { error: driveFile.error?.message || 'Google Drive upload failed' },
         { status: 502 }
       );
     }

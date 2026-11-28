@@ -14,7 +14,8 @@ import {
   CircularProgress,
 } from '@mui/material';
 import CloudUploadIcon from '@mui/icons-material/CloudUpload';
-import AddIcon from '@mui/icons-material/Add';
+import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
+import IconButton from '@mui/material/IconButton';
 import { WebsiteModuleShell, WebsiteItem } from '@/components/admin/WebsiteModuleShell';
 
 async function compressImage(file: File, maxDim = 1600, quality = 0.8): Promise<File> {
@@ -61,8 +62,10 @@ function GalleryManager({
   savedMsg: string;
 }) {
   const existing = (website.draftContent?.galleryImages as { url: string; caption: string }[]) || [];
-  const [images, setImages] = useState(existing);
-  const [url, setUrl] = useState('');
+  const badge = 'Memories in the Bamboo Forest';
+  const title = 'Photo & Video Gallery';
+  const description = '';
+  const [images, setImages] = useState(existing.slice(0, 8));
   const [caption, setCaption] = useState('');
   const [uploading, setUploading] = useState(false);
   const [uploadStatus, setUploadStatus] = useState('');
@@ -71,6 +74,13 @@ function GalleryManager({
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+
+    if (images.length >= 8) {
+      setUploadError('Maximum 8 gallery images are allowed.');
+      e.target.value = '';
+      return;
+    }
+
     setUploading(true);
     setUploadError('');
     setUploadStatus('Compressing image...');
@@ -96,8 +106,31 @@ function GalleryManager({
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Upload failed');
 
-      setImages((prev) => [...prev, { url: data.url, caption }]);
+      const updated = [...images, { url: data.url, caption }].slice(0, 8);
+      setImages(updated);
       setCaption('');
+
+      const galleryResponse = await fetch('/api/gallery', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          websiteId: website.id,
+          section: { badge, title, description },
+          photos: updated.map((image) => ({
+            title: image.caption,
+            caption: image.caption,
+            imageUrl: image.url,
+            mediaType: 'PHOTO',
+          })),
+        }),
+      });
+      const galleryData = await galleryResponse.json();
+      if (!galleryResponse.ok) throw new Error(galleryData.error || 'Failed to save gallery');
+
+      await saveDraftPatch({
+        gallerySection: { badge, title, description },
+        galleryImages: updated,
+      });
       setUploadStatus('Compressed & uploaded to Google Drive!');
     } catch (err: unknown) {
       setUploadError(err instanceof Error ? err.message : 'Upload failed');
@@ -107,13 +140,57 @@ function GalleryManager({
     }
   };
 
-  const handleAddUrl = async () => {
-    if (!url.trim()) return;
-    const updated = [...images, { url, caption }];
-    setImages(updated);
-    setUrl('');
-    setCaption('');
-    await saveDraftPatch({ galleryImages: updated });
+  const handleDeleteImage = async (index: number) => {
+    const imageToDelete = images[index];
+    if (!imageToDelete) return;
+
+    const confirmed = window.confirm('Are you sure you want to delete this image?');
+    if (!confirmed) return;
+
+    setUploading(true);
+    setUploadError('');
+    setUploadStatus('Deleting image...');
+
+    try {
+      const res = await fetch('/api/media/delete', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ websiteId: website.id, imageUrl: imageToDelete.url }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Delete failed');
+
+      const updated = images.filter((_, i) => i !== index);
+      setImages(updated);
+
+      const galleryResponse = await fetch('/api/gallery', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          websiteId: website.id,
+          section: { badge, title, description },
+          photos: updated.map((image) => ({
+            title: image.caption,
+            caption: image.caption,
+            imageUrl: image.url,
+            mediaType: 'PHOTO',
+          })),
+        }),
+      });
+      const galleryData = await galleryResponse.json();
+      if (!galleryResponse.ok) throw new Error(galleryData.error || 'Failed to save gallery');
+
+      await saveDraftPatch({
+        gallerySection: { badge, title, description },
+        galleryImages: updated,
+      });
+      setUploadStatus('Image deleted successfully');
+    } catch (err: unknown) {
+      setUploadError(err instanceof Error ? err.message : 'Delete failed');
+      setUploadStatus('');
+    } finally {
+      setUploading(false);
+    }
   };
 
   return (
@@ -148,34 +225,13 @@ function GalleryManager({
         </CardContent>
       </Card>
 
-      <Card>
-        <CardContent>
-          <Typography variant="h6" fontWeight={700} mb={2}>
-            Or Add by Image URL
-          </Typography>
-          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
-            <TextField
-              label="Image URL"
-              value={url}
-              onChange={(e) => setUrl(e.target.value)}
-              fullWidth
-            />
-            <Button
-              variant="outlined"
-              startIcon={<AddIcon />}
-              disabled={saving}
-              onClick={handleAddUrl}
-            >
-              Add URL
-            </Button>
-          </Stack>
-        </CardContent>
-      </Card>
-
       <Grid container spacing={2}>
+        <Grid size={{ xs: 12 }}>
+          <Typography variant="subtitle1" fontWeight={800}>{images.length} / 8 gallery images</Typography>
+        </Grid>
         {images.map((img, idx) => (
           <Grid key={idx} size={{ xs: 12, sm: 6, md: 4 }}>
-            <Card>
+            <Card sx={{ position: 'relative' }}>
               <Box
                 component="img"
                 src={img.url}
@@ -184,6 +240,24 @@ function GalleryManager({
               />
               <CardContent>
                 <Typography variant="body2">{img.caption || 'Photo'}</Typography>
+                <IconButton
+                  size="small"
+                  aria-label={`Delete ${img.caption || 'gallery photo'}`}
+                  onClick={() => {
+                    if (window.confirm('Delete this gallery photo?')) handleDeleteImage(idx);
+                  }}
+                  sx={{
+                    position: 'absolute',
+                    top: 8,
+                    right: 8,
+                    bgcolor: '#ffffff',
+                    color: '#c62828',
+                    boxShadow: 2,
+                    '&:hover': { bgcolor: '#ffebee' },
+                  }}
+                >
+                  <DeleteOutlineIcon fontSize="small" />
+                </IconButton>
               </CardContent>
             </Card>
           </Grid>

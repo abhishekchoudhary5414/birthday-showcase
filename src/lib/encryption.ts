@@ -30,12 +30,27 @@ export function decryptToken(
   if (!ivHex || !tagHex || !dataHex) {
     throw new Error('Invalid encrypted token format');
   }
-  const key = getKey(secretEnvName);
-  const decipher = crypto.createDecipheriv(ALGORITHM, key, Buffer.from(ivHex, 'hex'));
-  decipher.setAuthTag(Buffer.from(tagHex, 'hex'));
-  const decrypted = Buffer.concat([
-    decipher.update(Buffer.from(dataHex, 'hex')),
-    decipher.final(),
-  ]);
-  return decrypted.toString('utf8');
+
+  const secretNames = [secretEnvName, 'SESSION_SECRET'];
+
+  for (const name of secretNames) {
+    try {
+      const raw =
+        process.env[name] ||
+        'fallback-dev-key-must-be-replaced-in-prod-32b';
+      const key = crypto.createHash('sha256').update(raw).digest();
+      const decipher = crypto.createDecipheriv(ALGORITHM, key, Buffer.from(ivHex, 'hex'));
+      decipher.setAuthTag(Buffer.from(tagHex, 'hex'));
+      const decrypted = Buffer.concat([
+        decipher.update(Buffer.from(dataHex, 'hex')),
+        decipher.final(),
+      ]);
+      return decrypted.toString('utf8');
+    } catch {
+      // Try the next supported key. GCM authentication failure is expected
+      // for tokens encrypted with an older key.
+    }
+  }
+
+  throw new Error('Unable to decrypt OAuth token; reconnect the account');
 }

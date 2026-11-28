@@ -64,53 +64,26 @@ export const Timeline: React.FC = () => {
   const [childName, setChildName] = useState<string>('Birthday Star');
 
   useEffect(() => {
-    // 1. Fetch event settings for child name
     fetch('/api/event')
       .then((res) => res.json())
       .then((data) => {
         if (data?.event?.childName) {
           setChildName(data.event.childName);
         }
-      })
-      .catch((err) => console.warn('Could not fetch event in Timeline:', err));
 
-    // 2. Fetch Google Drive photos for timeline milestones
-    fetch('/api/photos')
-      .then((res) => res.json())
-      .then((data) => {
-        if (data?.success && Array.isArray(data.photos) && data.photos.length > 0) {
-          const drivePhotos = data.photos;
-          // Filter photos designated for timeline or child_photo
-          const timelinePhotos = drivePhotos.filter((p: any) => p.targetSection === 'timeline' || p.targetSection === 'child_photo');
-          
-          if (timelinePhotos.length > 0) {
-            setTimelineItems((prev) =>
-              prev.map((item, idx) => {
-                // Check if there is an exact milestone match
-                const matched = timelinePhotos.find((p: any) => p.milestoneIndex === idx + 1);
-                if (matched) {
-                  return {
-                    ...item,
-                    imageUrl: matched.proxyUrl || matched.directUrl || matched.thumbnailLink || item.imageUrl,
-                    title: matched.caption || item.title,
-                  };
-                }
-                // Or fallback to assigned timeline photos by index
-                const fallbackPhoto = timelinePhotos[idx % timelinePhotos.length];
-                if (fallbackPhoto) {
-                  return {
-                    ...item,
-                    imageUrl: fallbackPhoto.proxyUrl || fallbackPhoto.directUrl || fallbackPhoto.thumbnailLink || item.imageUrl,
-                    title: fallbackPhoto.caption || item.title,
-                  };
-                }
-                return item;
-              })
-            );
-          }
+        if (Array.isArray(data?.event?.timeline) && data.event.timeline.length > 0) {
+          setTimelineItems(data.event.timeline.map((item: Partial<TimelineMoment>, index: number) => ({
+            id: Number(item.id) || index + 1,
+            month: String(item.month || ''),
+            date: String(item.date || ''),
+            title: String(item.title || `Milestone ${index + 1}`),
+            description: String(item.description || ''),
+            imageUrl: item.imageUrl ? String(item.imageUrl) : null,
+            tag: String(item.tag || 'Milestone'),
+          })));
         }
       })
-      .catch((err) => console.warn('Could not fetch Drive photos in Timeline:', err));
+      .catch((err) => console.warn('Could not fetch timeline data:', err));
   }, []);
   return (
     <section id="timeline" className={`section-wrapper ${styles['timeline-section'] || 'timeline-section'}`}>

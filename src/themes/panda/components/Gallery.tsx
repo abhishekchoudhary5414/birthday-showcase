@@ -16,50 +16,55 @@ interface GalleryItem {
   duration?: string;
 }
 
-export const Gallery: React.FC = () => {
+export const Gallery: React.FC<{ websiteId?: string }> = ({ websiteId }) => {
   const [items, setItems] = useState<GalleryItem[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [childName, setChildName] = useState<string>('Birthday Star');
+  const [galleryBadge, setGalleryBadge] = useState('Memories in the Bamboo Forest');
+  const [galleryTitle, setGalleryTitle] = useState('Photo & Video Gallery');
+  const [galleryDescription, setGalleryDescription] = useState('');
   const [activeLightboxIndex, setActiveLightboxIndex] = useState<number | null>(null);
 
   useEffect(() => {
-    // 1. Fetch child name
-    fetch('/api/event')
-      .then((res) => res.json())
-      .then((data) => {
-        if (data?.event?.childName) {
-          setChildName(data.event.childName);
-        }
-      })
-      .catch((err) => console.warn('Could not fetch event in Gallery:', err));
+    const loadGallery = async () => {
+      try {
+        const eventRes = await fetch('/api/event', { cache: 'no-store' });
+        const eventData = await eventRes.json();
+        if (eventData?.event?.childName) setChildName(eventData.event.childName);
 
-    // 2. Fetch Google Drive Photos uploaded by admin
-    fetch('/api/photos')
-      .then((res) => res.json())
-      .then((data) => {
-        if (data?.success && Array.isArray(data.photos)) {
-          // Display only photos explicitly assigned to 'gallery'
-          const driveGalleryItems: GalleryItem[] = data.photos
-            .filter((p: any) => p.targetSection === 'gallery')
-            .map((p: any, i: number) => {
-              const isVid = p.mediaType === 'video' || p.mimeType?.startsWith('video/');
-              const src = p.proxyUrl || p.directUrl || p.thumbnailLink;
-              return {
-                id: p.id || `drive-${i}`,
-                type: isVid ? 'video' : 'photo',
-                title: p.caption || p.name?.replace(/^birthday-.*?-(.+)/, '$1') || `${childName} Birthday Photo`,
-                caption: p.caption || `Google Drive upload by ${p.uploaderName || 'Admin'}`,
-                thumbnail: src,
-                mediaUrl: src,
-              };
-            });
-
-          setItems(driveGalleryItems);
+        if (!websiteId) {
+          setItems([]);
+          return;
         }
-      })
-      .catch((err) => console.warn('Could not fetch Drive photos in Gallery:', err))
-      .finally(() => setIsLoading(false));
-  }, []);
+
+        const galleryRes = await fetch(`/api/gallery?websiteId=${encodeURIComponent(websiteId)}`, { cache: 'no-store' });
+        const galleryData = await galleryRes.json();
+
+        if (Array.isArray(galleryData?.photos)) {
+          setItems(galleryData.photos.slice(0, 8).map((photo: any, index: number) => ({
+            id: photo.id || `gallery-${index}`,
+            type: photo.mediaType === 'VIDEO' ? 'video' : 'photo',
+            title: photo.title || `${eventData?.event?.childName || 'Birthday'} Memory ${index + 1}`,
+            caption: photo.caption || 'Captured birthday memory',
+            thumbnail: photo.imageUrl,
+            mediaUrl: photo.imageUrl,
+          })));
+        }
+
+        if (galleryData?.section) {
+          setGalleryBadge(galleryData.section.badge || 'Memories in the Bamboo Forest');
+          setGalleryTitle(galleryData.section.title || 'Photo & Video Gallery');
+          setGalleryDescription(galleryData.section.description || '');
+        }
+      } catch (error) {
+        console.warn('Could not fetch gallery:', error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    loadGallery();
+  }, [websiteId]);
 
   const handleOpenLightbox = (index: number) => {
     setActiveLightboxIndex(index);
@@ -93,13 +98,13 @@ export const Gallery: React.FC = () => {
           <div className="section-panda-peek" aria-hidden="true">
             <PeekingPanda size={88} />
           </div>
-          <div className="section-badge">
+          <div className={styles['section-badge']}>
             <Sparkles size={16} />
-            <span>Memories in the Bamboo Forest</span>
+            <span>{galleryBadge}</span>
           </div>
-          <h2 className="section-title">Photo &amp; Video Gallery</h2>
+          <h2 className="section-title">{galleryTitle}</h2>
           <p className="section-subtitle">
-            Explore precious snapshots and captured laughter from {childName}&apos;s first incredible year.
+            {galleryDescription || `Explore precious snapshots and captured laughter from ${childName}'s first incredible year.`}
           </p>
         </div>
 
