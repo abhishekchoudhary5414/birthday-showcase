@@ -14,12 +14,22 @@ import {
   Alert,
   Chip,
   IconButton,
+  Avatar,
+  Box,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableRow,
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import CardGiftcardIcon from '@mui/icons-material/CardGiftcard';
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import BookmarkIcon from '@mui/icons-material/Bookmark';
 import { WebsiteModuleShell, WebsiteItem } from '@/components/admin/WebsiteModuleShell';
+import { DataTableControls, TableSearchExportBar } from '@/components/admin/DataTableControls';
 
 interface GiftItem {
   id: string;
@@ -30,6 +40,9 @@ interface GiftItem {
   description?: string;
   url: string;
   reserved?: boolean;
+  reservedBy?: string;
+  reservedEmail?: string;
+  reservedAt?: string;
 }
 
 function GiftRegistryManager({
@@ -92,19 +105,26 @@ function GiftRegistryManager({
       {/* Overview Stats */}
       <Grid container spacing={3}>
         {[
-          { label: 'Total Products', value: gifts.length },
-          { label: 'Available Gifts', value: gifts.length - reservedCount },
-          { label: 'Gifts Reserved', value: reservedCount },
+          { label: 'Total Products', value: gifts.length, icon: <CardGiftcardIcon />, color: 'primary.main' },
+          { label: 'Available Gifts', value: gifts.length - reservedCount, icon: <CheckCircleIcon />, color: 'success.main' },
+          { label: 'Gifts Reserved', value: reservedCount, icon: <BookmarkIcon />, color: 'secondary.main' },
         ].map((stat) => (
           <Grid key={stat.label} size={{ xs: 12, sm: 4 }}>
             <Card>
               <CardContent>
-                <Typography variant="body2" color="text.secondary" fontWeight={600}>
-                  {stat.label}
-                </Typography>
-                <Typography variant="h4" fontWeight={800} mt={0.5}>
-                  {stat.value}
-                </Typography>
+                <Stack direction="row" justifyContent="space-between" alignItems="center">
+                  <Box>
+                    <Typography variant="body2" color="text.secondary" fontWeight={600}>
+                      {stat.label}
+                    </Typography>
+                    <Typography variant="h4" fontWeight={800} mt={0.5}>
+                      {stat.value}
+                    </Typography>
+                  </Box>
+                  <Avatar sx={{ bgcolor: stat.color, width: 44, height: 44 }}>
+                    {stat.icon}
+                  </Avatar>
+                </Stack>
               </CardContent>
             </Card>
           </Grid>
@@ -205,6 +225,14 @@ function GiftRegistryManager({
                   </Typography>
                   {g.price && <Chip size="small" label={g.price} color="primary" />}
                 </Stack>
+                {g.reserved && (
+                  <Chip
+                    size="small"
+                    color="success"
+                    label={`Reserved by ${g.reservedBy || 'Guest'}`}
+                    sx={{ mb: 1, mr: 1 }}
+                  />
+                )}
                 {g.category && (
                   <Chip size="small" label={g.category} variant="outlined" sx={{ mb: 1 }} />
                 )}
@@ -240,6 +268,47 @@ function GiftRegistryManager({
           </Grid>
         ))}
       </Grid>
+
+      {/* Gift Reservations Table */}
+      <Card>
+        <CardContent>
+          <Typography variant="h6" fontWeight={700} mb={2}>
+            Gift Reservations ({gifts.filter((g) => g.reserved).length})
+          </Typography>
+          {gifts.filter((g) => g.reserved).length === 0 ? (
+            <Typography variant="body2" color="text.secondary" py={2}>
+              No gifts have been reserved by guests yet.
+            </Typography>
+          ) : (
+            <Table>
+              <TableHead>
+                <TableRow>
+                  <TableCell>Guest Name</TableCell>
+                  <TableCell>Email</TableCell>
+                  <TableCell>Gift Selected</TableCell>
+                  <TableCell>Price</TableCell>
+                  <TableCell>Reserved Date</TableCell>
+                </TableRow>
+              </TableHead>
+              <TableBody>
+                {gifts
+                  .filter((g) => g.reserved)
+                  .map((g) => (
+                    <TableRow key={g.id}>
+                      <TableCell sx={{ fontWeight: 600 }}>{g.reservedBy || 'Guest'}</TableCell>
+                      <TableCell>{g.reservedEmail || '—'}</TableCell>
+                      <TableCell>{g.name}</TableCell>
+                      <TableCell>{g.price || '—'}</TableCell>
+                      <TableCell>
+                        {g.reservedAt ? new Date(g.reservedAt).toLocaleDateString() : '—'}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+              </TableBody>
+            </Table>
+          )}
+        </CardContent>
+      </Card>
     </Stack>
   );
 }

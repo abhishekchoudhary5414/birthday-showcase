@@ -26,6 +26,7 @@ import {
 import AddIcon from '@mui/icons-material/Add';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import { WebsiteModuleShell, WebsiteItem } from '@/components/admin/WebsiteModuleShell';
+import { DataTableControls, TableSearchExportBar } from '@/components/admin/DataTableControls';
 
 interface QuizQuestionItem {
   q: string;
@@ -58,6 +59,18 @@ function QuizManager({
   const existing = (website.draftContent?.quizQuestions as QuizQuestionItem[]) || [];
   const [tab, setTab] = useState(0);
   const [attempts, setAttempts] = useState<QuizAttemptRow[]>([]);
+  const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const filteredAttempts = attempts.filter((a) => {
+    const q = search.toLowerCase();
+    return (
+      !q ||
+      a.guestName.toLowerCase().includes(q) ||
+      (a.phone || '').toLowerCase().includes(q) ||
+      (a.email || '').toLowerCase().includes(q)
+    );
+  });
   const [questions, setQuestions] = useState<QuizQuestionItem[]>(existing);
 
   useEffect(() => {
@@ -109,7 +122,24 @@ function QuizManager({
       {tab === 1 ? (
         <Card>
           <CardContent>
-            {attempts.length === 0 ? (
+            <TableSearchExportBar
+              search={search}
+              onSearchChange={(v) => {
+                setSearch(v);
+                setPage(1);
+              }}
+              exportFileName={`${website.slug}-quiz-scores`}
+              exportHeaders={['Guest Name', 'Email', 'Phone', 'Score', 'Total', 'Date']}
+              exportRows={filteredAttempts.map((a) => [
+                a.guestName,
+                a.email || '',
+                a.phone || '',
+                a.score,
+                a.totalQuestions,
+                new Date(a.createdAt).toLocaleDateString(),
+              ])}
+            />
+            {filteredAttempts.length === 0 ? (
               <Typography variant="body2" color="text.secondary" textAlign="center" py={4}>
                 No guest quiz submissions yet for this website.
               </Typography>
@@ -125,7 +155,10 @@ function QuizManager({
                   </TableRow>
                 </TableHead>
                 <TableBody>
-                  {attempts.map((a) => (
+                  {(pageSize === -1
+                    ? filteredAttempts
+                    : filteredAttempts.slice((page - 1) * pageSize, page * pageSize)
+                  ).map((a) => (
                     <TableRow key={a.id}>
                       <TableCell>{a.guestName}</TableCell>
                       <TableCell>{a.email || '—'}</TableCell>
@@ -138,6 +171,15 @@ function QuizManager({
                   ))}
                 </TableBody>
               </Table>
+            )}
+            {filteredAttempts.length > 0 && (
+              <DataTableControls
+                totalItems={filteredAttempts.length}
+                page={page}
+                pageSize={pageSize}
+                onPageChange={setPage}
+                onPageSizeChange={setPageSize}
+              />
             )}
           </CardContent>
         </Card>

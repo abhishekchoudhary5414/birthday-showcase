@@ -51,12 +51,36 @@ export interface GiftItem {
 export interface GiftRegistryProps {
   limit?: number;
   showAllLink?: boolean;
+  websiteId?: string;
+  gifts?: any[];
 }
 
-export const GiftRegistry: React.FC<GiftRegistryProps> = ({ limit, showAllLink = false }) => {
+const mapAdminGiftsToPanda = (items: any[]): GiftItem[] =>
+  items.map((g) => ({
+    id: g.id,
+    title: g.name || g.title || 'Gift',
+    category: g.category || 'toys',
+    price: String(g.price ?? '0'),
+    image_url: g.imageUrl || g.image_url || '',
+    purchase_url: g.url || g.purchase_url || '',
+    description: g.description || '',
+    is_ordered: Boolean(g.reserved || g.is_ordered),
+    ordered_by: g.reservedBy || g.ordered_by,
+    ordered_email: g.reservedEmail || g.ordered_email,
+    ordered_at: g.reservedAt || g.ordered_at,
+  }));
+
+export const GiftRegistry: React.FC<GiftRegistryProps> = ({
+  limit,
+  showAllLink = false,
+  websiteId,
+  gifts: propGifts,
+}) => {
   const [childName, setChildName] = useState<string>('Birthday Star');
-  const [gifts, setGifts] = useState<GiftItem[]>([]);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [gifts, setGifts] = useState<GiftItem[]>(() =>
+    propGifts ? mapAdminGiftsToPanda(propGifts) : []
+  );
+  const [isLoading, setIsLoading] = useState<boolean>(!propGifts);
   const [activeCategory, setActiveCategory] = useState<string>('all');
 
   // Popup modal state for registering a gift
@@ -72,8 +96,16 @@ export const GiftRegistry: React.FC<GiftRegistryProps> = ({ limit, showAllLink =
   // Amazon lookup toggle
   const [showAmazonFetcher, setShowAmazonFetcher] = useState<boolean>(false);
 
+  useEffect(() => {
+    if (propGifts) {
+      setGifts(mapAdminGiftsToPanda(propGifts));
+      setIsLoading(false);
+    }
+  }, [propGifts]);
+
   // Fetch gifts from database
   const fetchGifts = useCallback(async () => {
+    if (propGifts) return;
     setIsLoading(true);
     try {
       const res = await fetch('/api/gifts');
@@ -119,16 +151,26 @@ export const GiftRegistry: React.FC<GiftRegistryProps> = ({ limit, showAllLink =
     setErrorMessage(null);
 
     try {
-      const res = await fetch('/api/gifts/order', {
+      const endpoint = websiteId ? '/api/gifts/reserve' : '/api/gifts/order';
+      const payload = websiteId
+        ? {
+            websiteId,
+            giftId: registeringGift.id,
+            guestName: guestName.trim(),
+            guestEmail: guestEmail.trim(),
+          }
+        : {
+            id: registeringGift.id,
+            orderedBy: guestName.trim(),
+            orderedEmail: guestEmail.trim(),
+            orderedPhone: guestPhone.trim(),
+            orderNote: guestNote.trim(),
+          };
+
+      const res = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          id: registeringGift.id,
-          orderedBy: guestName.trim(),
-          orderedEmail: guestEmail.trim(),
-          orderedPhone: guestPhone.trim(),
-          orderNote: guestNote.trim(),
-        }),
+        body: JSON.stringify(payload),
       });
 
       const data = await res.json();

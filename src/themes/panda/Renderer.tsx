@@ -104,7 +104,7 @@ export function PandaRenderer({ content, websiteId, isPreview }: PandaRendererPr
       <Timeline />
       <Gallery websiteId={websiteId} />
       <RSVP websiteId={websiteId} />
-      <GiftRegistry limit={4} showAllLink={true} />
+      <GiftRegistry limit={4} showAllLink={true} websiteId={websiteId} gifts={content.gifts as any} />
       <Games
         websiteId={websiteId}
         quizQuestions={content.quizQuestions as { q: string; a?: string; options?: string[]; answer?: number }[]}

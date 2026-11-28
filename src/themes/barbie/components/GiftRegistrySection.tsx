@@ -5,14 +5,27 @@ import { Gift, CheckCircle, ExternalLink, Sparkles, Crown } from "lucide-react";
 import { GiftItem } from "@/lib/db";
 import { soundEffects } from "@/lib/soundEffects";
 
-export default function GiftRegistrySection() {
-  const [gifts, setGifts] = useState<GiftItem[]>([]);
+export default function GiftRegistrySection({
+  websiteId,
+  gifts: propGifts,
+}: {
+  websiteId?: string;
+  gifts?: GiftItem[];
+} = {}) {
+  const [gifts, setGifts] = useState<GiftItem[]>(propGifts || []);
   const [reservingGift, setReservingGift] = useState<GiftItem | null>(null);
   const [guestName, setGuestName] = useState("");
   const [guestEmail, setGuestEmail] = useState("");
   const [statusMessage, setStatusMessage] = useState("");
 
+  useEffect(() => {
+    if (propGifts) {
+      setGifts(propGifts);
+    }
+  }, [propGifts]);
+
   const loadGifts = () => {
+    if (propGifts) return;
     fetch("/api/public")
       .then((res) => res.json())
       .then((json) => {
@@ -24,7 +37,9 @@ export default function GiftRegistrySection() {
   };
 
   useEffect(() => {
-    loadGifts();
+    if (!propGifts) {
+      loadGifts();
+    }
   }, []);
 
   const handleReserveSubmit = async (e: React.FormEvent) => {
@@ -32,6 +47,46 @@ export default function GiftRegistrySection() {
     if (!reservingGift || !guestName.trim()) return;
 
     try {
+      if (websiteId) {
+        const res = await fetch("/api/gifts/reserve", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            websiteId,
+            giftId: reservingGift.id,
+            guestName: guestName.trim(),
+            guestEmail: guestEmail.trim(),
+          }),
+        });
+        const data = await res.json();
+        if (data.ok) {
+          soundEffects.playMagicSparkle();
+          setGifts((prev) =>
+            prev.map((g) =>
+              String(g.id) === String(reservingGift.id)
+                ? {
+                    ...g,
+                    reserved: true,
+                    reservedBy: guestName.trim(),
+                    reservedEmail: guestEmail.trim(),
+                    reservedAt: new Date().toISOString(),
+                  }
+                : g
+            )
+          );
+          setStatusMessage("Thank you! This royal gift has been reserved in your name.");
+          setTimeout(() => {
+            setReservingGift(null);
+            setStatusMessage("");
+            setGuestName("");
+            setGuestEmail("");
+          }, 2200);
+        } else {
+          setStatusMessage(data.error || "Could not reserve gift. Please try again.");
+        }
+        return;
+      }
+
       const res = await fetch("/api/public", {
         method: "POST",
         headers: { "Content-Type": "application/json" },

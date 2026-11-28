@@ -23,10 +23,13 @@ import PersonAddIcon from '@mui/icons-material/PersonAdd';
 import UploadFileIcon from '@mui/icons-material/UploadFile';
 import DownloadIcon from '@mui/icons-material/Download';
 import WhatsAppIcon from '@mui/icons-material/WhatsApp';
-import MailOutlineIcon from '@mui/icons-material/MailOutline';
+import EmailOutlinedIcon from '@mui/icons-material/EmailOutlined';
 import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder';
+import MailOutlineIcon from '@mui/icons-material/MailOutline';
 import { WebsiteModuleShell, WebsiteItem } from '@/components/admin/WebsiteModuleShell';
 import { PandaECardModal } from '@/components/admin/PandaECardModal';
+import { PrincessECardModal } from '@/components/admin/PrincessECardModal';
+import { DataTableControls, TableSearchExportBar } from '@/components/admin/DataTableControls';
 import CardMembershipIcon from '@mui/icons-material/CardMembership';
 
 interface GuestRow {
@@ -45,7 +48,23 @@ function GuestsManager({ website }: { website: WebsiteItem }) {
   const [phone, setPhone] = useState('');
   const [msg, setMsg] = useState('');
   const [error, setError] = useState('');
-  const [ecardGuest, setEcardGuest] = useState<string | null>(null);
+  const [ecardGuest, setEcardGuest] = useState<{ name: string; mode: 'invite' | 'thankyou' } | null>(null);
+  const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const filteredGuests = guests.filter((g) => {
+    const q = search.toLowerCase();
+    return (
+      !q ||
+      g.name.toLowerCase().includes(q) ||
+      (g.phone || '').toLowerCase().includes(q) ||
+      (g.email || '').toLowerCase().includes(q)
+    );
+  });
+  const pagedGuests =
+    pageSize === -1
+      ? filteredGuests
+      : filteredGuests.slice((page - 1) * pageSize, page * pageSize);
   const [isLoadingGuests, setIsLoadingGuests] = useState(true);
 
   const loadGuests = useCallback(async () => {
@@ -303,8 +322,18 @@ function GuestsManager({ website }: { website: WebsiteItem }) {
       <Card>
         <CardContent>
           <Typography variant="h6" fontWeight={700} mb={2}>
-            Guest List ({guests.length})
+            Guest List ({filteredGuests.length})
           </Typography>
+          <TableSearchExportBar
+            search={search}
+            onSearchChange={(v) => {
+              setSearch(v);
+              setPage(1);
+            }}
+            exportFileName={`${website.slug}-guest-list`}
+            exportHeaders={['Name', 'Phone', 'Email', 'RSVP Status']}
+            exportRows={filteredGuests.map((g) => [g.name, g.phone || '', g.email || '', g.rsvpStatus])}
+          />
           {isLoadingGuests ? (
             <Table>
               <TableHead>
@@ -349,7 +378,7 @@ function GuestsManager({ website }: { website: WebsiteItem }) {
                 </TableRow>
               </TableHead>
               <TableBody>
-                {guests.map((g) => (
+                {pagedGuests.map((g) => (
                   <TableRow key={g.id}>
                     <TableCell>{g.name}</TableCell>
                     <TableCell>{g.phone || '—'}</TableCell>
@@ -371,11 +400,42 @@ function GuestsManager({ website }: { website: WebsiteItem }) {
                       <IconButton
                         size="small"
                         color="primary"
-                        onClick={() => setEcardGuest(g.name)}
-                        title="View Invitation E-Card"
+                        onClick={() => setEcardGuest({ name: g.name, mode: 'invite' })}
+                        title="Invitation E-Card"
                       >
                         <CardMembershipIcon fontSize="small" />
                       </IconButton>
+                      <IconButton
+                        size="small"
+                        color="error"
+                        onClick={() => setEcardGuest({ name: g.name, mode: 'thankyou' })}
+                        title="Thank You E-Card"
+                      >
+                        <FavoriteBorderIcon fontSize="small" />
+                      </IconButton>
+                      {g.email && (
+                        <IconButton
+                          size="small"
+                          color="secondary"
+                          title="Send Invitation Email"
+                          onClick={async () => {
+                            setMsg('');
+                            const res = await fetch('/api/invitations/send', {
+                              method: 'POST',
+                              headers: { 'Content-Type': 'application/json' },
+                              body: JSON.stringify({
+                                websiteId: website.id,
+                                guestIds: [g.id],
+                                subject: `You're Invited to ${website.title}!`,
+                                message: `Hi ${g.name}, we would love to celebrate with you!`,
+                              }),
+                            });
+                            if (res.ok) setMsg(`Email sent to ${g.email}!`);
+                          }}
+                        >
+                          <EmailOutlinedIcon fontSize="small" />
+                        </IconButton>
+                      )}
                       <Stack direction="row" spacing={0.5} justifyContent="flex-end" alignItems="center">
                         {g.phone && (
                           <IconButton
@@ -415,22 +475,49 @@ function GuestsManager({ website }: { website: WebsiteItem }) {
               </TableBody>
             </Table>
           )}
+          {filteredGuests.length > 0 && (
+            <DataTableControls
+              totalItems={filteredGuests.length}
+              page={page}
+              pageSize={pageSize}
+              onPageChange={setPage}
+              onPageSizeChange={setPageSize}
+            />
+          )}
         </CardContent>
       </Card>
 
-      <PandaECardModal
-        open={Boolean(ecardGuest)}
-        onClose={() => setEcardGuest(null)}
-        guestName={ecardGuest || ''}
-        childName={String(website.draftContent?.childName || 'Birthday Star')}
-        age={Number(website.draftContent?.age || 1)}
-        eventDate={String(website.draftContent?.eventDate || '2026-12-20')}
-        eventTime={String(website.draftContent?.eventTime || '17:00')}
-        venueName={String(website.draftContent?.venueName || 'Venue')}
-        childPhotoUrl={String(
-          website.draftContent?.childPhotoUrl || website.draftContent?.celebrantPhoto || ''
-        )}
-      />
+      {website.theme.slug === 'barbie-theme' ? (
+        <PrincessECardModal
+          open={Boolean(ecardGuest)}
+          onClose={() => setEcardGuest(null)}
+          guestName={ecardGuest?.name || ''}
+          mode={ecardGuest?.mode || 'invite'}
+          childName={String(website.draftContent?.celebrantName || website.draftContent?.childName || 'Princess')}
+          age={Number(website.draftContent?.age || 1)}
+          eventDate={String(website.draftContent?.eventDate || '2026-12-28')}
+          eventTime={String(website.draftContent?.eventTime || '18:00')}
+          venueName={String(website.draftContent?.venueName || 'Royal Palace')}
+          childPhotoUrl={String(
+            website.draftContent?.celebrantPhoto || website.draftContent?.childPhotoUrl || ''
+          )}
+        />
+      ) : (
+        <PandaECardModal
+          open={Boolean(ecardGuest)}
+          onClose={() => setEcardGuest(null)}
+          guestName={ecardGuest?.name || ''}
+          mode={ecardGuest?.mode || 'invite'}
+          childName={String(website.draftContent?.childName || 'Birthday Star')}
+          age={Number(website.draftContent?.age || 1)}
+          eventDate={String(website.draftContent?.eventDate || '2026-12-20')}
+          eventTime={String(website.draftContent?.eventTime || '17:00')}
+          venueName={String(website.draftContent?.venueName || 'Venue')}
+          childPhotoUrl={String(
+            website.draftContent?.childPhotoUrl || website.draftContent?.celebrantPhoto || ''
+          )}
+        />
+      )}
     </Stack>
   );
 }

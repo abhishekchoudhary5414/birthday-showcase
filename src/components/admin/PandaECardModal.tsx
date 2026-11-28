@@ -10,7 +10,9 @@ import {
   Box,
   Typography,
   Stack,
+  IconButton,
 } from '@mui/material';
+import CloseIcon from '@mui/icons-material/Close';
 import DownloadIcon from '@mui/icons-material/Download';
 import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
@@ -28,6 +30,7 @@ interface PandaECardProps {
   eventTime: string;
   venueName: string;
   childPhotoUrl?: string;
+  mode?: 'invite' | 'thankyou';
 }
 
 export function PandaECardModal({
@@ -40,6 +43,7 @@ export function PandaECardModal({
   eventTime,
   venueName,
   childPhotoUrl,
+  mode = 'invite',
 }: PandaECardProps) {
   const cardRef = useRef<HTMLDivElement>(null);
 
@@ -74,7 +78,17 @@ export function PandaECardModal({
 
   return (
     <Dialog open={open} onClose={onClose} maxWidth="xs" fullWidth>
-      <DialogTitle>Panda Invitation E-Card</DialogTitle>
+      <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        Panda Invitation E-Card
+        <IconButton
+          onClick={onClose}
+          size="small"
+          aria-label="Close"
+          sx={{ bgcolor: 'error.main', color: '#ffffff', '&:hover': { bgcolor: 'error.dark' } }}
+        >
+          <CloseIcon fontSize="small" />
+        </IconButton>
+      </DialogTitle>
       <DialogContent>
         <Box
           ref={cardRef}
@@ -93,19 +107,19 @@ export function PandaECardModal({
           {/* Left & Right Bamboo Stalks */}
           <Box
             aria-hidden="true"
-            sx={{ position: 'absolute', left: 2, top: 36, bottom: 36, pointerEvents: 'none', opacity: 0.85 }}
+            sx={{ position: 'absolute', left: 2, top: 36, bottom: 36, pointerEvents: 'none', opacity: 0.35 }}
           >
             <BambooStalkDecoration />
           </Box>
           <Box
             aria-hidden="true"
-            sx={{ position: 'absolute', right: 2, top: 36, bottom: 36, pointerEvents: 'none', opacity: 0.85, transform: 'scaleX(-1)' }}
+            sx={{ position: 'absolute', right: 2, top: 36, bottom: 36, pointerEvents: 'none', opacity: 0.35, transform: 'scaleX(-1)' }}
           >
             <BambooStalkDecoration />
           </Box>
 
           <Stack direction="row" justifyContent="center" alignItems="center" spacing={1.5} mb={2}>
-            <Box sx={{ width: 48, height: 48, flexShrink: 0, overflow: 'hidden', '& svg': { width: '100%', height: '100%', display: 'block' } }}>
+            <Box sx={{ width: 64, height: 64, flexShrink: 0, overflow: 'hidden', '& svg': { width: '100%', height: '100%', display: 'block' } }}>
               <PartyPanda />
             </Box>
             <Box
@@ -121,13 +135,13 @@ export function PandaECardModal({
                 flexShrink: 0,
               }}
             />
-            <Box sx={{ width: 48, height: 48, flexShrink: 0, overflow: 'hidden', transform: 'scaleX(-1)', '& svg': { width: '100%', height: '100%', display: 'block' } }}>
+            <Box sx={{ width: 64, height: 64, flexShrink: 0, overflow: 'hidden', transform: 'scaleX(-1)', '& svg': { width: '100%', height: '100%', display: 'block' } }}>
               <PartyPanda />
             </Box>
           </Stack>
 
           <Typography variant="subtitle1" sx={{ color: '#5a7d4c', fontStyle: 'italic', fontWeight: 600 }}>
-            You Are Invited to
+            {mode === 'thankyou' ? 'Thank You for Celebrating' : 'You Are Invited to'}
           </Typography>
           <Typography variant="h5" fontWeight={800} sx={{ color: '#2b4528', mb: 1.5 }}>
             {childName}&apos;s {age}
@@ -175,9 +189,48 @@ export function PandaECardModal({
           <Typography variant="subtitle2" sx={{ color: '#5a7d4c', fontStyle: 'italic', fontWeight: 700 }}>
             Warmly, {childName} &amp; Family
           </Typography>
-          <Typography variant="caption" color="text.secondary">
+          <Typography variant="caption" color="text.secondary" display="block" mb={1.5}>
             Please present this invitation at arrival
           </Typography>
+
+          {/* Horizontal Bottom Bamboo with Leaves */}
+          <Box
+            aria-hidden="true"
+            sx={{
+              position: 'relative',
+              height: 10,
+              width: '85%',
+              mx: 'auto',
+              borderRadius: 5,
+              background: 'repeating-linear-gradient(90deg, #9ec48f 0px, #9ec48f 42px, #7ba36c 42px, #7ba36c 46px)',
+              opacity: 0.35,
+            }}
+          >
+            <Box
+              sx={{
+                position: 'absolute',
+                left: '22%',
+                top: -8,
+                width: 14,
+                height: 8,
+                bgcolor: '#7ba36c',
+                borderRadius: '50% 0 50% 0',
+                transform: 'rotate(-20deg)',
+              }}
+            />
+            <Box
+              sx={{
+                position: 'absolute',
+                right: '24%',
+                top: -8,
+                width: 14,
+                height: 8,
+                bgcolor: '#7ba36c',
+                borderRadius: '0 50% 0 50%',
+                transform: 'rotate(20deg)',
+              }}
+            />
+          </Box>
         </Box>
       </DialogContent>
       <DialogActions>
