@@ -13,6 +13,7 @@ import WishesPage from '@/app/admin/wishes/page';
 import QuizPage from '@/app/admin/quiz/page';
 import TimelinePage from '@/app/admin/timeline/page';
 import GalleryPage from '@/app/admin/gallery/page';
+import MediaLibraryPage from '@/app/admin/media/page';
 import SettingsPage from '@/app/admin/settings/page';
 import { IntegrationsSection } from './IntegrationsSection';
 import {
@@ -326,6 +327,7 @@ export function AdminShell({
         {activeSection === 'quiz' && <QuizPage />}
         {activeSection === 'timeline' && <TimelinePage />}
         {activeSection === 'gallery' && <GalleryPage />}
+        {activeSection === 'media' && <MediaLibraryPage />}
         {activeSection === 'settings' && <SettingsPage />}
       </Box>
     </Box>

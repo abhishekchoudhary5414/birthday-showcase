@@ -12,9 +12,12 @@ import {
   Alert,
   Box,
   CircularProgress,
+  Chip,
+  Avatar,
 } from '@mui/material';
 import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
+import PhotoLibraryIcon from '@mui/icons-material/PhotoLibrary';
 import IconButton from '@mui/material/IconButton';
 import { WebsiteModuleShell, WebsiteItem } from '@/components/admin/WebsiteModuleShell';
 import { ConfirmDialog } from '@/components/admin/ConfirmDialog';
@@ -193,30 +196,50 @@ function GalleryManager({
     }
   };
 
+  const isBarbie = website.theme.slug === 'barbie-princess';
+  const themeAccent = isBarbie ? '#d81b60' : '#2e7d32';
+  const themeSoftBg = isBarbie ? 'rgba(216,27,96,0.06)' : '#f3f7f0';
+  const themeSoftBorder = isBarbie ? 'rgba(216,27,96,0.2)' : '#e3eadf';
+
   return (
     <Stack spacing={3}>
       {savedMsg && <Alert severity="success">{savedMsg}</Alert>}
       {uploadStatus && <Alert severity="success">{uploadStatus}</Alert>}
       {uploadError && <Alert severity="error">{uploadError}</Alert>}
 
-      <Card>
-        <CardContent>
-          <Typography variant="h6" fontWeight={700} mb={2}>
-            Upload &amp; Compress Photo to Google Drive
-          </Typography>
-          <Stack spacing={2}>
+      <Card sx={{ borderRadius: 3.5, overflow: 'hidden', border: `1px solid ${themeSoftBorder}` }}>
+        <Box sx={{ px: 3, py: 2, bgcolor: themeSoftBg, borderBottom: `1px solid ${themeSoftBorder}` }}>
+          <Stack direction="row" justifyContent="space-between" alignItems="center">
+            <Box>
+              <Typography variant="h6" fontWeight={800}>
+                Upload &amp; Compress Photo to Google Drive
+              </Typography>
+              <Typography variant="body2" color="text.secondary">
+                Photos are automatically compressed before uploading to your connected Google Drive.
+              </Typography>
+            </Box>
+            <Chip
+              size="small"
+              label={`${images.length} / 8 Photos`}
+              sx={{ bgcolor: themeAccent, color: '#ffffff', fontWeight: 700 }}
+            />
+          </Stack>
+        </Box>
+        <CardContent sx={{ p: 3 }}>
+          <Stack spacing={2.5}>
             <TextField
               label="Photo Caption (optional)"
               value={caption}
               onChange={(e) => setCaption(e.target.value)}
               fullWidth
+              size="small"
             />
             <Button
               component="label"
               variant="contained"
-              disabled={uploading}
+              disabled={uploading || images.length >= 8}
               startIcon={uploading ? <CircularProgress size={18} /> : <CloudUploadIcon />}
-              sx={{ alignSelf: 'flex-start' }}
+              sx={{ alignSelf: 'flex-start', bgcolor: themeAccent, borderRadius: 2.5, px: 3, py: 1, fontWeight: 700 }}
             >
               {uploading ? 'Compressing & Uploading...' : 'Choose Photo to Compress & Upload'}
               <input type="file" accept="image/*" hidden onChange={handleFileUpload} />
