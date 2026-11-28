@@ -141,20 +141,48 @@ export function ThemeCheckoutDialog({ open, onClose, theme }: Props) {
   };
 
   return (
-    <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
-      <DialogTitle>Purchase {theme.name}</DialogTitle>
+    <Dialog
+      open={open}
+      onClose={loading ? undefined : onClose}
+      maxWidth="sm"
+      fullWidth
+      PaperProps={{ sx: { borderRadius: 4, overflow: 'hidden' } }}
+    >
+      <DialogTitle
+        sx={{
+          background: 'linear-gradient(135deg, #4f46e5 0%, #6366f1 100%)',
+          color: '#ffffff',
+          py: 2.5,
+          px: 3,
+          fontWeight: 800,
+        }}
+      >
+        Purchase {theme.name}
+      </DialogTitle>
       <form onSubmit={handleCheckout}>
-        <DialogContent>
+        <DialogContent sx={{ p: 3, position: 'relative' }}>
+          {loading && (
+            <Stack
+              alignItems="center"
+              justifyContent="center"
+              spacing={1.5}
+              sx={{
+                position: 'absolute',
+                inset: 0,
+                bgcolor: 'rgba(255,255,255,0.88)',
+                backdropFilter: 'blur(4px)',
+                zIndex: 10,
+              }}
+            >
+              <CircularProgress size={36} />
+              <Typography variant="subtitle2" fontWeight={700}>
+                Connecting to {provider === 'RAZORPAY' ? 'Razorpay' : 'Stripe'}...
+              </Typography>
+            </Stack>
+          )}
           <Stack spacing={2.5}>
-            {error && <Alert severity="error">{error}</Alert>}
-            {successMsg && <Alert severity="success">{successMsg}</Alert>}
-            {loading && (
-              <Stack spacing={1.5}>
-                <Skeleton variant="rounded" height={24} width="65%" />
-                <Skeleton variant="rounded" height={44} />
-                <Skeleton variant="rounded" height={44} />
-              </Stack>
-            )}
+            {error && <Alert severity="error" sx={{ borderRadius: 2 }}>{error}</Alert>}
+            {successMsg && <Alert severity="success" sx={{ borderRadius: 2 }}>{successMsg}</Alert>}
 
             <TextField
               label="Your Full Name"

@@ -16,8 +16,46 @@ interface GalleryItem {
   duration?: string;
 }
 
-export const Gallery: React.FC<{ websiteId?: string }> = ({ websiteId }) => {
-  const [items, setItems] = useState<GalleryItem[]>([]);
+const PREVIEW_DUMMY_PHOTOS: GalleryItem[] = [
+  {
+    id: 'preview-1',
+    type: 'photo',
+    title: 'Little Panda Smiles',
+    thumbnail: 'https://images.unsplash.com/photo-1519689680058-324335c77eba?auto=format&fit=crop&w=800&q=80',
+    mediaUrl: 'https://images.unsplash.com/photo-1519689680058-324335c77eba?auto=format&fit=crop&w=800&q=80',
+    caption: 'Little Panda Smiles',
+  },
+  {
+    id: 'preview-2',
+    type: 'photo',
+    title: 'Playtime in the Garden',
+    thumbnail: 'https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?auto=format&fit=crop&w=800&q=80',
+    mediaUrl: 'https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?auto=format&fit=crop&w=800&q=80',
+    caption: 'Playtime in the Garden',
+  },
+  {
+    id: 'preview-3',
+    type: 'photo',
+    title: 'Cake & Celebration',
+    thumbnail: 'https://images.unsplash.com/photo-1513885535751-8b9238bd345a?auto=format&fit=crop&w=800&q=80',
+    mediaUrl: 'https://images.unsplash.com/photo-1513885535751-8b9238bd345a?auto=format&fit=crop&w=800&q=80',
+    caption: 'Cake & Celebration',
+  },
+  {
+    id: 'preview-4',
+    type: 'photo',
+    title: 'Sweetest Milestone',
+    thumbnail: 'https://images.unsplash.com/photo-1471286174890-9c112ffca5b4?auto=format&fit=crop&w=800&q=80',
+    mediaUrl: 'https://images.unsplash.com/photo-1471286174890-9c112ffca5b4?auto=format&fit=crop&w=800&q=80',
+    caption: 'Sweetest Milestone',
+  },
+];
+
+export const Gallery: React.FC<{ websiteId?: string; isPreview?: boolean }> = ({
+  websiteId,
+  isPreview = false,
+}) => {
+  const [items, setItems] = useState<GalleryItem[]>(isPreview ? PREVIEW_DUMMY_PHOTOS : []);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [childName, setChildName] = useState<string>('Birthday Star');
   const [galleryBadge, setGalleryBadge] = useState('Memories in the Bamboo Forest');
@@ -32,8 +70,8 @@ export const Gallery: React.FC<{ websiteId?: string }> = ({ websiteId }) => {
         const eventData = await eventRes.json();
         if (eventData?.event?.childName) setChildName(eventData.event.childName);
 
-        if (!websiteId) {
-          setItems([]);
+        if (isPreview || !websiteId) {
+          setItems(isPreview ? PREVIEW_DUMMY_PHOTOS : []);
           return;
         }
 
@@ -103,6 +141,47 @@ export const Gallery: React.FC<{ websiteId?: string }> = ({ websiteId }) => {
             <span>{galleryBadge}</span>
           </div>
           <h2 className="section-title">{galleryTitle}</h2>
+          {isPreview && (
+            <div style={{ marginTop: 12 }}>
+              <label
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 8,
+                  padding: '8px 18px',
+                  borderRadius: 999,
+                  background: '#2e7d32',
+                  color: '#ffffff',
+                  fontWeight: 700,
+                  fontSize: 13,
+                  cursor: 'pointer',
+                }}
+              >
+                + Add Photo (Preview)
+                <input
+                  type="file"
+                  accept="image/*"
+                  hidden
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    const url = URL.createObjectURL(file);
+                    setItems((prev) => [
+                      {
+                        id: `preview-${Date.now()}`,
+                        type: 'photo',
+                        title: file.name.replace(/\.[^.]+$/, ''),
+                        thumbnail: url,
+                        mediaUrl: url,
+                        caption: file.name.replace(/\.[^.]+$/, ''),
+                      },
+                      ...prev,
+                    ]);
+                  }}
+                />
+              </label>
+            </div>
+          )}
           <p className="section-subtitle">
             {galleryDescription || `Explore precious snapshots and captured laughter from ${childName}'s first incredible year.`}
           </p>

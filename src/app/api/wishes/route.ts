@@ -1,13 +1,23 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 
-export async function GET() {
+export async function GET(req: NextRequest) {
+  const websiteId = req.nextUrl.searchParams.get('websiteId');
   const wishes = await prisma.wish.findMany({
-    where: { isApproved: true },
+    where: {
+      isApproved: true,
+      ...(websiteId ? { websiteId } : {}),
+    },
     orderBy: { createdAt: 'desc' },
     take: 50,
   });
-  return NextResponse.json({ wishes });
+  return NextResponse.json({
+    wishes: wishes.map((w) => ({
+      ...w,
+      name: w.authorName,
+      senderName: w.authorName,
+    })),
+  });
 }
 
 export async function POST(req: NextRequest) {

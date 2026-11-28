@@ -32,6 +32,10 @@ export function PandaRenderer({ content, websiteId, isPreview }: PandaRendererPr
   const childName = String(loadedContent.childName || 'Birthday Star');
 
   useEffect(() => {
+    if (isPreview) {
+      setIsDataLoaded(true);
+      return;
+    }
     let cancelled = false;
 
     const loadEventData = async () => {
@@ -97,17 +101,20 @@ export function PandaRenderer({ content, websiteId, isPreview }: PandaRendererPr
           eventTime: String(loadedContent.eventTime || '17:00'),
           venueName: String(loadedContent.venueName || ''),
           venueAddress: String(loadedContent.venueAddress || ''),
-          childPhotoUrl: String(loadedContent.childPhotoUrl || ''),
+          childPhotoUrl: isPreview
+            ? 'https://images.unsplash.com/photo-1519689680058-324335c77eba?auto=format&fit=crop&w=800&q=80'
+            : String(loadedContent.childPhotoUrl || ''),
         }}
       />
-      <About />
-      <Timeline />
-      <Gallery websiteId={websiteId} />
+      <About isPreview={isPreview} />
+      <Timeline isPreview={isPreview} />
+      <Gallery websiteId={websiteId} isPreview={isPreview} />
       <RSVP websiteId={websiteId} />
       <GiftRegistry
-        limit={4}
+        limit={isPreview ? 7 : 4}
         showAllLink={true}
         websiteId={websiteId}
+        isPreview={isPreview}
         gifts={content.gifts as any}
         childName={String(loadedContent.childName || 'Birthday Star')}
         age={Number(loadedContent.age || 1)}
@@ -117,7 +124,7 @@ export function PandaRenderer({ content, websiteId, isPreview }: PandaRendererPr
         quizQuestions={content.quizQuestions as { q: string; a?: string; options?: string[]; answer?: number }[]}
       />
       <FortuneJar />
-      <WishWall />
+      <WishWall websiteId={websiteId} />
       <Contact />
       <Footer />
       <MusicPlayer />

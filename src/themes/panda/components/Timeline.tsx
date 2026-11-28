@@ -16,6 +16,14 @@ interface TimelineMoment {
   tag: string;
 }
 
+const PREVIEW_TIMELINE_IMAGES = [
+  'https://images.unsplash.com/photo-1519689680058-324335c77eba?auto=format&fit=crop&w=800&q=80',
+  'https://images.unsplash.com/photo-1544717305-2782549b5136?auto=format&fit=crop&w=800&q=80',
+  'https://images.unsplash.com/photo-1599443015574-be5fe8a05783?auto=format&fit=crop&w=800&q=80',
+  'https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?auto=format&fit=crop&w=800&q=80',
+  'https://images.unsplash.com/photo-1516627145497-ae6968895b74?auto=format&fit=crop&w=800&q=80',
+];
+
 const defaultMoments: TimelineMoment[] = [
   {
     id: 1,
@@ -59,11 +67,20 @@ const defaultMoments: TimelineMoment[] = [
   },
 ];
 
-export const Timeline: React.FC = () => {
-  const [timelineItems, setTimelineItems] = useState<TimelineMoment[]>(defaultMoments);
+export const Timeline: React.FC<{ isPreview?: boolean }> = ({ isPreview = false }) => {
+  const [timelineItems, setTimelineItems] = useState<TimelineMoment[]>(() =>
+    isPreview
+      ? defaultMoments.map((moment, index) => ({
+          ...moment,
+          imageUrl: PREVIEW_TIMELINE_IMAGES[index] || PREVIEW_TIMELINE_IMAGES[0],
+        }))
+      : defaultMoments
+  );
   const [childName, setChildName] = useState<string>('Birthday Star');
 
   useEffect(() => {
+    if (isPreview) return;
+
     fetch('/api/event')
       .then((res) => res.json())
       .then((data) => {
@@ -84,7 +101,7 @@ export const Timeline: React.FC = () => {
         }
       })
       .catch((err) => console.warn('Could not fetch timeline data:', err));
-  }, []);
+  }, [isPreview]);
   return (
     <section id="timeline" className={`section-wrapper ${styles['timeline-section'] || 'timeline-section'}`}>
       <div className="container">

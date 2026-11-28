@@ -13,6 +13,11 @@ import {
   TextField,
   InputAdornment,
   IconButton,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableRow,
 } from '@mui/material';
 import FavoriteIcon from '@mui/icons-material/Favorite';
 import SearchIcon from '@mui/icons-material/Search';
@@ -24,6 +29,8 @@ interface WishItem {
   id: string;
   senderName?: string;
   name?: string;
+  relation?: string;
+  phone?: string;
   message: string;
   isApproved?: boolean;
   createdAt?: string;
@@ -168,62 +175,54 @@ function WishesManager({ website }: { website: WebsiteItem }) {
               </Typography>
             </Box>
           ) : (
-            <Grid container spacing={2.5}>
-              {filtered.map((wish) => {
-                const isApproved = wish.isApproved !== false;
-                const sender = wish.senderName || wish.name || 'Guest';
-                return (
-                  <Grid key={wish.id} size={{ xs: 12, md: 6 }}>
-                    <Card
-                      variant="outlined"
-                      sx={{
-                        borderRadius: 3,
-                        height: '100%',
-                        borderColor: isApproved ? themeSoftBorder : 'rgba(0,0,0,0.12)',
-                        opacity: isApproved ? 1 : 0.72,
-                      }}
-                    >
-                      <CardContent sx={{ p: 2.5 }}>
-                        <Stack direction="row" justifyContent="space-between" alignItems="center" mb={1.5}>
-                          <Stack direction="row" spacing={1.5} alignItems="center">
-                            <Avatar sx={{ bgcolor: themeAccent, width: 34, height: 34, fontSize: 14, fontWeight: 800 }}>
-                              {sender.charAt(0).toUpperCase()}
-                            </Avatar>
-                            <Box>
-                              <Typography variant="subtitle2" fontWeight={800}>
-                                {sender}
-                              </Typography>
-                              {wish.createdAt && (
-                                <Typography variant="caption" color="text.secondary">
-                                  {new Date(wish.createdAt).toLocaleDateString()}
-                                </Typography>
-                              )}
-                            </Box>
-                          </Stack>
-                          <Stack direction="row" spacing={0.5} alignItems="center">
-                            <Chip
-                              size="small"
-                              label={isApproved ? 'Approved' : 'Hidden'}
-                              color={isApproved ? 'success' : 'default'}
-                            />
-                            <IconButton
-                              size="small"
-                              onClick={() => toggleApproval(wish.id)}
-                              title={isApproved ? 'Hide Wish' : 'Approve Wish'}
-                            >
-                              {isApproved ? <VisibilityOffIcon fontSize="small" /> : <VisibilityIcon fontSize="small" />}
-                            </IconButton>
-                          </Stack>
-                        </Stack>
-                        <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.6 }}>
-                          &ldquo;{wish.message}&rdquo;
-                        </Typography>
-                      </CardContent>
-                    </Card>
-                  </Grid>
-                );
-              })}
-            </Grid>
+            <Table>
+              <TableHead>
+                <TableRow>
+                  <TableCell>Sl No</TableCell>
+                  <TableCell>Guest Name</TableCell>
+                  <TableCell>Relation</TableCell>
+                  <TableCell>Phone</TableCell>
+                  <TableCell>Message</TableCell>
+                  <TableCell>Date</TableCell>
+                  <TableCell>Status</TableCell>
+                  <TableCell align="right">Action</TableCell>
+                </TableRow>
+              </TableHead>
+              <TableBody>
+                {filtered.map((wish, idx) => {
+                  const isApproved = wish.isApproved !== false;
+                  const sender = wish.senderName || wish.name || 'Guest';
+                  return (
+                    <TableRow key={wish.id} hover>
+                      <TableCell>{idx + 1}</TableCell>
+                      <TableCell sx={{ fontWeight: 700 }}>{sender}</TableCell>
+                      <TableCell>{wish.relation || '—'}</TableCell>
+                      <TableCell>{wish.phone || '—'}</TableCell>
+                      <TableCell>{wish.message}</TableCell>
+                      <TableCell>
+                        {wish.createdAt ? new Date(wish.createdAt).toLocaleDateString() : '—'}
+                      </TableCell>
+                      <TableCell>
+                        <Chip
+                          size="small"
+                          label={isApproved ? 'Approved' : 'Hidden'}
+                          color={isApproved ? (isBarbie ? 'secondary' : 'success') : 'default'}
+                        />
+                      </TableCell>
+                      <TableCell align="right">
+                        <IconButton
+                          size="small"
+                          onClick={() => toggleApproval(wish.id)}
+                          title={isApproved ? 'Hide Wish' : 'Approve Wish'}
+                        >
+                          {isApproved ? <VisibilityOffIcon fontSize="small" /> : <VisibilityIcon fontSize="small" />}
+                        </IconButton>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
+              </TableBody>
+            </Table>
           )}
         </CardContent>
       </Card>

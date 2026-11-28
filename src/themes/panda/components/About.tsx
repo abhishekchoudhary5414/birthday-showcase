@@ -5,11 +5,21 @@ import React, { useState, useEffect } from 'react';
 import { Heart, Sparkles, Smile, Star, Footprints, Music } from 'lucide-react';
 import { WavingPanda, PeekingPanda } from './PandaIllustrations';
 
-export const About: React.FC = () => {
+interface AboutProps {
+  isPreview?: boolean;
+}
+
+export const About: React.FC<AboutProps> = ({ isPreview = false }) => {
   const [childName, setChildName] = useState<string>('Birthday Star');
-  const [childPhotoUrl, setChildPhotoUrl] = useState<string>('');
+  const [childPhotoUrl, setChildPhotoUrl] = useState<string>(
+    isPreview
+      ? 'https://images.unsplash.com/photo-1519689680058-324335c77eba?auto=format&fit=crop&w=800&q=80'
+      : ''
+  );
 
   useEffect(() => {
+    if (isPreview) return;
+
     fetch('/api/event')
       .then((res) => res.json())
       .then((data) => {
@@ -21,7 +31,7 @@ export const About: React.FC = () => {
         }
       })
       .catch((err) => console.error('Failed to load event data in About:', err));
-  }, []);
+  }, [isPreview]);
 
   return (
     <section id="about" className={`section-wrapper ${styles['about-section'] || 'about-section'}`}>

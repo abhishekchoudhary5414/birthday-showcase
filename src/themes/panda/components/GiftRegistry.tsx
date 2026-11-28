@@ -52,6 +52,7 @@ export interface GiftRegistryProps {
   limit?: number;
   showAllLink?: boolean;
   websiteId?: string;
+  isPreview?: boolean;
   gifts?: any[];
   childName?: string;
   age?: number;
@@ -76,15 +77,16 @@ export const GiftRegistry: React.FC<GiftRegistryProps> = ({
   limit,
   showAllLink = false,
   websiteId,
+  isPreview = false,
   gifts: propGifts,
   childName: propChildName,
   age: propAge,
 }) => {
   const [childName, setChildName] = useState<string>(propChildName || 'Birthday Star');
   const [gifts, setGifts] = useState<GiftItem[]>(() =>
-    propGifts ? mapAdminGiftsToPanda(propGifts) : []
+    isPreview ? PREVIEW_GIFT_ITEMS : propGifts ? mapAdminGiftsToPanda(propGifts) : []
   );
-  const [isLoading, setIsLoading] = useState<boolean>(!propGifts);
+  const [isLoading, setIsLoading] = useState<boolean>(isPreview ? false : !propGifts);
   const [activeCategory, setActiveCategory] = useState<string>('all');
 
   // Popup modal state for registering a gift
@@ -101,15 +103,20 @@ export const GiftRegistry: React.FC<GiftRegistryProps> = ({
   const [showAmazonFetcher, setShowAmazonFetcher] = useState<boolean>(false);
 
   useEffect(() => {
+    if (isPreview) {
+      setGifts(PREVIEW_GIFT_ITEMS);
+      setIsLoading(false);
+      return;
+    }
     if (propGifts) {
       setGifts(mapAdminGiftsToPanda(propGifts));
       setIsLoading(false);
     }
-  }, [propGifts]);
+  }, [propGifts, isPreview]);
 
   // Fetch gifts from database
   const fetchGifts = useCallback(async () => {
-    if (propGifts) return;
+    if (isPreview || propGifts) return;
     setIsLoading(true);
     try {
       const res = await fetch('/api/gifts');
@@ -140,6 +147,12 @@ export const GiftRegistry: React.FC<GiftRegistryProps> = ({
   const handleRegisterSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!registeringGift) return;
+
+    if (isPreview) {
+      setSuccessMessage('Preview mode — gift registration is disabled.');
+      confetti({ particleCount: 40, spread: 55, origin: { y: 0.6 } });
+      return;
+    }
 
     if (!guestName.trim()) {
       setErrorMessage('Please enter your full name or family name.');
@@ -746,3 +759,77 @@ export const GiftRegistry: React.FC<GiftRegistryProps> = ({
     </section>
   );
 };
+
+// Preview mode: Initialize with dummy gift items
+const PREVIEW_GIFT_ITEMS: GiftItem[] = [
+  {
+    id: 9001,
+    title: 'Cozy Panda Plush & Blanket Set',
+    category: 'toys',
+    price: '1499',
+    image_url: '/themes/panda/images/card-bg-panda.png',
+    purchase_url: 'https://www.amazon.in/',
+    description: 'A soft panda companion and cozy blanket for cuddles.',
+    is_ordered: false,
+  },
+  {
+    id: 9002,
+    title: 'Wooden Panda Learning Blocks',
+    category: 'learning',
+    price: '999',
+    image_url: '/themes/panda/images/card-bg-paws.jpg',
+    purchase_url: 'https://www.amazon.in/',
+    description: 'A colorful wooden set for stacking and early learning.',
+    is_ordered: false,
+  },
+  {
+    id: 9003,
+    title: 'First Birthday Keepsake Book',
+    category: 'keepsakes',
+    price: '799',
+    image_url: '/themes/panda/images/card-bg-panda.png',
+    purchase_url: 'https://www.amazon.in/',
+    description: 'A keepsake book for memorable first-year moments.',
+    is_ordered: true,
+  },
+  {
+    id: 9004,
+    title: 'Baby Bamboo Adventure Set',
+    category: 'toys',
+    price: '1299',
+    image_url: '/themes/panda/images/card-bg-paws.jpg',
+    purchase_url: 'https://www.amazon.in/',
+    description: 'An adorable bamboo-themed play and sensory set.',
+    is_ordered: false,
+  },
+  {
+    id: 9005,
+    title: 'Musical Panda Lullaby Toy',
+    category: 'music',
+    price: '899',
+    image_url: '/themes/panda/images/card-bg-panda.png',
+    purchase_url: 'https://www.amazon.in/',
+    description: 'A cuddly musical toy for peaceful bedtime moments.',
+    is_ordered: false,
+  },
+  {
+    id: 9006,
+    title: 'Personalized Birthday Photo Frame',
+    category: 'keepsakes',
+    price: '1199',
+    image_url: '/themes/panda/images/card-bg-paws.jpg',
+    purchase_url: 'https://www.amazon.in/',
+    description: 'A charming frame for the birthday star\'s favorite photo.',
+    is_ordered: false,
+  },
+  {
+    id: 9007,
+    title: 'Little Explorer Activity Gym',
+    category: 'play',
+    price: '1699',
+    image_url: '/themes/panda/images/card-bg-panda.png',
+    purchase_url: 'https://www.amazon.in/',
+    description: 'A playful activity gym for movement and discovery.',
+    is_ordered: false,
+  },
+];

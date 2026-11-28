@@ -32,7 +32,7 @@ const relationOptions = [
   'Well-Wisher',
 ];
 
-export const WishWall: React.FC = () => {
+export const WishWall: React.FC<{ websiteId?: string }> = ({ websiteId }) => {
   const [wishes, setWishes] = useState<Wish[]>([]);
   const [childName, setChildName] = useState<string>('the Birthday Star');
   const [loadingWishes, setLoadingWishes] = useState(true);
@@ -53,7 +53,7 @@ export const WishWall: React.FC = () => {
   const fetchWishes = async () => {
     try {
       setLoadingWishes(true);
-      const res = await fetch('/api/wishes');
+      const res = await fetch(websiteId ? `/api/wishes?websiteId=${websiteId}` : '/api/wishes');
       if (res.ok) {
         const data = await res.json();
         setWishes(data.wishes || []);
@@ -109,6 +109,7 @@ export const WishWall: React.FC = () => {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          websiteId,
           name: name.trim(),
           relation: relation.trim() || undefined,
           phone: phone.trim() || undefined,
@@ -230,23 +231,6 @@ export const WishWall: React.FC = () => {
                 </div>
               )}
 
-              {/* Avatar Picker */}
-              <div className={styles['avatar-picker-group']}>
-                <span className={styles['field-label']}>Choose Avatar Sticker:</span>
-                <div className={styles['stickers-row']}>
-                  {avatarStickers.map((stk) => (
-                    <button
-                      key={stk}
-                      type="button"
-                      className={`${styles['sticker-btn'] || 'sticker-btn'} ${selectedAvatar === stk ? (styles['selected'] || 'selected') : ''}`}
-                      onClick={() => setSelectedAvatar(stk)}
-                    >
-                      {stk}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
               {/* Name Input */}
               <div className={styles['form-group']}>
                 <label htmlFor="wishName" className={styles['field-label']}>
@@ -267,7 +251,7 @@ export const WishWall: React.FC = () => {
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', marginBottom: '14px' }}>
                 <div className={styles['form-group']} style={{ marginBottom: 0 }}>
                   <label htmlFor="wishRelation" className={styles['field-label']}>
-                    Relationship <span style={{ fontSize: '0.75rem', color: '#789B63' }}>(Optional)</span>
+                    Relationship <span style={{ color: '#e11d48' }}>*</span>
                   </label>
                   <select
                     id="wishRelation"
@@ -288,7 +272,7 @@ export const WishWall: React.FC = () => {
 
                 <div className={styles['form-group']} style={{ marginBottom: 0 }}>
                   <label htmlFor="wishPhone" className={styles['field-label']}>
-                    Phone Number <span style={{ fontSize: '0.75rem', color: '#789B63' }}>(Optional)</span>
+                    Phone Number <span style={{ color: '#e11d48' }}>*</span>
                   </label>
                   <input
                     id="wishPhone"

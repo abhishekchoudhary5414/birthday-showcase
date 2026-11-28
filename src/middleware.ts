@@ -20,6 +20,18 @@ async function isAuthenticated(req: NextRequest): Promise<boolean> {
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
+  const referer = req.headers.get('referer');
+  if (pathname.startsWith('/api/') && referer) {
+    try {
+      const refererPath = new URL(referer).pathname;
+      if (refererPath === '/preview' || refererPath.startsWith('/preview/')) {
+        return NextResponse.json({}, { status: 200 });
+      }
+    } catch {
+      // Invalid referer headers are ignored.
+    }
+  }
+
   const isPublicAdminRoute =
     pathname === '/admin/login' || pathname === '/admin/activate';
 
@@ -38,5 +50,5 @@ export async function middleware(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/admin/:path*'],
+  matcher: ['/admin/:path*', '/api/:path*'],
 };
