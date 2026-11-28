@@ -1,0 +1,42 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { jwtVerify } from 'jose';
+
+const SESSION_COOKIE_NAME = 'bday_saas_session';
+
+async function isAuthenticated(req: NextRequest): Promise<boolean> {
+  const token = req.cookies.get(SESSION_COOKIE_NAME)?.value;
+  if (!token) return false;
+  try {
+    const secret = new TextEncoder().encode(
+      process.env.SESSION_SECRET || 'dev-session-secret-change-in-production'
+    );
+    await jwtVerify(token, secret);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function middleware(req: NextRequest) {
+  const { pathname } = req.nextUrl;
+
+  const isPublicAdminRoute =
+    pathname === '/admin/login' || pathname === '/admin/activate';
+
+  if (pathname.startsWith('/admin') && !isPublicAdminRoute) {
+    const authed = await isAuthenticated(req);
+    if (!authed) {
+      return NextResponse.redirect(new URL('/admin/login', req.url));
+    }
+  }
+
+  const res = NextResponse.next();
+  res.headers.set('X-Frame-Options', 'SAMEORIGIN');
+  res.headers.set('X-Content-Type-Options', 'nosniff');
+  res.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+  return res;
+}
+
+export const config = {
+  matcher: ['/admin/:path*'],
+};

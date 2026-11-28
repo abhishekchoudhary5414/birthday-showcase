@@ -1,0 +1,323 @@
+"use client";
+
+import React, { useState, useEffect } from "react";
+import { MessageSquareHeart, Sparkles, Send, Crown, Heart } from "lucide-react";
+import { WishRecord } from "@/lib/db";
+import { soundEffects } from "@/lib/soundEffects";
+
+const STICKERS = ["👑", "✨", "🌸", "💖", "🏰", "🕊️", "🌹", "💎", "🎀", "⭐"];
+
+export default function WishWallSection() {
+  const [wishes, setWishes] = useState<WishRecord[]>([]);
+  const [name, setName] = useState("");
+  const [avatar, setAvatar] = useState("👑");
+  const [message, setMessage] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submittedNotice, setSubmittedNotice] = useState(false);
+
+  const loadWishes = () => {
+    fetch("/api/public")
+      .then((res) => res.json())
+      .then((json) => {
+        if (json?.wishes) {
+          setWishes(json.wishes);
+        }
+      })
+      .catch(() => {});
+  };
+
+  useEffect(() => {
+    loadWishes();
+  }, []);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!name.trim() || !message.trim()) return;
+
+    setIsSubmitting(true);
+    try {
+      const res = await fetch("/api/public", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          type: "wish",
+          name: name.trim(),
+          avatar,
+          message: message.trim(),
+        }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        soundEffects.playMagicSparkle();
+        setSubmittedNotice(true);
+        setName("");
+        setMessage("");
+        loadWishes();
+        setTimeout(() => setSubmittedNotice(false), 3500);
+      }
+    } catch {
+      // Error handling
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  return (
+    <section
+      id="wish-wall"
+      style={{
+        padding: "100px 20px",
+        background: "linear-gradient(180deg, var(--ivory-white) 0%, rgba(246, 164, 205, 0.12) 50%, var(--ivory-white) 100%)",
+        position: "relative",
+      }}
+    >
+      <div style={{ maxWidth: "1200px", margin: "0 auto" }}>
+        {/* Section Header */}
+        <div style={{ textAlign: "center", marginBottom: "50px" }}>
+          <div
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "8px",
+              color: "var(--champagne-gold-dark)",
+              fontFamily: "var(--font-sans)",
+              fontSize: "13px",
+              letterSpacing: "3px",
+              textTransform: "uppercase",
+              fontWeight: 700,
+              marginBottom: "12px",
+            }}
+          >
+            <MessageSquareHeart size={16} /> Kingdom Blessings <MessageSquareHeart size={16} />
+          </div>
+          <h2
+            style={{
+              fontFamily: "var(--font-royal)",
+              fontSize: "clamp(30px, 4.5vw, 48px)",
+              color: "var(--deep-royal-plum)",
+              letterSpacing: "1px",
+              margin: "0 0 16px",
+            }}
+          >
+            The Royal Wish Wall
+          </h2>
+          <p
+            style={{
+              fontFamily: "var(--font-serif)",
+              fontSize: "16px",
+              color: "#6B5876",
+              maxWidth: "600px",
+              margin: "0 auto",
+            }}
+          >
+            Pen a heartfelt birthday wish or blessing for Princess Aurelia! Your words will illuminate the palace walls.
+          </p>
+        </div>
+
+        {/* Wish Submission Box */}
+        <div
+          style={{
+            maxWidth: "680px",
+            margin: "0 auto 60px",
+            background: "#FFF",
+            borderRadius: "28px",
+            padding: "36px",
+            border: "2px solid rgba(214, 179, 106, 0.35)",
+            boxShadow: "0 15px 40px rgba(56, 35, 68, 0.08)",
+          }}
+        >
+          <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
+            <div>
+              <label style={{ display: "block", fontSize: "13px", fontWeight: 700, color: "var(--deep-royal-plum)", marginBottom: "6px" }}>
+                Your Name / Family Title *
+              </label>
+              <input
+                type="text"
+                required
+                placeholder="e.g. Duke William & Duchess Eleanor"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                style={{
+                  width: "100%",
+                  padding: "12px 16px",
+                  borderRadius: "14px",
+                  border: "1px solid rgba(214, 179, 106, 0.4)",
+                  fontSize: "14.5px",
+                  outline: "none",
+                }}
+              />
+            </div>
+
+            <div>
+              <label style={{ display: "block", fontSize: "13px", fontWeight: 700, color: "var(--deep-royal-plum)", marginBottom: "8px" }}>
+                Choose Your Royal Emblem
+              </label>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
+                {STICKERS.map((stk) => (
+                  <button
+                    key={stk}
+                    type="button"
+                    onClick={() => setAvatar(stk)}
+                    style={{
+                      width: "42px",
+                      height: "42px",
+                      borderRadius: "12px",
+                      fontSize: "20px",
+                      border: avatar === stk ? "2px solid var(--champagne-gold-dark)" : "1px solid rgba(0,0,0,0.1)",
+                      background: avatar === stk ? "rgba(214, 179, 106, 0.2)" : "#FAFAFA",
+                      cursor: "pointer",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      transition: "all 0.2s ease",
+                    }}
+                  >
+                    {stk}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <label style={{ display: "block", fontSize: "13px", fontWeight: 700, color: "var(--deep-royal-plum)", marginBottom: "6px" }}>
+                Your Fairytale Birthday Wish *
+              </label>
+              <textarea
+                required
+                rows={3}
+                placeholder="Write your sweet message or royal blessing..."
+                value={message}
+                onChange={(e) => setMessage(e.target.value)}
+                style={{
+                  width: "100%",
+                  padding: "12px 16px",
+                  borderRadius: "14px",
+                  border: "1px solid rgba(214, 179, 106, 0.4)",
+                  fontSize: "14.5px",
+                  outline: "none",
+                  resize: "vertical",
+                  fontFamily: "var(--font-sans)",
+                }}
+              />
+            </div>
+
+            {submittedNotice && (
+              <div
+                style={{
+                  background: "rgba(78, 205, 196, 0.15)",
+                  border: "1px solid #4ECDC4",
+                  borderRadius: "12px",
+                  padding: "12px",
+                  color: "#2B7A78",
+                  textAlign: "center",
+                  fontSize: "14px",
+                  fontWeight: 600,
+                }}
+              >
+                ✨ Thank you! Your blessing has been lovingly pinned to the Wish Wall!
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              style={{
+                background: "linear-gradient(135deg, var(--champagne-gold), var(--champagne-gold-dark))",
+                color: "#382344",
+                border: "none",
+                borderRadius: "50px",
+                padding: "14px 28px",
+                fontSize: "15px",
+                fontWeight: 700,
+                cursor: "pointer",
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: "8px",
+                boxShadow: "0 6px 20px rgba(214, 179, 106, 0.4)",
+              }}
+            >
+              <Send size={16} /> Send Birthday Blessing
+            </button>
+          </form>
+        </div>
+
+        {/* Pinned Wishes Masonry Grid */}
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))",
+            gap: "24px",
+          }}
+        >
+          {wishes.map((item) => (
+            <div
+              key={item.id}
+              style={{
+                background: "#FFF",
+                borderRadius: "22px",
+                padding: "24px",
+                border: "1px solid rgba(214, 179, 106, 0.28)",
+                boxShadow: "0 8px 24px rgba(56, 35, 68, 0.05)",
+                display: "flex",
+                flexDirection: "column",
+                gap: "12px",
+                position: "relative",
+              }}
+            >
+              <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+                <div
+                  style={{
+                    width: "44px",
+                    height: "44px",
+                    borderRadius: "50%",
+                    background: "linear-gradient(135deg, rgba(246, 164, 205, 0.25), rgba(214, 179, 106, 0.25))",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    fontSize: "22px",
+                    flexShrink: 0,
+                  }}
+                >
+                  {item.avatar || "👑"}
+                </div>
+                <div style={{ minWidth: 0 }}>
+                  <h4
+                    style={{
+                      fontFamily: "var(--font-serif)",
+                      fontSize: "17px",
+                      color: "var(--deep-royal-plum)",
+                      margin: 0,
+                      fontWeight: 700,
+                      whiteSpace: "nowrap",
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
+                    }}
+                  >
+                    {item.name}
+                  </h4>
+                  <span style={{ fontSize: "11px", color: "#999" }}>
+                    {new Date(item.submittedAt).toLocaleDateString()}
+                  </span>
+                </div>
+              </div>
+
+              <p
+                style={{
+                  fontFamily: "var(--font-serif)",
+                  fontSize: "15px",
+                  lineHeight: "1.65",
+                  color: "#4A4549",
+                  fontStyle: "italic",
+                  margin: 0,
+                }}
+              >
+                &ldquo;{item.message}&rdquo;
+              </p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}

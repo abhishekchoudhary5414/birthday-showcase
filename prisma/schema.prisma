@@ -1,0 +1,346 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  CUSTOMER
+  SUPER_ADMIN
+}
+
+enum TokenType {
+  ACTIVATION
+  PASSWORD_RESET
+}
+
+enum PaymentProvider {
+  RAZORPAY
+  STRIPE
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+
+enum WebsiteStatus {
+  DRAFT
+  PUBLISHED
+}
+
+enum MediaSource {
+  LOCAL
+  GOOGLE_DRIVE
+  INSTAGRAM
+}
+
+enum IntegrationProvider {
+  GOOGLE_DRIVE
+  GMAIL
+  INSTAGRAM
+}
+
+enum RsvpStatus {
+  PENDING
+  ATTENDING
+  DECLINED
+}
+
+enum EmailStatus {
+  QUEUED
+  SENT
+  FAILED
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String?
+  role               UserRole @default(CUSTOMER)
+  isActive           Boolean  @default(false)
+  mustChangePassword Boolean  @default(false)
+  selectedWebsiteId  String?
+  customerSlug       String   @unique
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  activationTokens ActivationToken[]
+  orders           Order[]
+  purchases        ThemePurchase[]
+  websites         Website[]
+  media            Media[]
+  integrations     OAuthIntegration[]
+  emailLogs        EmailLog[]
+  activityLogs     ActivityLog[]
+
+  @@index([email])
+  @@index([customerSlug])
+}
+
+model ActivationToken {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  type      TokenType @default(ACTIVATION)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([tokenHash])
+}
+
+model Theme {
+  id           String   @id @default(cuid())
+  slug         String   @unique
+  name         String
+  tagline      String?
+  description  String
+  priceInr     Int
+  priceUsd     Int
+  previewImage String
+  features     Json     @default("[]")
+  isActive     Boolean  @default(true)
+  sortOrder    Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  orders    Order[]
+  purchases ThemePurchase[]
+  websites  Website[]
+
+  @@index([slug])
+}
+
+model Order {
+  id              String          @id @default(cuid())
+  userId          String
+  themeId         String
+  provider        PaymentProvider
+  providerOrderId String          @unique
+  amount          Int
+  currency        String
+  status          OrderStatus     @default(PENDING)
+  metadata        Json?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  user     User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  theme    Theme          @relation(fields: [themeId], references: [id])
+  payments Payment[]
+  purchase ThemePurchase?
+
+  @@index([userId])
+  @@index([themeId])
+  @@index([providerOrderId])
+}
+
+model Payment {
+  id                String          @id @default(cuid())
+  orderId           String
+  provider          PaymentProvider
+  providerPaymentId String          @unique
+  providerSignature String?
+  amount            Int
+  currency          String
+  status            String
+  webhookEventId    String?         @unique
+  rawPayload        Json?
+  createdAt         DateTime        @default(now())
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+  @@index([providerPaymentId])
+}
+
+model ThemePurchase {
+  id          String   @id @default(cuid())
+  userId      String
+  themeId     String
+  orderId     String   @unique
+  purchasedAt DateTime @default(now())
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  theme Theme @relation(fields: [themeId], references: [id])
+  order Order @relation(fields: [orderId], references: [id])
+
+  @@unique([userId, themeId])
+  @@index([userId])
+  @@index([themeId])
+}
+
+model Website {
+  id               String        @id @default(cuid())
+  userId           String
+  themeId          String
+  slug             String
+  title            String
+  status           WebsiteStatus @default(DRAFT)
+  draftContent     Json          @default("{}")
+  publishedContent Json?
+  publishedAt      DateTime?
+  viewCount        Int           @default(0)
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  user      User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  theme     Theme                 @relation(fields: [themeId], references: [id])
+  media     Media[]
+  guests    Guest[]
+  wishes    Wish[]
+  quizAttempts QuizAttempt[]
+  redirects WebsiteSlugRedirect[]
+
+  @@unique([userId, themeId, slug])
+  @@index([userId])
+  @@index([themeId])
+}
+
+model WebsiteSlugRedirect {
+  id        String   @id @default(cuid())
+  userId    String
+  themeId   String
+  oldSlug   String
+  newSlug   String
+  createdAt DateTime @default(now())
+
+  website   Website? @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+  websiteId String?
+
+  @@unique([userId, themeId, oldSlug])
+}
+
+model Media {
+  id         String      @id @default(cuid())
+  userId     String
+  websiteId  String?
+  fileName   String
+  mimeType   String
+  sizeBytes  Int
+  url        String
+  source     MediaSource @default(LOCAL)
+  externalId String?
+  folder     String?
+  createdAt  DateTime    @default(now())
+
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  website Website? @relation(fields: [websiteId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([websiteId])
+}
+
+model OAuthIntegration {
+  id                    String              @id @default(cuid())
+  userId                String
+  websiteId             String?
+  provider              IntegrationProvider
+  accountEmail          String?
+  accountName           String?
+  encryptedAccessToken  String
+  encryptedRefreshToken String?
+  tokenExpiresAt        DateTime?
+  scope                 String?
+  metadata              Json?
+  isConnected           Boolean             @default(true)
+  createdAt             DateTime            @default(now())
+  updatedAt             DateTime            @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, websiteId, provider])
+  @@index([userId])
+  @@index([websiteId])
+}
+
+model Guest {
+  id         String     @id @default(cuid())
+  websiteId  String
+  name       String
+  email      String?
+  phone      String?
+  rsvpStatus     RsvpStatus @default(PENDING)
+  guestCount     Int        @default(1)
+  dietPreference String?
+  message        String?
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+
+  website Website @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+
+  @@index([websiteId])
+}
+
+model QuizAttempt {
+  id             String   @id @default(cuid())
+  websiteId      String
+  guestName      String
+  email          String?
+  phone          String?
+  score          Int
+  totalQuestions Int
+  createdAt      DateTime @default(now())
+
+  website Website @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+
+  @@index([websiteId])
+}
+
+model Wish {
+  id         String   @id @default(cuid())
+  websiteId  String
+  authorName String
+  message    String
+  likes      Int      @default(0)
+  isApproved Boolean  @default(true)
+  createdAt  DateTime @default(now())
+
+  website Website @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+
+  @@index([websiteId])
+}
+
+model EmailLog {
+  id                String      @id @default(cuid())
+  userId            String?
+  websiteId         String?
+  toEmail           String
+  subject           String
+  template          String
+  status            EmailStatus @default(QUEUED)
+  providerMessageId String?
+  errorMessage      String?
+  retryCount        Int         @default(0)
+  sentAt            DateTime?
+  createdAt         DateTime    @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([status])
+}
+
+model ActivityLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  websiteId String?
+  action    String
+  details   Json?
+  ipAddress String?
+  createdAt DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([createdAt])
+}

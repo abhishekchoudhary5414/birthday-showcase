@@ -1,0 +1,36 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { prisma } from '@/lib/prisma';
+
+export async function GET() {
+  const wishes = await prisma.wish.findMany({
+    where: { isApproved: true },
+    orderBy: { createdAt: 'desc' },
+    take: 50,
+  });
+  return NextResponse.json({ wishes });
+}
+
+export async function POST(req: NextRequest) {
+  try {
+    const body = await req.json();
+    const { websiteId, authorName, name, message } = body;
+    const site = websiteId
+      ? await prisma.website.findUnique({ where: { id: websiteId } })
+      : await prisma.website.findFirst({ where: { status: 'PUBLISHED' } });
+
+    if (!site || !message) {
+      return NextResponse.json({ error: 'Missing website or message' }, { status: 400 });
+    }
+
+    const wish = await prisma.wish.create({
+      data: {
+        websiteId: site.id,
+        authorName: String(authorName || name || 'Guest'),
+        message: String(message),
+      },
+    });
+    return NextResponse.json({ ok: true, wish }, { status: 201 });
+  } catch {
+    return NextResponse.json({ error: 'Failed to save wish' }, { status: 500 });
+  }
+}
