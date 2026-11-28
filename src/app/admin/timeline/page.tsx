@@ -158,61 +158,120 @@ function TimelineManager({
     void persist(numbered);
   };
 
+  const isBarbie = website.theme.slug === 'barbie-princess';
+  const themeAccent = isBarbie ? '#d81b60' : '#2e7d32';
+  const themeSoftBg = isBarbie ? 'rgba(216,27,96,0.06)' : '#f3f7f0';
+  const themeSoftBorder = isBarbie ? 'rgba(216,27,96,0.2)' : '#e3eadf';
+
   return (
     <Stack spacing={3}>
       {savedMsg && <Alert severity="success">{savedMsg}</Alert>}
       {error && <Alert severity="error" onClose={() => setError('')}>{error}</Alert>}
 
-      <Card sx={{ borderRadius: 3, overflow: 'hidden' }}>
-        <Box sx={{ px: 3, py: 2, bgcolor: '#f3f7f0', borderBottom: '1px solid #e3eadf' }}>
-          <Typography variant="h6" fontWeight={800}>Add milestone moment</Typography>
-          <Typography variant="body2" color="text.secondary">Create a new milestone for the birthday journey.</Typography>
+      <Card sx={{ borderRadius: 3.5, overflow: 'hidden', border: `1px solid ${themeSoftBorder}` }}>
+        <Box sx={{ px: 3, py: 2, bgcolor: themeSoftBg, borderBottom: `1px solid ${themeSoftBorder}` }}>
+          <Stack direction="row" justifyContent="space-between" alignItems="center">
+            <Box>
+              <Typography variant="h6" fontWeight={800}>Add milestone moment</Typography>
+              <Typography variant="body2" color="text.secondary">Create a new milestone for the birthday journey.</Typography>
+            </Box>
+            <Chip
+              size="small"
+              label={`${items.length} / 5 Milestones`}
+              sx={{ bgcolor: themeAccent, color: '#ffffff', fontWeight: 700 }}
+            />
+          </Stack>
         </Box>
         <CardContent sx={{ p: 3 }}>
-          <Stack spacing={2.5}>
-            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 2 }}>
-              <TextField label="Milestone title" value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} fullWidth />
-              <TextField label="Growth stage / month" value={draft.month} onChange={(e) => setDraft({ ...draft, month: e.target.value })} placeholder="Month 1" fullWidth />
-              <TextField label="Date / month" value={draft.date} onChange={(e) => setDraft({ ...draft, date: e.target.value })} placeholder="December 2026" fullWidth />
-              <TextField label="Badge / tag" value={draft.tag} onChange={(e) => setDraft({ ...draft, tag: e.target.value })} placeholder="Arrival Day" fullWidth />
-            </Box>
+          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: '1.35fr 0.85fr' }, gap: 3, alignItems: 'start' }}>
+            <Stack spacing={2.5}>
+              <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 2 }}>
+                <TextField label="Milestone title" value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} fullWidth size="small" />
+                <TextField label="Growth stage / month" value={draft.month} onChange={(e) => setDraft({ ...draft, month: e.target.value })} placeholder="Month 1" fullWidth size="small" />
+                <TextField label="Date / month" value={draft.date} onChange={(e) => setDraft({ ...draft, date: e.target.value })} placeholder="December 2026" fullWidth size="small" />
+                <TextField label="Badge / tag" value={draft.tag} onChange={(e) => setDraft({ ...draft, tag: e.target.value })} placeholder="Arrival Day" fullWidth size="small" />
+              </Box>
 
-            <TextField
-              label="Milestone description"
-              value={draft.description}
-              onChange={(e) => setDraft({ ...draft, description: e.target.value })}
-              multiline
-              rows={3}
-              fullWidth
-            />
+              <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+                <Typography variant="caption" color="text.secondary" fontWeight={700}>
+                  Quick Tags:
+                </Typography>
+                {['Arrival Day', 'First Smile', 'First Steps', '1st Birthday'].map((tag) => (
+                  <Chip
+                    key={tag}
+                    label={tag}
+                    size="small"
+                    variant={draft.tag === tag ? 'filled' : 'outlined'}
+                    color={draft.tag === tag ? (isBarbie ? 'secondary' : 'success') : 'default'}
+                    onClick={() => setDraft({ ...draft, tag })}
+                  />
+                ))}
+              </Stack>
 
-            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} alignItems={{ sm: 'center' }}>
-              <Button component="label" variant="outlined" startIcon={uploading ? <CircularProgress size={16} /> : <CloudUploadIcon />} disabled={uploading}>
-                Upload timeline photo
-                <input type="file" accept="image/*" hidden onChange={(e) => uploadImage(e.target.files?.[0])} />
-              </Button>
-              {draft.imageUrl && (
-                <Box component="img" src={draft.imageUrl} alt="New timeline milestone" sx={{ width: 96, height: 64, objectFit: 'cover', borderRadius: 2, border: '1px solid #dce5d8' }} />
-              )}
               <TextField
-                label="Photo URL"
-                value={draft.imageUrl}
-                onChange={(e) => setDraft({ ...draft, imageUrl: e.target.value })}
-                size="small"
-                sx={{ flex: 1 }}
+                label="Milestone description"
+                value={draft.description}
+                onChange={(e) => setDraft({ ...draft, description: e.target.value })}
+                multiline
+                rows={3}
+                fullWidth
               />
+
+              <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} alignItems={{ sm: 'center' }}>
+                <Button component="label" variant="outlined" startIcon={uploading ? <CircularProgress size={16} /> : <CloudUploadIcon />} disabled={uploading} sx={{ borderRadius: 2, fontWeight: 700 }}>
+                  Upload timeline photo
+                  <input type="file" accept="image/*" hidden onChange={(e) => uploadImage(e.target.files?.[0])} />
+                </Button>
+                <TextField
+                  label="Photo URL"
+                  value={draft.imageUrl}
+                  onChange={(e) => setDraft({ ...draft, imageUrl: e.target.value })}
+                  size="small"
+                  sx={{ flex: 1 }}
+                />
+              </Stack>
+
+              <Button
+                variant="contained"
+                startIcon={<AddIcon />}
+                onClick={addItem}
+                disabled={saving || items.length >= 5}
+                sx={{ alignSelf: 'flex-start', bgcolor: themeAccent, borderRadius: 2.5, px: 3, py: 1, fontWeight: 700 }}
+              >
+                {items.length >= 5 ? 'Maximum 5 milestones reached' : `Add milestone (${items.length}/5)`}
+              </Button>
             </Stack>
 
-            <Button
-              variant="contained"
-              startIcon={<AddIcon />}
-              onClick={addItem}
-              disabled={saving || items.length >= 5}
-              sx={{ alignSelf: 'flex-start' }}
-            >
-              {items.length >= 5 ? 'Maximum 5 milestones reached' : `Add milestone (${items.length}/5)`}
-            </Button>
-          </Stack>
+            {/* Live Milestone Preview */}
+            <Box sx={{ p: 2.5, borderRadius: 3, border: `1px solid ${themeSoftBorder}`, bgcolor: themeSoftBg }}>
+              <Typography variant="caption" color="text.secondary" fontWeight={700} display="block" mb={1.5}>
+                LIVE MILESTONE PREVIEW
+              </Typography>
+              <Card sx={{ borderRadius: 3, overflow: 'hidden' }}>
+                {draft.imageUrl ? (
+                  <Box component="img" src={draft.imageUrl} alt="Preview" sx={{ width: '100%', height: 150, objectFit: 'cover' }} />
+                ) : (
+                  <Box sx={{ height: 130, bgcolor: 'rgba(0,0,0,0.04)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'text.secondary', fontSize: 13 }}>
+                    Milestone photo preview
+                  </Box>
+                )}
+                <CardContent sx={{ p: 2 }}>
+                  <Stack direction="row" justifyContent="space-between" alignItems="center" mb={1}>
+                    <Chip size="small" label={draft.tag || 'Milestone'} sx={{ bgcolor: themeSoftBg, color: themeAccent, fontWeight: 700 }} />
+                    <Typography variant="caption" color="text.secondary" fontWeight={600}>
+                      {draft.month || draft.date || 'Month 1'}
+                    </Typography>
+                  </Stack>
+                  <Typography variant="subtitle1" fontWeight={800}>
+                    {draft.title || 'Milestone Title'}
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary" mt={0.5}>
+                    {draft.description || 'Your milestone story will appear here...'}
+                  </Typography>
+                </CardContent>
+              </Card>
+            </Box>
+          </Box>
         </CardContent>
       </Card>
 

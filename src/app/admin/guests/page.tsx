@@ -370,17 +370,20 @@ function GuestsManager({ website }: { website: WebsiteItem }) {
             <Table>
               <TableHead>
                 <TableRow>
+                  <TableCell>Sl No</TableCell>
                   <TableCell>Name</TableCell>
                   <TableCell>Phone</TableCell>
                   <TableCell>Email</TableCell>
                   <TableCell>RSVP Status</TableCell>
+                  <TableCell align="center">Invitation</TableCell>
                   <TableCell align="right">Actions</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
                 {pagedGuests.map((g) => (
-                  <TableRow key={g.id}>
-                    <TableCell>{g.name}</TableCell>
+                  <TableRow key={g.id} hover>
+                    <TableCell>{filteredGuests.indexOf(g) + 1}</TableCell>
+                    <TableCell sx={{ fontWeight: 600 }}>{g.name}</TableCell>
                     <TableCell>{g.phone || '—'}</TableCell>
                     <TableCell>{g.email || '—'}</TableCell>
                     <TableCell>
@@ -396,47 +399,51 @@ function GuestsManager({ website }: { website: WebsiteItem }) {
                         }
                       />
                     </TableCell>
-                    <TableCell align="right">
-                      <IconButton
-                        size="small"
-                        color="primary"
-                        onClick={() => setEcardGuest({ name: g.name, mode: 'invite' })}
-                        title="Invitation E-Card"
-                      >
-                        <CardMembershipIcon fontSize="small" />
-                      </IconButton>
-                      <IconButton
-                        size="small"
-                        color="error"
-                        onClick={() => setEcardGuest({ name: g.name, mode: 'thankyou' })}
-                        title="Thank You E-Card"
-                      >
-                        <FavoriteBorderIcon fontSize="small" />
-                      </IconButton>
-                      {g.email && (
+                    <TableCell align="center">
+                      <Stack direction="row" spacing={0.5} justifyContent="center" alignItems="center">
                         <IconButton
                           size="small"
-                          color="secondary"
-                          title="Send Invitation Email"
-                          onClick={async () => {
-                            setMsg('');
-                            const res = await fetch('/api/invitations/send', {
-                              method: 'POST',
-                              headers: { 'Content-Type': 'application/json' },
-                              body: JSON.stringify({
-                                websiteId: website.id,
-                                guestIds: [g.id],
-                                subject: `You're Invited to ${website.title}!`,
-                                message: `Hi ${g.name}, we would love to celebrate with you!`,
-                              }),
-                            });
-                            if (res.ok) setMsg(`Email sent to ${g.email}!`);
-                          }}
+                          color="primary"
+                          onClick={() => setEcardGuest({ name: g.name, mode: 'invite' })}
+                          title="Invitation E-Card"
                         >
-                          <EmailOutlinedIcon fontSize="small" />
+                          <CardMembershipIcon fontSize="small" />
                         </IconButton>
-                      )}
+                        <IconButton
+                          size="small"
+                          color="error"
+                          onClick={() => setEcardGuest({ name: g.name, mode: 'thankyou' })}
+                          title="Thank You E-Card"
+                        >
+                          <FavoriteBorderIcon fontSize="small" />
+                        </IconButton>
+                      </Stack>
+                    </TableCell>
+                    <TableCell align="right">
                       <Stack direction="row" spacing={0.5} justifyContent="flex-end" alignItems="center">
+                        {g.email && (
+                          <IconButton
+                            size="small"
+                            color="secondary"
+                            title="Send Invitation Email"
+                            onClick={async () => {
+                              setMsg('');
+                              const res = await fetch('/api/invitations/send', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({
+                                  websiteId: website.id,
+                                  guestIds: [g.id],
+                                  subject: `You're Invited to ${website.title}!`,
+                                  message: `Hi ${g.name}, we would love to celebrate with you!`,
+                                }),
+                              });
+                              if (res.ok) setMsg(`Email sent to ${g.email}!`);
+                            }}
+                          >
+                            <EmailOutlinedIcon fontSize="small" />
+                          </IconButton>
+                        )}
                         {g.phone && (
                           <IconButton
                             size="small"
@@ -450,24 +457,6 @@ function GuestsManager({ website }: { website: WebsiteItem }) {
                             <WhatsAppIcon fontSize="small" />
                           </IconButton>
                         )}
-                        <IconButton
-                          size="small"
-                          color="primary"
-                          onClick={() => openGuestCard(g, 'invitation')}
-                          title="Generate Invitation Card"
-                          aria-label={`Generate invitation card for ${g.name}`}
-                        >
-                          <MailOutlineIcon fontSize="small" />
-                        </IconButton>
-                        <IconButton
-                          size="small"
-                          color="secondary"
-                          onClick={() => openGuestCard(g, 'thank-you')}
-                          title="Generate Thank You Card"
-                          aria-label={`Generate thank you card for ${g.name}`}
-                        >
-                          <FavoriteBorderIcon fontSize="small" />
-                        </IconButton>
                       </Stack>
                     </TableCell>
                   </TableRow>

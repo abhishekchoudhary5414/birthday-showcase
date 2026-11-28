@@ -141,56 +141,94 @@ export function PandaECardModal({
           </Stack>
 
           <Typography variant="subtitle1" sx={{ color: '#5a7d4c', fontStyle: 'italic', fontWeight: 600 }}>
-            {mode === 'thankyou' ? 'Thank You for Celebrating' : 'You Are Invited to'}
+            {mode === 'thankyou' ? 'With Heartfelt Gratitude' : 'You Are Invited to'}
           </Typography>
           <Typography variant="h5" fontWeight={800} sx={{ color: '#2b4528', mb: 1.5 }}>
-            {childName}&apos;s {age}
-            {age === 1 ? 'st' : age === 2 ? 'nd' : age === 3 ? 'rd' : 'th'} Birthday{' '}
-            <span style={{ color: '#c4963c' }}>Party</span>
+            {mode === 'thankyou' ? (
+              <>
+                Thank You for{' '}
+                <span style={{ color: '#c4963c' }}>Celebrating!</span>
+              </>
+            ) : (
+              <>
+                {childName}&apos;s {age}
+                {age === 1 ? 'st' : age === 2 ? 'nd' : age === 3 ? 'rd' : 'th'} Birthday{' '}
+                <span style={{ color: '#c4963c' }}>Party</span>
+              </>
+            )}
           </Typography>
 
           <Typography variant="caption" sx={{ color: '#8a6d3b', letterSpacing: 1.5, fontWeight: 700 }}>
-            INVITED GUEST
+            {mode === 'thankyou' ? 'BELOVED GUEST' : 'INVITED GUEST'}
           </Typography>
           <Typography variant="h6" fontWeight={800} sx={{ color: '#1f2937', mb: 1.5 }}>
             {guestName}
           </Typography>
 
           <Typography variant="body2" sx={{ color: '#4b5563', mb: 2 }}>
-            Please join us for a fun afternoon celebrating {childName}&apos;s birthday with family, friends, and treats!
+            {mode === 'thankyou'
+              ? `Thank you for joining us to celebrate ${childName}'s ${age}${
+                  age === 1 ? 'st' : age === 2 ? 'nd' : age === 3 ? 'rd' : 'th'
+                } birthday! Your presence, warm wishes, and love made this bamboo celebration truly unforgettable.`
+              : `Please join us for a fun afternoon celebrating ${childName}'s birthday with family, friends, and treats!`}
           </Typography>
 
-          <Box
-            sx={{
-              bgcolor: 'rgba(255,255,255,0.9)',
-              borderRadius: 2.5,
-              p: 2,
-              textAlign: 'left',
-              border: '1px solid #e5e7eb',
-              mb: 2,
-            }}
-          >
-            <Stack spacing={1.2}>
-              <Stack direction="row" spacing={1.5} alignItems="center">
-                <CalendarTodayIcon fontSize="small" sx={{ color: '#5a7d4c' }} />
-                <Typography variant="body2" fontWeight={600} color="#2b4528">{formattedDate}</Typography>
+          {mode === 'thankyou' ? (
+            <Box
+              sx={{
+                bgcolor: 'rgba(240, 249, 238, 0.92)',
+                borderRadius: 2.5,
+                p: 2,
+                border: '1px solid #c5dec0',
+                mb: 2,
+              }}
+            >
+              <Typography variant="caption" sx={{ color: '#5a7d4c', fontWeight: 700, letterSpacing: 1, display: 'block', mb: 0.5 }}>
+                CELEBRATION MEMORY
+              </Typography>
+              <Typography variant="body2" fontWeight={700} color="#2b4528">
+                {childName}&apos;s {age}
+                {age === 1 ? 'st' : age === 2 ? 'nd' : age === 3 ? 'rd' : 'th'} Birthday • {formattedDate}
+              </Typography>
+              <Typography variant="caption" color="#5a7d4c" display="block" mt={0.3}>
+                {venueName}
+              </Typography>
+            </Box>
+          ) : (
+            <Box
+              sx={{
+                bgcolor: 'rgba(255,255,255,0.9)',
+                borderRadius: 2.5,
+                p: 2,
+                textAlign: 'left',
+                border: '1px solid #e5e7eb',
+                mb: 2,
+              }}
+            >
+              <Stack spacing={1.2}>
+                <Stack direction="row" spacing={1.5} alignItems="center">
+                  <CalendarTodayIcon fontSize="small" sx={{ color: '#5a7d4c' }} />
+                  <Typography variant="body2" fontWeight={600} color="#2b4528">{formattedDate}</Typography>
+                </Stack>
+                <Stack direction="row" spacing={1.5} alignItems="center">
+                  <AccessTimeIcon fontSize="small" sx={{ color: '#5a7d4c' }} />
+                  <Typography variant="body2" fontWeight={600} color="#2b4528">{formattedTime}</Typography>
+                </Stack>
+                <Stack direction="row" spacing={1.5} alignItems="center">
+                  <PlaceIcon fontSize="small" sx={{ color: '#5a7d4c' }} />
+                  <Typography variant="body2" fontWeight={600} color="#2b4528">{venueName}</Typography>
+                </Stack>
               </Stack>
-              <Stack direction="row" spacing={1.5} alignItems="center">
-                <AccessTimeIcon fontSize="small" sx={{ color: '#5a7d4c' }} />
-                <Typography variant="body2" fontWeight={600} color="#2b4528">{formattedTime}</Typography>
-              </Stack>
-              <Stack direction="row" spacing={1.5} alignItems="center">
-                <PlaceIcon fontSize="small" sx={{ color: '#5a7d4c' }} />
-                <Typography variant="body2" fontWeight={600} color="#2b4528">{venueName}</Typography>
-              </Stack>
-            </Stack>
-          </Box>
+            </Box>
+          )}
 
           <Typography variant="subtitle2" sx={{ color: '#5a7d4c', fontStyle: 'italic', fontWeight: 700 }}>
             Warmly, {childName} &amp; Family
           </Typography>
           <Typography variant="caption" color="text.secondary" display="block" mb={1.5}>
-            Please present this invitation at arrival
+            {mode === 'thankyou'
+              ? 'Forever grateful for your love & blessings 🐼💚'
+              : 'Please present this invitation at arrival'}
           </Typography>
 
           {/* Horizontal Bottom Bamboo with Leaves */}

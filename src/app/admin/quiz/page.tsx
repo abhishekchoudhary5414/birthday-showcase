@@ -22,6 +22,7 @@ import {
   TableCell,
   TableHead,
   TableRow,
+  Skeleton,
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
@@ -56,8 +57,12 @@ function QuizManager({
   saving: boolean;
   savedMsg: string;
 }) {
+  const isBarbie = website.theme.slug === 'barbie-princess';
+  const themeAccent = isBarbie ? '#d81b60' : '#2e7d32';
+  const themeSoftBorder = isBarbie ? 'rgba(216,27,96,0.2)' : 'rgba(46,125,50,0.2)';
   const existing = (website.draftContent?.quizQuestions as QuizQuestionItem[]) || [];
   const [tab, setTab] = useState(0);
+  const [loadingAttempts, setLoadingAttempts] = useState(true);
   const [attempts, setAttempts] = useState<QuizAttemptRow[]>([]);
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
@@ -74,10 +79,12 @@ function QuizManager({
   const [questions, setQuestions] = useState<QuizQuestionItem[]>(existing);
 
   useEffect(() => {
+    setLoadingAttempts(true);
     fetch(`/api/quiz/submit?websiteId=${website.id}`)
       .then((r) => r.json())
       .then((data) => setAttempts(data.attempts || []))
-      .catch(() => setAttempts([]));
+      .catch(() => setAttempts([]))
+      .finally(() => setLoadingAttempts(false));
   }, [website.id, tab]);
   const [q, setQ] = useState('');
   const [optA, setOptA] = useState('');
@@ -114,6 +121,36 @@ function QuizManager({
 
   return (
     <Stack spacing={3}>
+      {/* Stats Cards */}
+      <Grid container spacing={2.5}>
+        {[
+          { label: 'Total Questions', value: questions.length, color: themeAccent },
+          { label: 'Guest Submissions', value: attempts.length, color: '#0288d1' },
+          {
+            label: 'Top Score',
+            value: attempts.length > 0 ? Math.max(...attempts.map((a) => a.score)) : 0,
+            color: '#2e7d32',
+          },
+        ].map((stat) => (
+          <Grid key={stat.label} size={{ xs: 12, sm: 4 }}>
+            <Card sx={{ borderRadius: 3, border: `1px solid ${themeSoftBorder}` }}>
+              <CardContent sx={{ p: 2.5 }}>
+                <Typography variant="caption" color="text.secondary" fontWeight={700}>
+                  {stat.label}
+                </Typography>
+                <Typography variant="h4" fontWeight={800} mt={0.5} sx={{ color: stat.color }}>
+                  {loadingAttempts && stat.label !== 'Total Questions' ? (
+                    <Skeleton width={48} height={40} animation="wave" />
+                  ) : (
+                    stat.value
+                  )}
+                </Typography>
+              </CardContent>
+            </Card>
+          </Grid>
+        ))}
+      </Grid>
+
       <Tabs value={tab} onChange={(_, v) => setTab(v)}>
         <Tab label={`1. Quiz Questions Manager (${questions.length})`} />
         <Tab label={`2. Guest Submissions & Scores (${attempts.length})`} />

@@ -49,12 +49,66 @@ function EventDetailsForm({
   const [uploadingHero, setUploadingHero] = useState(false);
   const [heroError, setHeroError] = useState('');
 
+  const compressImage = (file: File, maxDim = 1280, quality = 0.82): Promise<File> =>
+    new Promise((resolve) => {
+      if (!file.type.startsWith('image/')) {
+        resolve(file);
+        return;
+      }
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        let { width, height } = img;
+        if (width > maxDim || height > maxDim) {
+          if (width > height) {
+            height = Math.round((height * maxDim) / width);
+            width = maxDim;
+          } else {
+            width = Math.round((width * maxDim) / height);
+            height = maxDim;
+          }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          resolve(file);
+          return;
+        }
+        ctx.drawImage(img, 0, 0, width, height);
+        canvas.toBlob(
+          (blob) => {
+            if (!blob) {
+              resolve(file);
+              return;
+            }
+            const compressed = new File(
+              [blob],
+              file.name.replace(/\.[^.]+$/, '.jpg'),
+              { type: 'image/jpeg' }
+            );
+            resolve(compressed);
+          },
+          'image/jpeg',
+          quality
+        );
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        resolve(file);
+      };
+      img.src = url;
+    });
+
   const handleHeroUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+    const rawFile = e.target.files?.[0];
+    if (!rawFile) return;
     setUploadingHero(true);
     setHeroError('');
     try {
+      const file = await compressImage(rawFile);
       const formData = new FormData();
       formData.append('file', file);
       formData.append('websiteId', website.id);
@@ -92,29 +146,119 @@ function EventDetailsForm({
   }, [website.id, website.draftContent]);
 
   return (
-    <Card>
-      <CardContent sx={{ p: 3 }}>
-        <Stack spacing={3}>
-          {savedMsg && <Alert severity="success">{savedMsg}</Alert>}
-          {heroError && <Alert severity="error">{heroError}</Alert>}
-          <Box sx={{ p: 2, border: '1px dashed var(--border)', borderRadius: 2 }}>
+    <Stack spacing={3}>
+      {savedMsg && <Alert severity="success" sx={{ borderRadius: 2.5 }}>{savedMsg}</Alert>}
+      {heroError && <Alert severity="error" sx={{ borderRadius: 2.5 }}>{heroError}</Alert>}
+
+      {/* Live Event Preview Strip */}
+      <Card
+        sx={{
+          borderRadius: 4,
+          background: 'linear-gradient(135deg, #1b5e20 0%, #2e7d32 60%, #43a047 100%)',
+          color: '#ffffff',
+          boxShadow: '0 12px 28px rgba(46, 125, 50, 0.2)',
+        }}
+      >
+        <CardContent sx={{ p: { xs: 2.5, md: 3 } }}>
+          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2.5} alignItems={{ xs: 'flex-start', sm: 'center' }} justifyContent="space-between">
+            <Stack direction="row" spacing={2} alignItems="center">
+              {form.childPhotoUrl ? (
+                <Box
+                  component="img"
+                  src={form.childPhotoUrl}
+                  alt="Hero"
+                  sx={{ width: 64, height: 64, borderRadius: 3, objectFit: 'cover', border: '2px solid rgba(255,255,255,0.6)' }}
+                />
+              ) : (
+                <Box
+                  sx={{
+                    width: 64,
+                    height: 64,
+                    borderRadius: 3,
+                    bgcolor: 'rgba(255,255,255,0.18)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontSize: 28,
+                  }}
+                >
+                  🎂
+                </Box>
+              )}
+              <Box>
+                <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.8)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.8 }}>
+                  Live Event Summary
+                </Typography>
+                <Typography variant="h5" fontWeight={800}>
+                  {form.childName || 'Birthday Star'} {form.age ? `• Turning ${form.age}` : ''}
+                </Typography>
+                <Typography variant="body2" sx={{ color: 'rgba(255,255,255,0.88)' }}>
+                  {form.tagline || 'Birthday Celebration'} • {form.eventDate || 'Date TBD'} {form.eventTime ? `at ${form.eventTime}` : ''}
+                </Typography>
+              </Box>
+            </Stack>
+            {form.googleMapsUrl && (
+              <Button
+                href={form.googleMapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                variant="contained"
+                size="small"
+                sx={{
+                  bgcolor: 'rgba(255,255,255,0.2)',
+                  color: '#ffffff',
+                  fontWeight: 700,
+                  borderRadius: 2.5,
+                  '&:hover': { bgcolor: 'rgba(255,255,255,0.32)' },
+                }}
+              >
+                Open Venue Map ↗
+              </Button>
+            )}
+          </Stack>
+        </CardContent>
+      </Card>
+
+      {/* Hero Photo & Celebration Identity */}
+      <Card sx={{ borderRadius: 3.5 }}>
+        <CardContent sx={{ p: { xs: 2.5, md: 3 } }}>
+          <Typography variant="h6" fontWeight={800} mb={2}>
+            Celebration Identity &amp; Hero Photo
+          </Typography>
+          <Box
+            sx={{
+              p: 2.5,
+              mb: 3,
+              border: '1px dashed rgba(46, 125, 50, 0.3)',
+              borderRadius: 3,
+              bgcolor: 'rgba(46, 125, 50, 0.03)',
+            }}
+          >
             <Typography variant="subtitle2" fontWeight={700} gutterBottom>
               Hero Section Photo (Uploads to Google Drive)
             </Typography>
-            <Stack direction="row" spacing={2} alignItems="center" flexWrap="wrap">
+            <Stack direction="row" spacing={2} alignItems="center" flexWrap="wrap" useFlexGap>
               {form.childPhotoUrl && (
                 <>
                   <Box
                     component="img"
                     src={form.childPhotoUrl}
                     alt="Hero Preview"
-                    sx={{ width: 96, height: 96, borderRadius: 2, objectFit: 'cover', border: '1px solid var(--border)' }}
+                    sx={{
+                      width: 96,
+                      height: 96,
+                      borderRadius: 3,
+                      objectFit: 'cover',
+                      border: '2px solid rgba(46, 125, 50, 0.25)',
+                      boxShadow: '0 4px 12px rgba(0,0,0,0.08)',
+                    }}
                   />
                   <Button
                     variant="outlined"
                     color="error"
                     size="small"
                     startIcon={<DeleteOutlineIcon />}
+                    sx={{ borderRadius: 2 }}
                     onClick={async () => {
                       const updated = { ...form, childPhotoUrl: '', celebrantPhoto: '' };
                       setForm((prev) => ({ ...prev, childPhotoUrl: '' }));
@@ -130,12 +274,14 @@ function EventDetailsForm({
                 variant="outlined"
                 disabled={uploadingHero}
                 startIcon={uploadingHero ? <CircularProgress size={16} /> : <CloudUploadIcon />}
+                sx={{ borderRadius: 2, fontWeight: 700 }}
               >
                 {uploadingHero ? 'Uploading...' : 'Upload Hero Photo'}
                 <input type="file" accept="image/*" hidden onChange={handleHeroUpload} />
               </Button>
             </Stack>
           </Box>
+
           <Grid container spacing={2.5}>
             <Grid size={{ xs: 12, md: 6 }}>
               <TextField
@@ -170,6 +316,17 @@ function EventDetailsForm({
                 fullWidth
               />
             </Grid>
+          </Grid>
+        </CardContent>
+      </Card>
+
+      {/* Date, Time & Venue */}
+      <Card sx={{ borderRadius: 3.5 }}>
+        <CardContent sx={{ p: { xs: 2.5, md: 3 } }}>
+          <Typography variant="h6" fontWeight={800} mb={2.5}>
+            Schedule &amp; Venue
+          </Typography>
+          <Grid container spacing={2.5}>
             <Grid size={{ xs: 12, md: 4 }}>
               <TextField
                 label="Event Date"
@@ -260,13 +417,13 @@ function EventDetailsForm({
                 royalTitle: form.tagline,
               })
             }
-            sx={{ alignSelf: 'flex-start' }}
+            sx={{ alignSelf: 'flex-start', mt: 3, px: 3.5, py: 1.2, borderRadius: 2.5, fontWeight: 700 }}
           >
             {saving ? 'Saving...' : 'Save & Publish Event Details'}
           </Button>
-        </Stack>
-      </CardContent>
-    </Card>
+        </CardContent>
+      </Card>
+    </Stack>
   );
 }
 

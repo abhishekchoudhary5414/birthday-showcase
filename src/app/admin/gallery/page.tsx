@@ -17,6 +17,7 @@ import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import IconButton from '@mui/material/IconButton';
 import { WebsiteModuleShell, WebsiteItem } from '@/components/admin/WebsiteModuleShell';
+import { ConfirmDialog } from '@/components/admin/ConfirmDialog';
 
 async function compressImage(file: File, maxDim = 1600, quality = 0.8): Promise<File> {
   return new Promise((resolve) => {
@@ -140,12 +141,11 @@ function GalleryManager({
     }
   };
 
+  const [confirmDeleteIdx, setConfirmDeleteIdx] = useState<number | null>(null);
+
   const handleDeleteImage = async (index: number) => {
     const imageToDelete = images[index];
     if (!imageToDelete) return;
-
-    const confirmed = window.confirm('Are you sure you want to delete this image?');
-    if (!confirmed) return;
 
     setUploading(true);
     setUploadError('');
@@ -243,9 +243,7 @@ function GalleryManager({
                 <IconButton
                   size="small"
                   aria-label={`Delete ${img.caption || 'gallery photo'}`}
-                  onClick={() => {
-                    if (window.confirm('Delete this gallery photo?')) handleDeleteImage(idx);
-                  }}
+                  onClick={() => setConfirmDeleteIdx(idx)}
                   sx={{
                     position: 'absolute',
                     top: 8,
@@ -263,6 +261,20 @@ function GalleryManager({
           </Grid>
         ))}
       </Grid>
+      <ConfirmDialog
+        open={confirmDeleteIdx !== null}
+        title="Delete Gallery Photo"
+        message="Are you sure you want to delete this image? This action cannot be undone."
+        confirmLabel="Delete Photo"
+        loading={uploading}
+        onClose={() => setConfirmDeleteIdx(null)}
+        onConfirm={async () => {
+          if (confirmDeleteIdx === null) return;
+          const idx = confirmDeleteIdx;
+          setConfirmDeleteIdx(null);
+          await handleDeleteImage(idx);
+        }}
+      />
     </Stack>
   );
 }

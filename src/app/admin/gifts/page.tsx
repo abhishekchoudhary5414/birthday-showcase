@@ -205,9 +205,19 @@ function GiftRegistryManager({
         </CardContent>
       </Card>
 
-      {/* Gift Cards */}
-      <Grid container spacing={3}>
-        {gifts.map((g) => (
+      {/* Gift Registry Items */}
+      <Card>
+        <CardContent sx={{ p: 3 }}>
+          <Typography variant="h6" fontWeight={700} mb={2}>
+            Gift Registry Items ({gifts.length})
+          </Typography>
+          {gifts.length === 0 ? (
+            <Typography variant="body2" color="text.secondary">
+              No gift items added yet. Add a product above to get started.
+            </Typography>
+          ) : (
+            <Grid container spacing={3}>
+              {gifts.map((g) => (
           <Grid key={g.id} size={{ xs: 12, sm: 6, md: 4 }}>
             <Card sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
               {g.imageUrl && (
@@ -268,6 +278,9 @@ function GiftRegistryManager({
           </Grid>
         ))}
       </Grid>
+          )}
+        </CardContent>
+      </Card>
 
       {/* Gift Reservations Table */}
       <Card>
