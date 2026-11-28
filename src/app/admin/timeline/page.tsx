@@ -188,7 +188,7 @@ function TimelineManager({
               <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 2 }}>
                 <TextField label="Milestone title" value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} fullWidth size="small" />
                 <TextField label="Growth stage / month" value={draft.month} onChange={(e) => setDraft({ ...draft, month: e.target.value })} placeholder="Month 1" fullWidth size="small" />
-                <TextField label="Date / month" value={draft.date} onChange={(e) => setDraft({ ...draft, date: e.target.value })} placeholder="December 2026" fullWidth size="small" />
+                <TextField label="Date / month" type="date" InputLabelProps={{ shrink: true }} value={draft.date} onChange={(e) => setDraft({ ...draft, date: e.target.value })} fullWidth size="small" />
                 <TextField label="Badge / tag" value={draft.tag} onChange={(e) => setDraft({ ...draft, tag: e.target.value })} placeholder="Arrival Day" fullWidth size="small" />
               </Box>
 

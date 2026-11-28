@@ -64,30 +64,80 @@ function GiftRegistryManager({
   const [imageUrl, setImageUrl] = useState('');
   const [url, setUrl] = useState('');
   const [description, setDescription] = useState('');
+  const [fetchingProduct, setFetchingProduct] = useState(false);
+  const [fetchError, setFetchError] = useState('');
+
+  const handleFetchFromUrl = async (targetUrl?: string) => {
+    const productUrl = (targetUrl ?? url).trim();
+    if (!productUrl) return;
+    setFetchingProduct(true);
+    setFetchError('');
+    try {
+      const res = await fetch('/api/gifts/fetch-product', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: productUrl }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Could not fetch product details');
+      if (data.name && !name.trim()) setName(data.name);
+      if (data.imageUrl && !imageUrl.trim()) setImageUrl(data.imageUrl);
+      if (data.price && !price.trim()) setPrice(data.price);
+      if (data.description && !description.trim()) setDescription(data.description);
+    } catch (err: unknown) {
+      setFetchError(err instanceof Error ? err.message : 'Failed to fetch product details');
+    } finally {
+      setFetchingProduct(false);
+    }
+  };
 
   const handleAdd = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim()) return;
-    const updated = [
-      ...gifts,
-      {
-        id: String(Date.now()),
-        name: name.trim(),
-        price: price.trim(),
-        category: category.trim(),
-        imageUrl: imageUrl.trim(),
-        description: description.trim(),
-        url: url.trim(),
-        reserved: false,
-      },
-    ];
-    setGifts(updated);
-    setName('');
-    setPrice('');
-    setImageUrl('');
-    setUrl('');
-    setDescription('');
-    await saveDraftPatch({ gifts: updated });
+    const productUrl = url.trim();
+    if (!productUrl) return;
+
+    setFetchingProduct(true);
+    setFetchError('');
+    try {
+      let fetchedName = '';
+      let fetchedImage = '';
+      let fetchedPrice = '';
+      let fetchedDesc = '';
+
+      const res = await fetch('/api/gifts/fetch-product', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: productUrl }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        fetchedName = data.name || '';
+        fetchedImage = data.imageUrl || '';
+        fetchedPrice = data.price || '';
+        fetchedDesc = data.description || '';
+      }
+
+      const updated = [
+        ...gifts,
+        {
+          id: String(Date.now()),
+          name: fetchedName || 'Birthday Gift',
+          price: fetchedPrice,
+          category: 'Toys & Games',
+          imageUrl: fetchedImage,
+          description: fetchedDesc,
+          url: productUrl,
+          reserved: false,
+        },
+      ];
+      setGifts(updated);
+      setUrl('');
+      await saveDraftPatch({ gifts: updated });
+    } catch (err: unknown) {
+      setFetchError(err instanceof Error ? err.message : 'Failed to fetch product details');
+    } finally {
+      setFetchingProduct(false);
+    }
   };
 
   const handleDelete = async (id: string) => {
@@ -142,54 +192,20 @@ function GiftRegistryManager({
           </Stack>
           <form onSubmit={handleAdd}>
             <Grid container spacing={2}>
-              <Grid size={{ xs: 12, md: 5 }}>
-                <TextField
-                  label="Product Name"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  required
-                  fullWidth
-                />
-              </Grid>
-              <Grid size={{ xs: 12, md: 3 }}>
-                <TextField
-                  label="Price (e.g. ₹999)"
-                  value={price}
-                  onChange={(e) => setPrice(e.target.value)}
-                  fullWidth
-                />
-              </Grid>
-              <Grid size={{ xs: 12, md: 4 }}>
-                <TextField
-                  label="Category"
-                  value={category}
-                  onChange={(e) => setCategory(e.target.value)}
-                  fullWidth
-                />
-              </Grid>
-              <Grid size={{ xs: 12, md: 6 }}>
-                <TextField
-                  label="Product Image URL"
-                  value={imageUrl}
-                  onChange={(e) => setImageUrl(e.target.value)}
-                  fullWidth
-                />
-              </Grid>
-              <Grid size={{ xs: 12, md: 6 }}>
-                <TextField
-                  label="Purchase URL (Amazon / Flipkart / Store)"
-                  value={url}
-                  onChange={(e) => setUrl(e.target.value)}
-                  fullWidth
-                />
-              </Grid>
               <Grid size={{ xs: 12 }}>
                 <TextField
-                  label="Short Description"
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
+                  label="Purchase URL (Amazon / Flipkart / Store) *"
+                  required
+                  value={url}
+                  onChange={(e) => setUrl(e.target.value)}
+                  placeholder="https://www.amazon.in/dp/..."
                   fullWidth
                 />
+                {fetchError && (
+                  <Typography variant="caption" color="error" display="block" mt={0.5}>
+                    {fetchError}
+                  </Typography>
+                )}
               </Grid>
             </Grid>
             <Button

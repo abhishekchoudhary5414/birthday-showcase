@@ -15,6 +15,7 @@ import {
   CircularProgress,
   Avatar,
   IconButton,
+  Skeleton,
 } from '@mui/material';
 import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
@@ -91,6 +92,7 @@ function PhotoUploadsManager({ website }: { website: WebsiteItem }) {
   const themeSoftBorder = isBarbie ? 'rgba(216,27,96,0.2)' : '#e3eadf';
 
   const [media, setMedia] = useState<MediaItem[]>([]);
+  const [loadingMedia, setLoadingMedia] = useState(true);
   const [caption, setCaption] = useState('');
   const [uploading, setUploading] = useState(false);
   const [statusMsg, setStatusMsg] = useState('');
@@ -98,10 +100,12 @@ function PhotoUploadsManager({ website }: { website: WebsiteItem }) {
   const [confirmDelete, setConfirmDelete] = useState<MediaItem | null>(null);
 
   const loadMedia = () => {
+    setLoadingMedia(true);
     fetch(`/api/photos?websiteId=${website.id}&folder=uploads`)
       .then((r) => r.json())
       .then((data) => setMedia(data.photos || data.media || []))
-      .catch(() => setMedia([]));
+      .catch(() => setMedia([]))
+      .finally(() => setLoadingMedia(false));
   };
 
   useEffect(() => {
@@ -160,7 +164,7 @@ function PhotoUploadsManager({ website }: { website: WebsiteItem }) {
       const res = await fetch('/api/media/delete', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ websiteId: website.id, mediaId: item.id, url: item.url }),
+        body: JSON.stringify({ websiteId: website.id, mediaId: item.id, imageUrl: item.url }),
       });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
@@ -233,7 +237,21 @@ function PhotoUploadsManager({ website }: { website: WebsiteItem }) {
           <Typography variant="h6" fontWeight={800} mb={2}>
             Uploaded Photos ({media.length})
           </Typography>
-          {media.length === 0 ? (
+          {loadingMedia ? (
+            <Grid container spacing={2.5}>
+              {[0, 1, 2].map((idx) => (
+                <Grid key={idx} size={{ xs: 12, sm: 6, md: 4 }}>
+                  <Card variant="outlined" sx={{ borderRadius: 3, overflow: 'hidden' }}>
+                    <Skeleton variant="rectangular" height={190} animation="wave" />
+                    <CardContent sx={{ p: 2 }}>
+                      <Skeleton width="70%" height={22} animation="wave" />
+                      <Skeleton width={90} height={24} sx={{ mt: 1, borderRadius: 3 }} animation="wave" />
+                    </CardContent>
+                  </Card>
+                </Grid>
+              ))}
+            </Grid>
+          ) : media.length === 0 ? (
             <Box
               sx={{
                 py: 5,

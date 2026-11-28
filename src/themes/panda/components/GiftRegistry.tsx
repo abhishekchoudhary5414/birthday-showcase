@@ -53,6 +53,8 @@ export interface GiftRegistryProps {
   showAllLink?: boolean;
   websiteId?: string;
   gifts?: any[];
+  childName?: string;
+  age?: number;
 }
 
 const mapAdminGiftsToPanda = (items: any[]): GiftItem[] =>
@@ -75,8 +77,10 @@ export const GiftRegistry: React.FC<GiftRegistryProps> = ({
   showAllLink = false,
   websiteId,
   gifts: propGifts,
+  childName: propChildName,
+  age: propAge,
 }) => {
-  const [childName, setChildName] = useState<string>('Birthday Star');
+  const [childName, setChildName] = useState<string>(propChildName || 'Birthday Star');
   const [gifts, setGifts] = useState<GiftItem[]>(() =>
     propGifts ? mapAdminGiftsToPanda(propGifts) : []
   );
@@ -253,7 +257,10 @@ export const GiftRegistry: React.FC<GiftRegistryProps> = ({
             <Gift size={16} />
             <span>Curated Gift Ideas</span>
           </div>
-          <h2 className="section-title">{childName}&apos;s 1st Birthday Gift Registry</h2>
+          <h2 className="section-title">
+            {childName}&apos;s {propAge || 1}
+            {(propAge || 1) === 1 ? 'st' : (propAge || 1) === 2 ? 'nd' : (propAge || 1) === 3 ? 'rd' : 'th'} Birthday Gift Registry
+          </h2>
           <p className="section-subtitle">
             Your presence at {childName}&apos;s party is truly the greatest gift of all! If you wish to bless him with a special keepsake, browse the wishlist below. Once registered, items are marked unavailable to prevent duplicates.
           </p>
