@@ -28,12 +28,39 @@ export interface PandaRendererProps {
 
 export function PandaRenderer({ content, websiteId, isPreview }: PandaRendererProps) {
   const [isDataLoaded, setIsDataLoaded] = useState(false);
-  const childName = String(content.childName || 'Birthday Star');
+  const [loadedContent, setLoadedContent] = useState<Record<string, unknown>>(content);
+  const childName = String(loadedContent.childName || 'Birthday Star');
 
   useEffect(() => {
-    const timer = setTimeout(() => setIsDataLoaded(true), 350);
-    return () => clearTimeout(timer);
-  }, []);
+    let cancelled = false;
+
+    const loadEventData = async () => {
+      try {
+        const query = websiteId ? `?websiteId=${encodeURIComponent(websiteId)}` : '';
+        const response = await fetch(`/api/event${query}`, { cache: 'no-store' });
+        if (!response.ok) throw new Error(`Event data request failed: ${response.status}`);
+
+        const data = await response.json();
+        if (!cancelled && data?.event) {
+          setLoadedContent((current) => ({
+            ...current,
+            ...Object.fromEntries(
+              Object.entries(data.event).filter(([, value]) => value !== undefined && value !== null && value !== '')
+            ),
+          }));
+        }
+      } catch (error) {
+        console.error('Failed to load Panda website data:', error);
+      } finally {
+        if (!cancelled) setIsDataLoaded(true);
+      }
+    };
+
+    loadEventData();
+    return () => {
+      cancelled = true;
+    };
+  }, [websiteId]);
 
   return (
     <main className={styles['panda-birthday-app']}>
@@ -62,15 +89,15 @@ export function PandaRenderer({ content, websiteId, isPreview }: PandaRendererPr
       <LiveStreamModal />
       <Hero
         initialEvent={{
-          childName: String(content.childName || 'Birthday Star'),
-          turningAge: String(content.age || '1'),
-          eventTitle: String(content.tagline || '1st Birthday Party'),
-          eventDate: String(content.eventDate || '2026-12-20'),
-          eventDateIso: String(content.eventDate || '2026-12-20'),
-          eventTime: String(content.eventTime || '17:00'),
-          venueName: String(content.venueName || ''),
-          venueAddress: String(content.venueAddress || ''),
-          childPhotoUrl: String(content.childPhotoUrl || ''),
+          childName: String(loadedContent.childName || 'Birthday Star'),
+          turningAge: String(loadedContent.age || '1'),
+          eventTitle: String(loadedContent.tagline || '1st Birthday Party'),
+          eventDate: String(loadedContent.eventDate || '2026-12-20'),
+          eventDateIso: String(loadedContent.eventDate || '2026-12-20'),
+          eventTime: String(loadedContent.eventTime || '17:00'),
+          venueName: String(loadedContent.venueName || ''),
+          venueAddress: String(loadedContent.venueAddress || ''),
+          childPhotoUrl: String(loadedContent.childPhotoUrl || ''),
         }}
       />
       <About />

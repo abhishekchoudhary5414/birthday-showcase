@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
+import { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { verifyPassword, setSessionCookie } from '@/lib/auth';
 
@@ -7,6 +8,14 @@ const loginSchema = z.object({
   email: z.string().email(),
   password: z.string().min(6),
 });
+
+function isDatabaseUnavailableError(error: unknown) {
+  return (
+    error instanceof Prisma.PrismaClientInitializationError ||
+    (error instanceof Prisma.PrismaClientKnownRequestError &&
+      (error.code === 'P1001' || error.code === 'P1002' || error.code === 'P1008'))
+  );
+}
 
 export async function POST(req: NextRequest) {
   try {
@@ -55,6 +64,14 @@ export async function POST(req: NextRequest) {
     });
   } catch (err) {
     console.error('Login error:', err);
+
+    if (isDatabaseUnavailableError(err)) {
+      return NextResponse.json(
+        { error: 'Database temporarily unavailable' },
+        { status: 503 }
+      );
+    }
+
     return NextResponse.json({ error: 'Login failed' }, { status: 500 });
   }
 }
