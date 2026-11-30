@@ -25,10 +25,10 @@ import MenuIcon from '@mui/icons-material/Menu';
 import CloseIcon from '@mui/icons-material/Close';
 
 const NAV_LINKS = [
-  { label: 'Themes', href: '/#themes' },
+  { label: 'Home', href: '/' },
+  { label: 'Themes', href: '/theme' },
   { label: 'Features', href: '/#features' },
   { label: 'How It Works', href: '/#how-it-works' },
-  { label: 'Pricing', href: '/#pricing' },
   { label: 'FAQ', href: '/#faq' },
 ];
 
@@ -59,8 +59,8 @@ export function ShowcaseNavbar() {
           }}
         >
           <Typography variant="caption" fontWeight={700} sx={{ letterSpacing: '0.02em' }}>
-            Celebrate in Style — Custom Interactive Birthday Websites Starting at ₹1!{' '}
-            <Link href="/#themes" style={{ textDecoration: 'underline', marginLeft: 6 }}>
+            Celebrate every milestone — custom interactive birthday websites.{' '}
+            <Link href="/theme" style={{ textDecoration: 'underline', marginLeft: 6 }}>
               Browse Themes →
             </Link>
           </Typography>

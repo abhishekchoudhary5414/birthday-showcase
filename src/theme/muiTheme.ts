@@ -36,7 +36,7 @@ export const saasTheme = createTheme({
     borderRadius: 12,
   },
   typography: {
-    fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+    fontFamily: "var(--font-nunito), 'Nunito Sans', sans-serif",
     h1: { fontWeight: 800 },
     h2: { fontWeight: 700 },
     h3: { fontWeight: 700 },

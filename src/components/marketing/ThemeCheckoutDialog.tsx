@@ -15,6 +15,7 @@ import {
   Typography,
   CircularProgress,
   Skeleton,
+  Box,
 } from '@mui/material';
 import PaymentIcon from '@mui/icons-material/Payment';
 import { ThemeDefinition } from '@/themes/types';
@@ -110,21 +111,26 @@ export function ThemeCheckoutDialog({ open, onClose, theme }: Props) {
             order_id: data.providerOrderId,
             prefill: { name, email },
             handler: async (response: Record<string, string>) => {
-              const verifyRes = await fetch('/api/payments/razorpay/verify', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                  orderId: data.orderId,
-                  razorpayOrderId: response.razorpay_order_id,
-                  razorpayPaymentId: response.razorpay_payment_id,
-                  razorpaySignature: response.razorpay_signature,
-                }),
-              });
-              const verifyData = await verifyRes.json();
-              if (verifyRes.ok) {
-                setSuccessMsg('Payment successful! Your welcome email with activation link has been sent.');
-              } else {
-                setError(verifyData.error || 'Payment verification failed');
+              setLoading(true);
+              try {
+                const verifyRes = await fetch('/api/payments/razorpay/verify', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({
+                    orderId: data.orderId,
+                    razorpayOrderId: response.razorpay_order_id,
+                    razorpayPaymentId: response.razorpay_payment_id,
+                    razorpaySignature: response.razorpay_signature,
+                  }),
+                });
+                const verifyData = await verifyRes.json();
+                if (verifyRes.ok) {
+                  setSuccessMsg('Payment successful! Your welcome email with activation link has been sent.');
+                } else {
+                  setError(verifyData.error || 'Payment verification failed');
+                }
+              } finally {
+                setLoading(false);
               }
             },
           });
@@ -140,6 +146,13 @@ export function ThemeCheckoutDialog({ open, onClose, theme }: Props) {
     }
   };
 
+  const isBarbie = /barbie|princess/i.test(theme.slug || theme.name);
+  const themeAccent = isBarbie ? '#d81b60' : '#2e7d32';
+  const themeGradient = isBarbie
+    ? 'linear-gradient(135deg, #ad1457 0%, #d81b60 100%)'
+    : 'linear-gradient(135deg, #1b5e20 0%, #2e7d32 100%)';
+  const themeSoftBg = isBarbie ? 'rgba(216, 27, 96, 0.12)' : 'rgba(46, 125, 50, 0.12)';
+
   return (
     <Dialog
       open={open}
@@ -150,15 +163,58 @@ export function ThemeCheckoutDialog({ open, onClose, theme }: Props) {
     >
       <DialogTitle
         sx={{
-          background: 'linear-gradient(135deg, #4f46e5 0%, #6366f1 100%)',
+          background: themeGradient,
           color: '#ffffff',
           py: 2.5,
           px: 3,
           fontWeight: 800,
         }}
       >
-        Purchase {theme.name}
+        {successMsg ? 'Payment Successful!' : `Purchase ${theme.name}`}
       </DialogTitle>
+      {successMsg ? (
+        <>
+          <DialogContent sx={{ p: 4, textAlign: 'center' }}>
+            <Stack spacing={2} alignItems="center">
+              <Box
+                sx={{
+                  width: 68,
+                  height: 68,
+                  borderRadius: '50%',
+                  bgcolor: themeSoftBg,
+                  color: themeAccent,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontSize: 34,
+                }}
+              >
+                {isBarbie ? '👑' : '🐼'}
+              </Box>
+              <Typography variant="h5" fontWeight={800}>
+                Thank You, {name || 'Friend'}!
+              </Typography>
+              <Typography variant="body2" color="text.secondary" sx={{ maxWidth: 380, lineHeight: 1.6 }}>
+                {successMsg}
+              </Typography>
+              {email && (
+                <Typography variant="caption" sx={{ color: themeAccent, fontWeight: 700 }}>
+                  Sent to: {email}
+                </Typography>
+              )}
+            </Stack>
+          </DialogContent>
+          <DialogActions sx={{ px: 3, pb: 3, justifyContent: 'center' }}>
+            <Button
+              onClick={onClose}
+              variant="contained"
+              sx={{ bgcolor: themeAccent, borderRadius: 2.5, px: 4, py: 1, fontWeight: 700 }}
+            >
+              Done
+            </Button>
+          </DialogActions>
+        </>
+      ) : (
       <form onSubmit={handleCheckout}>
         <DialogContent sx={{ p: 3, position: 'relative' }}>
           {loading && (
@@ -254,6 +310,7 @@ export function ThemeCheckoutDialog({ open, onClose, theme }: Props) {
           </Button>
         </DialogActions>
       </form>
+      )}
     </Dialog>
   );
 }
