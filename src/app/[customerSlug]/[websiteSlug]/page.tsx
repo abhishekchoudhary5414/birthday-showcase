@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import dynamicImport from 'next/dynamic';
 import { notFound } from 'next/navigation';
 import { prisma } from '@/lib/prisma';
+import { toCapitalizedName } from '@/lib/name';
 
 const PandaRenderer = dynamicImport(() =>
   import('@/themes/panda/Renderer').then((m) => m.PandaRenderer)
@@ -50,7 +51,7 @@ export default async function ShortPublicWebsitePage({
 
   const content = website.publishedContent as Record<string, unknown>;
 
-  const celebrantName = String(content.celebrantName || content.childName || 'Birthday Star');
+  const celebrantName = toCapitalizedName(content.celebrantName || content.childName);
   const eventDate = String(content.eventDate || '');
   const eventTime = String(content.eventTime || '');
   const venueName = String(content.venueName || 'Birthday Venue');
@@ -117,7 +118,7 @@ export async function generateMetadata({
   if (!website) return { title: 'Birthday Website | BirthdayShowcase' };
 
   const content = (website.publishedContent || {}) as Record<string, unknown>;
-  const celebrantName = String(content.celebrantName || content.childName || 'Birthday Star');
+  const celebrantName = toCapitalizedName(content.celebrantName || content.childName);
   const age = content.age ? ` — Turning ${String(content.age)}` : '';
   const seoTitle = String(content.seoTitle || `${celebrantName}'s Birthday${age}`);
   const seoDescription = String(content.seoDescription || `Join ${celebrantName}'s special celebration, view memories, RSVP, and leave wishes.`);

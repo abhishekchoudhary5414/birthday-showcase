@@ -25,13 +25,19 @@ const navItems: NavItem[] = [
   { label: 'Contact', href: '#contact' },
 ];
 
-export const Navbar: React.FC = () => {
-  const [activeSection, setActiveSection] = useState<string>('home');
+interface NavbarProps {
+  baseHref?: string;
+  childName?: string;
+  turningAge?: string;
+}
+
+export const Navbar: React.FC<NavbarProps> = ({ baseHref, childName, turningAge }) => {
+  const [activeSection, setActiveSection] = useState<string>('livestream');
   const [isScrolled, setIsScrolled] = useState<boolean>(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState<boolean>(false);
   const [eventData, setEventData] = useState({
-    childName: 'Birthday Star',
-    turningAge: '1',
+    childName: childName || 'Birthday Star',
+    turningAge: turningAge || '1',
     eventTitle: "1st Birthday Party",
   });
 
@@ -42,8 +48,8 @@ export const Navbar: React.FC = () => {
       .then((data) => {
         if (data && data.event) {
           setEventData({
-            childName: data.event.childName || 'Birthday Star',
-            turningAge: data.event.turningAge || '1',
+            childName: childName || data.event.childName || 'Birthday Star',
+            turningAge: turningAge || data.event.turningAge || '1',
             eventTitle: data.event.eventTitle || "1st Birthday Party",
           });
         }
@@ -56,6 +62,11 @@ export const Navbar: React.FC = () => {
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 30);
+
+      if (window.location.pathname.endsWith('/livestream')) {
+        setActiveSection('livestream');
+        return;
+      }
 
       const sections = navItems.map((item) => item.href.substring(1));
       const scrollPosition = window.scrollY + 180;
@@ -78,7 +89,17 @@ export const Navbar: React.FC = () => {
   }, []);
 
   const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
-    // If it's a page link like /livestream or /photos or /gift, let standard navigation happen
+    if (href === '/livestream') {
+      e.preventDefault();
+      setIsMobileMenuOpen(false);
+      const resolvedBase = baseHref || (() => {
+        const segments = window.location.pathname.split('/').filter(Boolean);
+        return segments.length >= 2 ? `/${segments[0]}/${segments[1]}` : '';
+      })();
+      window.location.href = `${resolvedBase}/livestream`;
+      return;
+    }
+
     if (href.startsWith('/')) {
       setIsMobileMenuOpen(false);
       return;
@@ -87,9 +108,15 @@ export const Navbar: React.FC = () => {
     e.preventDefault();
     setIsMobileMenuOpen(false);
 
-    // If on a sub-page (like /gift or /photos or /livestream or /rsvp), navigate to /#hash
+    if (typeof window !== 'undefined' && baseHref) {
+      window.location.href = `${baseHref}/${href}`;
+      return;
+    }
+
     if (typeof window !== 'undefined' && window.location.pathname !== '/') {
-      window.location.href = `/${href}`;
+      const segments = window.location.pathname.split('/').filter(Boolean);
+      const resolvedBase = segments.length >= 2 ? `/${segments[0]}/${segments[1]}` : '';
+      window.location.href = `${resolvedBase}/${href}`;
       return;
     }
 

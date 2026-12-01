@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { toCapitalizedName } from '@/lib/name';
 
 export async function GET(req: NextRequest) {
   const websiteId = req.nextUrl.searchParams.get('websiteId');
@@ -35,7 +36,7 @@ export async function GET(req: NextRequest) {
 
   return NextResponse.json({
     event: {
-      childName: c.childName || c.celebrantName || 'Birthday Star',
+      childName: toCapitalizedName(c.childName || c.celebrantName),
       turningAge: String(c.age || '1'),
       eventTitle: c.tagline || c.royalTitle || '1st Birthday Party',
       eventDate: c.eventDate || '2026-12-20',
@@ -47,6 +48,7 @@ export async function GET(req: NextRequest) {
       venueMapUrl: c.googleMapsUrl || c.venueMapUrl || '',
       googleMapsUrl: c.googleMapsUrl || c.venueMapUrl || '',
       childPhotoUrl: c.childPhotoUrl || c.celebrantPhoto || '',
+      hashtag: String(c.instagramHashtag || c.hashtag || '#birthday'),
       contactPhone: c.contactPhone || '',
       contactEmail: c.contactEmail || '',
       dressCode:

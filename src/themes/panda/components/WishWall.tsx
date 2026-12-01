@@ -47,7 +47,6 @@ export const WishWall: React.FC<{ websiteId?: string }> = ({ websiteId }) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmittedNotice, setIsSubmittedNotice] = useState(false);
   const [likedIds, setLikedIds] = useState<(string | number)[]>([]);
-  const [activeWishIndex, setActiveWishIndex] = useState(0);
 
   // Fetch live wishes from database
   const fetchWishes = async () => {
@@ -77,18 +76,6 @@ export const WishWall: React.FC<{ websiteId?: string }> = ({ websiteId }) => {
       // ignore
     }
   }, []);
-
-  const carouselWishes = wishes.slice(0, 10);
-
-  useEffect(() => {
-    if (carouselWishes.length < 2) return;
-
-    const carouselTimer = window.setInterval(() => {
-      setActiveWishIndex((current) => (current + 1) % carouselWishes.length);
-    }, 4800);
-
-    return () => window.clearInterval(carouselTimer);
-  }, [carouselWishes.length]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -122,7 +109,6 @@ export const WishWall: React.FC<{ websiteId?: string }> = ({ websiteId }) => {
 
       if (res.ok && data.wish) {
         setWishes((prev) => [data.wish, ...prev]);
-        setActiveWishIndex(0);
         setName('');
         setRelation('');
         setPhone('');
@@ -180,9 +166,6 @@ export const WishWall: React.FC<{ websiteId?: string }> = ({ websiteId }) => {
       console.error('Error updating like in database:', err);
     }
   };
-
-  const activeWish = carouselWishes[activeWishIndex % carouselWishes.length];
-  const isActiveWishLiked = activeWish ? likedIds.includes(activeWish.id) : false;
 
   const formatWishDate = (dateStr?: string) => {
     if (!dateStr) return 'Just now';
@@ -328,66 +311,63 @@ export const WishWall: React.FC<{ websiteId?: string }> = ({ websiteId }) => {
               <span className={styles['wishes-counter']}>
                 {loadingWishes ? 'Loading Wishes...' : `${wishes.length} Warm Wishes`}
               </span>
-              {carouselWishes.length > 0 && (
-                <span className={styles['carousel-position']}>
-                  Wish {activeWishIndex + 1} of {carouselWishes.length}
-                </span>
-              )}
             </div>
 
             <div className={styles['wishes-cards-masonry']}>
-              {activeWish ? (
-                <div
-                  key={activeWish.id}
-                  className={styles['wish-bubble-card'] || 'wish-bubble-card'}
-                  role="group"
-                  aria-roledescription="slide"
-                  aria-label={`Wish ${activeWishIndex + 1} of ${carouselWishes.length}`}
-                >
-                  <div className={styles['wish-bubble-header']}>
-                    <div className={styles['wish-author-info']}>
-                      <span className={styles['wish-avatar-badge']}>{activeWish.avatar || '🐼'}</span>
-                      <div>
-                        <h4 className={styles['wish-author-name']}>{activeWish.name}</h4>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '2px' }}>
-                          {activeWish.relation && (
-                            <span
-                              style={{
-                                fontSize: '0.72rem',
-                                color: '#294B35',
-                                background: '#E8F5E9',
-                                padding: '2px 7px',
-                                borderRadius: '10px',
-                                fontWeight: 700,
-                              }}
-                            >
-                              {activeWish.relation}
+              {wishes.length > 0 ? (
+                wishes.map((wish) => (
+                  <div
+                    key={wish.id}
+                    className={styles['wish-bubble-card'] || 'wish-bubble-card'}
+                    role="group"
+                    aria-roledescription="slide"
+                    aria-label={`Wish`}
+                  >
+                    <div className={styles['wish-bubble-header']}>
+                      <div className={styles['wish-author-info']}>
+                        <span className={styles['wish-avatar-badge']}>{wish.avatar || '🐼'}</span>
+                        <div>
+                          <h4 className={styles['wish-author-name']}>{wish.name}</h4>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '2px' }}>
+                            {wish.relation && (
+                              <span
+                                style={{
+                                  fontSize: '0.72rem',
+                                  color: '#294B35',
+                                  background: '#E8F5E9',
+                                  padding: '2px 7px',
+                                  borderRadius: '10px',
+                                  fontWeight: 700,
+                                }}
+                              >
+                                {wish.relation}
+                              </span>
+                            )}
+                            <span className={styles['wish-time']}>
+                              {formatWishDate(wish.created_at || wish.date)}
                             </span>
-                          )}
-                          <span className={styles['wish-time']}>
-                            {formatWishDate(activeWish.created_at || activeWish.date)}
-                          </span>
+                          </div>
                         </div>
                       </div>
+
+                      <button
+                        type="button"
+                        onClick={() => handleToggleLike(wish.id)}
+                        className={`${styles['btn-like'] || 'btn-like'} ${likedIds.includes(wish.id) ? (styles['liked'] || 'liked') : ''}`}
+                        aria-label={`Send love to ${wish.name}`}
+                      >
+                        <Heart
+                          size={15}
+                          fill={likedIds.includes(wish.id) ? '#FF6B6B' : 'transparent'}
+                          color={likedIds.includes(wish.id) ? '#FF6B6B' : 'var(--text-muted)'}
+                        />
+                        <span>{wish.likes}</span>
+                      </button>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => handleToggleLike(activeWish.id)}
-                      className={`${styles['btn-like'] || 'btn-like'} ${isActiveWishLiked ? (styles['liked'] || 'liked') : ''}`}
-                      aria-label={`Send love to ${activeWish.name}`}
-                    >
-                      <Heart
-                        size={15}
-                        fill={isActiveWishLiked ? '#FF6B6B' : 'transparent'}
-                        color={isActiveWishLiked ? '#FF6B6B' : 'var(--text-muted)'}
-                      />
-                      <span>{activeWish.likes}</span>
-                    </button>
+                    <p className={styles['wish-message-body']}>&ldquo;{wish.message}&rdquo;</p>
                   </div>
-
-                  <p className={styles['wish-message-body']}>&ldquo;{activeWish.message}&rdquo;</p>
-                </div>
+                ))
               ) : (
                 <div style={{ padding: '36px 20px', textAlign: 'center', background: '#FFFFFF', borderRadius: '12px', border: '1px solid #DCE8D2' }}>
                   <span style={{ fontSize: '2.5rem' }}>🐼</span>
@@ -397,39 +377,6 @@ export const WishWall: React.FC<{ websiteId?: string }> = ({ websiteId }) => {
                 </div>
               )}
             </div>
-
-            {carouselWishes.length > 1 && (
-              <div className={styles['carousel-controls']} role="group" aria-label="Wish carousel controls">
-                <button
-                  type="button"
-                  className={styles['carousel-arrow']}
-                  onClick={() => setActiveWishIndex((current) => (current - 1 + carouselWishes.length) % carouselWishes.length)}
-                  aria-label="Previous wish"
-                >
-                  <ChevronLeft size={18} />
-                </button>
-                <div className={styles['carousel-dots']}>
-                  {carouselWishes.map((wish, index) => (
-                    <button
-                      key={wish.id}
-                      type="button"
-                      className={`${styles['carousel-dot'] || 'carousel-dot'} ${index === activeWishIndex ? (styles['active'] || 'active') : ''}`}
-                      onClick={() => setActiveWishIndex(index)}
-                      aria-label={`Show wish ${index + 1}`}
-                      aria-current={index === activeWishIndex ? 'true' : undefined}
-                    />
-                  ))}
-                </div>
-                <button
-                  type="button"
-                  className={styles['carousel-arrow']}
-                  onClick={() => setActiveWishIndex((current) => (current + 1) % carouselWishes.length)}
-                  aria-label="Next wish"
-                >
-                  <ChevronRight size={18} />
-                </button>
-              </div>
-            )}
           </div>
         </div>
       </div>

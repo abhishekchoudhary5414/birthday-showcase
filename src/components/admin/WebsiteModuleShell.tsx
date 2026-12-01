@@ -25,6 +25,7 @@ export interface WebsiteItem {
   slug: string;
   status: 'DRAFT' | 'PUBLISHED';
   draftContent: Record<string, unknown>;
+  kidSlug?: string | null;
   theme: { id: string; slug: string; name: string };
 }
 

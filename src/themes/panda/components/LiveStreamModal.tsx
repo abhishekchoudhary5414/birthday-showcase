@@ -68,6 +68,9 @@ export const LiveStreamModal: React.FC = () => {
   if (!isOpen) return null;
 
   const childName = eventData?.childName || 'Birthday Star';
+  const livestreamHref = typeof window === 'undefined'
+    ? '/livestream'
+    : `${window.location.pathname.replace(/\/$/, '')}/livestream`;
 
   return (
     <div
@@ -178,7 +181,7 @@ export const LiveStreamModal: React.FC = () => {
         {/* Actions */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
           <Link
-            href="/livestream"
+            href={livestreamHref}
             onClick={handleClose}
             style={{
               display: 'inline-flex',

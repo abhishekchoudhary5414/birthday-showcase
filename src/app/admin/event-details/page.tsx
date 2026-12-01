@@ -44,6 +44,7 @@ function EventDetailsForm({
     googleMapsUrl: String(c.googleMapsUrl || ''),
     contactPhone: String(c.contactPhone || ''),
     contactEmail: String(c.contactEmail || ''),
+    instagramHashtag: String(c.instagramHashtag || c.hashtag || '#birthday'),
     childPhotoUrl: String(c.childPhotoUrl || c.celebrantPhoto || ''),
   });
   const [uploadingHero, setUploadingHero] = useState(false);
@@ -141,6 +142,7 @@ function EventDetailsForm({
       googleMapsUrl: String(d.googleMapsUrl || ''),
       contactPhone: String(d.contactPhone || ''),
       contactEmail: String(d.contactEmail || ''),
+      instagramHashtag: String(d.instagramHashtag || d.hashtag || '#birthday'),
       childPhotoUrl: String(d.childPhotoUrl || d.celebrantPhoto || ''),
     });
   }, [website.id, website.draftContent]);
@@ -410,6 +412,19 @@ function EventDetailsForm({
                 label="Contact Email"
                 value={form.contactEmail}
                 onChange={(e) => setForm({ ...form, contactEmail: e.target.value })}
+                fullWidth
+              />
+            </Grid>
+            <Grid size={{ xs: 12, md: 6 }}>
+              <TextField
+                label="Instagram Hashtag"
+                value={form.instagramHashtag}
+                placeholder="#birthday"
+                helperText="Enter one hashtag such as #birthdayjaya. The # symbol is optional."
+                onChange={(e) => {
+                  const value = e.target.value.trim().replace(/\s+/g, '').replace(/[^A-Za-z0-9#_]/g, '');
+                  setForm({ ...form, instagramHashtag: value.startsWith('#') ? value : `#${value}` });
+                }}
                 fullWidth
               />
             </Grid>

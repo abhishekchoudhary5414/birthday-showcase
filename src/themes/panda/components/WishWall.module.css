@@ -4,10 +4,12 @@
         }
 
         .wishwall-grid {
+          width: 100%;
+          max-width: none;
           display: grid;
-          grid-template-columns: 1fr 1.35fr;
+          grid-template-columns: minmax(300px, 0.82fr) minmax(0, 1.18fr);
           gap: 36px;
-          align-items: flex-start;
+          align-items: stretch;
         }
 
         /* Left Column: Form */
@@ -130,9 +132,17 @@
 
         /* Right Column: Display */
         .wishes-display-column {
+          height: 100%;
+          min-height: 100%;
+          align-self: stretch;
           display: flex;
           flex-direction: column;
           gap: 16px;
+          padding: 20px;
+          border-radius: var(--radius-md);
+          background: rgba(255, 255, 255, 0.68);
+          border: 1.5px solid rgba(120, 155, 99, 0.16);
+          box-shadow: 0 12px 34px rgba(41, 75, 53, 0.07);
         }
 
         .wishes-meta-bar {
@@ -156,11 +166,40 @@
 
         .wishes-cards-masonry {
           display: flex;
+          flex: 1 1 auto;
+          width: 100%;
+          height: 100%;
+          max-height: none;
+          overflow-y: auto;
+          overscroll-behavior: contain;
+          align-items: stretch;
           flex-direction: column;
+          justify-content: flex-start;
+          gap: 12px;
           min-height: 190px;
+          padding-right: 7px;
+          scrollbar-width: thin;
+          scrollbar-color: rgba(120, 155, 99, 0.52) transparent;
+        }
+
+        .wishes-cards-masonry::-webkit-scrollbar { width: 7px; }
+        .wishes-cards-masonry::-webkit-scrollbar-track { background: transparent; }
+        .wishes-cards-masonry::-webkit-scrollbar-thumb {
+          min-height: 44px;
+          border-radius: 999px;
+          border: 2px solid transparent;
+          background: rgba(120, 155, 99, 0.52);
+          background-clip: padding-box;
+        }
+        .wishes-cards-masonry::-webkit-scrollbar-thumb:hover {
+          background: rgba(93, 128, 73, 0.78);
+          background-clip: padding-box;
         }
 
         .wish-bubble-card {
+          width: 100%;
+          flex: 0 0 auto;
+          min-height: 118px;
           background: #FFFFFF;
           border-radius: var(--radius-md);
           border: 1.5px solid rgba(120, 155, 99, 0.25);

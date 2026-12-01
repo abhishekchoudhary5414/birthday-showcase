@@ -1,0 +1,56 @@
+.page { min-height: 100vh; background: #fffdf7; }
+.main { position: relative; min-height: 760px; overflow: hidden; padding: 44px 24px 72px; background: radial-gradient(circle at 10% 18%, rgba(220,232,210,.75), transparent 18%), radial-gradient(circle at 92% 82%, rgba(217,182,111,.12), transparent 20%), linear-gradient(180deg,#fffaf1 0%,#fbfdf7 100%); }
+.main::before { content:""; position:absolute; inset:0; opacity:.38; pointer-events:none; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cg fill='%23789B63' fill-opacity='.10'%3E%3Cellipse cx='35' cy='42' rx='12' ry='9'/%3E%3Cellipse cx='140' cy='138' rx='12' ry='9'/%3E%3C/g%3E%3C/svg%3E"); }
+.heroHeader { position:relative; z-index:2; max-width:1100px; margin:0 auto 26px; text-align:center; }
+.liveBadge { display:none; }
+.heroHeader h1 { margin:0; color:#294B35; font-family:var(--font-heading); font-size:clamp(30px,4vw,46px); line-height:1.1; letter-spacing:-.025em; }
+.heroHeader p { max-width:670px; margin:10px auto 0; color:#79905c; font-family:var(--font-body); font-size:16px; }
+.layout { position:relative; z-index:2; max-width:1100px; margin:0 auto; display:grid; grid-template-columns:minmax(0,1fr) 290px; gap:26px; align-items:start; }
+.streamCard,.sideCard { background:rgba(255,255,255,.94); border:1px solid rgba(120,155,99,.24); border-radius:18px; box-shadow:0 16px 38px rgba(41,75,53,.10); }
+.streamCard { overflow:hidden; }
+.streamTopline { min-height:74px; display:flex; align-items:center; justify-content:space-between; gap:16px; padding:14px 18px; }
+.scheduleText { display:flex; align-items:flex-start; gap:9px; color:#294B35; font-size:13px; }
+.scheduleText svg { flex:none; color:#789B63; }
+.scheduleText strong { font-weight:800; }
+.statuses { display:flex; align-items:center; gap:7px; font-size:12px; color:#64748b; white-space:nowrap; }
+.statuses b { border-radius:999px; padding:5px 10px; font-size:11px; }
+.standby { background:#eaf1e4; color:#5b7e48; }
+.goLive { background:#dcfce7; color:#16803a; }
+.ended { background:#eef2ef; color:#708078; }
+.videoWrap { aspect-ratio:16/9; background:#111827; }
+.videoWrap iframe { width:100%; height:100%; border:0; }
+.previewPanel { position:relative; height:430px; display:grid; place-items:center; overflow:hidden; background:linear-gradient(135deg,#243329 0%,#365642 100%); color:#fff; }
+.previewPanel::before { content:""; position:absolute; inset:0; opacity:.15; background-image:radial-gradient(circle,#fff 1px,transparent 1.5px); background-size:24px 24px; }
+.previewGlow { position:absolute; width:300px; height:300px; border-radius:50%; background:rgba(217,182,111,.10); filter:blur(28px); }
+.previewContent { position:relative; z-index:2; max-width:640px; padding:24px; text-align:center; }
+.previewEmojis { font-size:46px; margin-bottom:8px; line-height:1; }
+.previewEmojis span { display:inline-block; margin-left:4px; }
+.previewContent h2 { color:#fff; font-size:26px; margin:10px 0 8px; }
+.previewContent p { color:#dce8d2; max-width:520px; margin:0 auto 18px; font-size:14px; }
+.previewContent p strong { color:#fff; }
+.startsAt { width:max-content; max-width:100%; margin:0 auto 16px; display:flex; align-items:center; justify-content:center; gap:8px; padding:9px 14px; border:1px solid rgba(255,255,255,.10); border-radius:999px; background:rgba(255,255,255,.10); color:#edf5e9; font-size:13px; }
+.previewButton { display:inline-flex; align-items:center; gap:8px; padding:12px 18px; border-radius:999px; background:rgba(220,232,210,.28); color:#fff; font-weight:800; }
+.streamActions { min-height:64px; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 16px; }
+.streamActions>span { display:flex; align-items:center; gap:7px; color:#789B63; font-size:12px; }
+.streamActions>div { display:flex; gap:7px; }
+.streamActions button,.streamActions a { height:38px; display:inline-flex; align-items:center; gap:7px; padding:0 12px; border:1px solid #dfe7d8; border-radius:8px; background:#fff; color:#526e57; font-size:12px; font-weight:800; }
+.streamActions a { color:#d44949; }
+.sidebar { display:flex; flex-direction:column; gap:18px; }
+.sideCard { padding:18px; }
+.sideCard h2 { display:flex; align-items:center; gap:8px; margin:0 0 14px; color:#294B35; font-size:15px; }
+.sideCard h2 svg { color:#789B63; }
+.programList { display:flex; flex-direction:column; }
+.programItem { display:grid; grid-template-columns:58px 1fr; gap:10px; align-items:start; padding:10px 0; border-bottom:1px solid #edf1e8; }
+.programItem:last-child { border-bottom:0; }
+.programItem time { padding:5px 6px; border-radius:999px; background:#edf4e8; color:#789B63; text-align:center; font-size:10px; font-weight:800; }
+.programItem div { display:flex; flex-direction:column; }
+.programItem strong { color:#294B35; font-size:12px; }
+.programItem span { color:#8a978d; font-size:10px; line-height:1.35; }
+.quickGrid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.quickGrid a { min-height:82px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; border:1px solid #e7ede2; border-radius:10px; background:#fff; color:#526e57; text-align:center; font-size:11px; font-weight:800; }
+.quickGrid a svg { color:#789B63; }
+.decorLeft,.decorRight { position:absolute; z-index:1; opacity:.12; font-size:90px; }
+.decorLeft { left:-25px; bottom:24px; transform:rotate(-18deg); }
+.decorRight { right:-18px; top:160px; }
+@media (max-width:900px) { .layout { grid-template-columns:1fr; } .sidebar { grid-template-columns:1fr 1fr; } .sideCard { height:100%; } }
+@media (max-width:640px) { .main { padding:28px 12px 48px; } .heroHeader { margin-bottom:20px; } .heroHeader h1 { font-size:30px; } .heroHeader p { font-size:14px; } .layout { gap:14px; } .streamTopline { align-items:flex-start; flex-direction:column; } .statuses { width:100%; } .previewPanel { height:360px; } .previewContent h2 { font-size:22px; } .streamActions { align-items:flex-start; flex-direction:column; } .streamActions>div { width:100%; flex-wrap:wrap; } .streamActions button,.streamActions a { flex:1; justify-content:center; } .sidebar { grid-template-columns:1fr; } }

@@ -1,28 +1,28 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  Button,
-  TextField,
-  Stack,
-  ToggleButtonGroup,
-  ToggleButton,
   Alert,
-  Typography,
-  CircularProgress,
-  Skeleton,
   Box,
+  Button,
   Chip,
+  CircularProgress,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  LinearProgress,
+  Stack,
+  TextField,
+  ToggleButton,
+  ToggleButtonGroup,
+  Typography,
 } from '@mui/material';
 import PaymentIcon from '@mui/icons-material/Payment';
-import CheckCircleRoundedIcon from '@mui/icons-material/CheckCircleRounded';
-import MailOutlineRoundedIcon from '@mui/icons-material/MailOutlineRounded';
 import OpenInNewRoundedIcon from '@mui/icons-material/OpenInNewRounded';
-import DashboardRoundedIcon from '@mui/icons-material/DashboardRounded';
+import ShieldRoundedIcon from '@mui/icons-material/ShieldRounded';
+import EmailRoundedIcon from '@mui/icons-material/EmailRounded';
+import CheckCircleRoundedIcon from '@mui/icons-material/CheckCircleRounded';
 import { ThemeDefinition } from '@/themes/types';
 
 interface Props {
@@ -44,6 +44,7 @@ export function ThemeCheckoutDialog({ open, onClose, theme }: Props) {
   const [kidAge, setKidAge] = useState('1');
   const [provider, setProvider] = useState<'RAZORPAY' | 'STRIPE'>('RAZORPAY');
   const [loading, setLoading] = useState(false);
+  const [checkoutStage, setCheckoutStage] = useState<'idle' | 'creating' | 'redirecting' | 'verifying'>('idle');
   const [error, setError] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
   const [liveUrl, setLiveUrl] = useState('');
@@ -54,21 +55,34 @@ export function ThemeCheckoutDialog({ open, onClose, theme }: Props) {
     setSuccessMsg('');
     setLiveUrl('');
     setLoading(false);
+    setCheckoutStage('idle');
   }, [open, theme.slug]);
 
   useEffect(() => {
     if (!open || window.Razorpay) return;
+    const existing = document.querySelector<HTMLScriptElement>('script[data-birthday-razorpay]');
+    if (existing) return;
     const script = document.createElement('script');
     script.src = 'https://checkout.razorpay.com/v1/checkout.js';
     script.async = true;
+    script.dataset.birthdayRazorpay = 'true';
     document.body.appendChild(script);
   }, [open]);
+
+  const waitForRazorpay = async () => {
+    for (let attempt = 0; attempt < 20; attempt += 1) {
+      if (window.Razorpay) return true;
+      await new Promise((resolve) => window.setTimeout(resolve, 100));
+    }
+    return false;
+  };
 
   const handleCheckout = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
     setSuccessMsg('');
     setLoading(true);
+    setCheckoutStage('creating');
 
     try {
       const res = await fetch('/api/payments/create-order', {
@@ -76,89 +90,97 @@ export function ThemeCheckoutDialog({ open, onClose, theme }: Props) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           themeSlug: theme.slug,
-          customerName: name,
-          customerEmail: email,
-          kidName,
+          customerName: name.trim(),
+          customerEmail: email.trim().toLowerCase(),
+          kidName: kidName.trim(),
           kidAge: Number(kidAge) || 1,
           provider,
         }),
       });
       const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || 'Failed to create order');
-      }
+      if (!res.ok) throw new Error(data.error || 'We could not start checkout. Please try again.');
 
-      if (provider === 'STRIPE' && data.checkoutUrl) {
-        window.location.href = data.checkoutUrl;
+      if (provider === 'STRIPE') {
+        if (!data.checkoutUrl) throw new Error('Secure Stripe checkout could not be opened.');
+        setCheckoutStage('redirecting');
+        window.location.assign(data.checkoutUrl);
         return;
       }
 
-      if (provider === 'RAZORPAY') {
-        if (data.simulated) {
-          // If Razorpay keys are not configured in dev, verify simulated order
-          const verifyRes = await fetch('/api/payments/razorpay/verify', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              orderId: data.orderId,
-              razorpayOrderId: data.providerOrderId,
-              razorpayPaymentId: `sim_pay_${Date.now()}`,
-              razorpaySignature: 'simulated',
-              simulated: true,
-            }),
-          });
-          const verifyData = await verifyRes.json();
-          if (!verifyRes.ok) throw new Error(verifyData.error || 'Verification failed');
-          setSuccessMsg(
-            `Payment verified! Check ${email} for your activation link, or use your activation token in /admin/activate.`
-          );
-          setLiveUrl(typeof verifyData.liveUrl === 'string' ? verifyData.liveUrl : '');
-          return;
-        }
-
-        if (window.Razorpay) {
-          const rzp = new window.Razorpay({
-            key: data.keyId,
-            amount: data.amount,
-            currency: data.currency,
-            name: 'BirthdayShowcase',
-            description: theme.name,
-            order_id: data.providerOrderId,
-            prefill: { name, email },
-            handler: async (response: Record<string, string>) => {
-              setLoading(true);
-              try {
-                const verifyRes = await fetch('/api/payments/razorpay/verify', {
-                  method: 'POST',
-                  headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify({
-                    orderId: data.orderId,
-                    razorpayOrderId: response.razorpay_order_id,
-                    razorpayPaymentId: response.razorpay_payment_id,
-                    razorpaySignature: response.razorpay_signature,
-                  }),
-                });
-                const verifyData = await verifyRes.json();
-                if (verifyRes.ok) {
-                  setSuccessMsg('Payment successful! Your welcome email with activation link has been sent.');
-                  setLiveUrl(verifyData.liveUrl || '');
-                } else {
-                  setError(verifyData.error || 'Payment verification failed');
-                }
-              } finally {
-                setLoading(false);
-              }
-            },
-          });
-          rzp.open();
-        } else {
-          setError('Razorpay SDK not loaded. Please refresh and try again.');
-        }
+      if (data.simulated) {
+        setCheckoutStage('verifying');
+        const verifyRes = await fetch('/api/payments/razorpay/verify', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            orderId: data.orderId,
+            razorpayOrderId: data.providerOrderId,
+            razorpayPaymentId: `sim_pay_${Date.now()}`,
+            razorpaySignature: 'simulated',
+            simulated: true,
+          }),
+        });
+        const verifyData = await verifyRes.json();
+        if (!verifyRes.ok) throw new Error(verifyData.error || 'Payment verification failed.');
+        setSuccessMsg(`Payment confirmed. We sent website and activation details to ${email.trim()}.`);
+        setLiveUrl(typeof verifyData.liveUrl === 'string' ? verifyData.liveUrl : '');
+        return;
       }
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Checkout failed');
-    } finally {
+
+      setCheckoutStage('redirecting');
+      if (!(await waitForRazorpay()) || !window.Razorpay) {
+        throw new Error('The secure payment window could not load. Check your connection and try again.');
+      }
+
+      const rzp = new window.Razorpay({
+        key: data.keyId,
+        amount: data.amount,
+        currency: data.currency,
+        name: 'BirthdayShowcase',
+        description: theme.name,
+        order_id: data.providerOrderId,
+        prefill: { name: name.trim(), email: email.trim(), contact: '' },
+        theme: { color: themeAccent },
+        modal: {
+          ondismiss: () => {
+            setLoading(false);
+            setCheckoutStage('idle');
+            setError('Payment was cancelled. No charge was made. You can try again whenever ready.');
+          },
+        },
+        handler: async (response: Record<string, string>) => {
+          setLoading(true);
+          setCheckoutStage('verifying');
+          try {
+            const verifyRes = await fetch('/api/payments/razorpay/verify', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                orderId: data.orderId,
+                razorpayOrderId: response.razorpay_order_id,
+                razorpayPaymentId: response.razorpay_payment_id,
+                razorpaySignature: response.razorpay_signature,
+              }),
+            });
+            const verifyData = await verifyRes.json();
+            if (!verifyRes.ok) throw new Error(verifyData.error || 'We could not verify the payment.');
+            setSuccessMsg(`Payment confirmed. We sent website and activation details to ${email.trim()}.`);
+            setLiveUrl(typeof verifyData.liveUrl === 'string' ? verifyData.liveUrl : '');
+          } catch (verificationError: unknown) {
+            setError(verificationError instanceof Error ? verificationError.message : 'Payment verification failed.');
+          } finally {
+            setLoading(false);
+            setCheckoutStage('idle');
+          }
+        },
+      });
+      rzp.open();
       setLoading(false);
+      setCheckoutStage('idle');
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Checkout could not be completed. Please try again.');
+      setLoading(false);
+      setCheckoutStage('idle');
     }
   };
 
@@ -274,18 +296,20 @@ export function ThemeCheckoutDialog({ open, onClose, theme }: Props) {
             <Stack
               alignItems="center"
               justifyContent="center"
-              spacing={1.5}
+              spacing={1.25}
               sx={{
-                position: 'absolute',
-                inset: 0,
-                bgcolor: 'rgba(255,255,255,0.88)',
-                backdropFilter: 'blur(4px)',
-                zIndex: 10,
+                position: 'absolute', inset: 0,
+                bgcolor: 'rgba(255,255,255,.94)', backdropFilter: 'blur(5px)', zIndex: 10,
               }}
             >
-              <CircularProgress size={36} />
-              <Typography variant="subtitle2" fontWeight={700}>
-                Connecting to {provider === 'RAZORPAY' ? 'Razorpay' : 'Stripe'}...
+              <CircularProgress size={38} sx={{ color: themeAccent }} />
+              <Typography variant="subtitle1" fontWeight={800}>
+                {checkoutStage === 'creating' && 'Preparing your secure checkout…'}
+                {checkoutStage === 'redirecting' && `Opening ${provider === 'RAZORPAY' ? 'Razorpay' : 'Stripe'}…`}
+                {checkoutStage === 'verifying' && 'Verifying payment securely…'}
+              </Typography>
+              <Typography variant="caption" color="text.secondary">
+                Please don&apos;t close this window
               </Typography>
             </Stack>
           )}
@@ -374,23 +398,31 @@ export function ThemeCheckoutDialog({ open, onClose, theme }: Props) {
             </Stack>
           </Stack>
         </DialogContent>
-        <DialogActions sx={{ px: 3, pb: 3, gap: 1 }}>
-          <Button onClick={onClose} color="inherit" sx={{ borderRadius: 99, px: 2.5 }}>
-            Cancel
-          </Button>
-          <Button
-            type="submit"
-            variant="contained"
-            disabled={loading}
-            startIcon={loading ? <CircularProgress size={18} /> : <PaymentIcon />}
-            sx={{ borderRadius: 99, px: 3.25, py: 1.25, bgcolor: themeAccent, boxShadow: `0 12px 26px ${isBarbie ? 'rgba(236,72,153,.22)' : 'rgba(22,163,74,.20)'}`, '&:hover': { bgcolor: themeAccentDark } }}
-          >
-            {loading
-              ? 'Processing...'
-              : provider === 'RAZORPAY'
-              ? `Pay ₹${theme.priceInr}`
-              : `Pay $${theme.priceUsd}`}
-          </Button>
+        <DialogActions sx={{ px: 3, pb: 3, display: 'block' }}>
+          <Stack direction="row" spacing={1} alignItems="center" justifyContent="center" mb={1.5}>
+            <ShieldRoundedIcon sx={{ fontSize: 16, color: themeAccent }} />
+            <Typography variant="caption" color="text.secondary" fontWeight={700}>
+              Secure encrypted payment · Instant website activation
+            </Typography>
+          </Stack>
+          <Stack direction="row" justifyContent="flex-end" spacing={1}>
+            <Button onClick={onClose} color="inherit" disabled={loading} sx={{ borderRadius: 99, px: 2.5 }}>
+              Cancel
+            </Button>
+            <Button
+              type="submit"
+              variant="contained"
+              disabled={loading}
+              startIcon={loading ? <CircularProgress size={18} color="inherit" /> : <PaymentIcon />}
+              sx={{ borderRadius: 99, minWidth: 180, px: 3.25, py: 1.25, bgcolor: themeAccent, boxShadow: `0 12px 26px ${isBarbie ? 'rgba(236,72,153,.22)' : 'rgba(22,163,74,.20)'}`, '&:hover': { bgcolor: themeAccentDark } }}
+            >
+              {loading
+                ? checkoutStage === 'verifying' ? 'Verifying…' : 'Processing…'
+                : provider === 'RAZORPAY'
+                ? `Pay ₹${theme.priceInr}`
+                : `Pay $${theme.priceUsd}`}
+            </Button>
+          </Stack>
         </DialogActions>
       </form>
       )}

@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import './panda-globals.css';
+import { toCapitalizedName } from '@/lib/name';
 import styles from './panda.module.css';
 import { BirthdayPageLoader } from './components/BirthdayPageLoader';
 import { FloatingLeaves } from './components/FloatingLeaves';
@@ -19,6 +20,7 @@ import { Contact } from './components/Contact';
 import { Footer } from './components/Footer';
 import { MusicPlayer } from './components/MusicPlayer';
 import { LiveStreamModal } from './components/LiveStreamModal';
+import { InstagramFeed } from '@/components/public/InstagramFeed';
 
 export interface PandaRendererProps {
   content: Record<string, unknown>;
@@ -29,7 +31,7 @@ export interface PandaRendererProps {
 export function PandaRenderer({ content, websiteId, isPreview }: PandaRendererProps) {
   const [isDataLoaded, setIsDataLoaded] = useState(false);
   const [loadedContent, setLoadedContent] = useState<Record<string, unknown>>(content);
-  const childName = String(loadedContent.childName || 'Birthday Star');
+  const childName = toCapitalizedName(loadedContent.childName);
 
   useEffect(() => {
     if (isPreview) {
@@ -93,7 +95,7 @@ export function PandaRenderer({ content, websiteId, isPreview }: PandaRendererPr
       <LiveStreamModal />
       <Hero
         initialEvent={{
-          childName: String(loadedContent.childName || 'Birthday Star'),
+          childName,
           turningAge: String(loadedContent.age || '1'),
           eventTitle: String(loadedContent.tagline || '1st Birthday Party'),
           eventDate: String(loadedContent.eventDate || '2026-12-20'),
@@ -109,6 +111,12 @@ export function PandaRenderer({ content, websiteId, isPreview }: PandaRendererPr
       <About isPreview={isPreview} />
       <Timeline isPreview={isPreview} />
       <Gallery websiteId={websiteId} isPreview={isPreview} />
+      <InstagramFeed
+        hashtag={String(loadedContent.instagramHashtag || loadedContent.hashtag || '#birthday')}
+        baseHref={typeof window === 'undefined' ? '' : window.location.pathname.replace(/\/$/, '')}
+        themeSlug="panda-theme"
+        limit={4}
+      />
       <RSVP websiteId={websiteId} />
       <GiftRegistry
         limit={isPreview ? 7 : 4}
@@ -116,7 +124,7 @@ export function PandaRenderer({ content, websiteId, isPreview }: PandaRendererPr
         websiteId={websiteId}
         isPreview={isPreview}
         gifts={content.gifts as any}
-        childName={String(loadedContent.childName || 'Birthday Star')}
+        childName={childName}
         age={Number(loadedContent.age || 1)}
       />
       <Games

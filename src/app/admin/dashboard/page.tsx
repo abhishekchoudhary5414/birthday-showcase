@@ -46,6 +46,7 @@ import TimelinePage from '@/app/admin/timeline/page';
 import GalleryPage from '@/app/admin/gallery/page';
 import MediaLibraryPage from '@/app/admin/media/page';
 import SettingsPage from '@/app/admin/settings/page';
+import HashtagPage from '@/app/admin/hashtag/page';
 
 export default async function AdminDashboardPage({
   searchParams,
@@ -67,6 +68,7 @@ export default async function AdminDashboardPage({
   if (section === 'gallery') return <GalleryPage />;
   if (section === 'media') return <MediaLibraryPage />;
   if (section === 'settings') return <SettingsPage />;
+  if (section === 'hashtag') return <HashtagPage />;
   const user = await getCurrentUser();
   if (!user) {
     redirect('/admin/login');

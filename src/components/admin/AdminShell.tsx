@@ -15,6 +15,7 @@ import TimelinePage from '@/app/admin/timeline/page';
 import GalleryPage from '@/app/admin/gallery/page';
 import MediaLibraryPage from '@/app/admin/media/page';
 import SettingsPage from '@/app/admin/settings/page';
+import HashtagPage from '@/app/admin/hashtag/page';
 import { IntegrationsSection } from './IntegrationsSection';
 import {
   Box,
@@ -54,6 +55,7 @@ import SettingsIcon from '@mui/icons-material/Settings';
 import LogoutIcon from '@mui/icons-material/Logout';
 import CelebrationIcon from '@mui/icons-material/Celebration';
 import LanguageIcon from '@mui/icons-material/Language';
+import TagRoundedIcon from '@mui/icons-material/TagRounded';
 import { WebsiteSwitcher } from './WebsiteSwitcher';
 
 const AdminShellContext = createContext(false);
@@ -117,6 +119,7 @@ export function AdminShell({
     { label: 'Birthday Quiz', key: 'quiz', icon: <SportsEsportsIcon /> },
     { label: 'Timeline Photos', key: 'timeline', icon: <CollectionsBookmarkIcon /> },
     { label: 'Gallery Management', key: 'gallery', icon: <PhotoLibraryIcon /> },
+    { label: 'Instagram Hashtag', key: 'hashtag', icon: <TagRoundedIcon /> },
     { label: 'Photo Uploads', key: 'media', icon: <CloudUploadIcon /> },
     { label: 'Settings', key: 'settings', icon: <SettingsIcon /> },
   ];
@@ -350,6 +353,7 @@ export function AdminShell({
         {activeSection === 'quiz' && <QuizPage />}
         {activeSection === 'timeline' && <TimelinePage />}
         {activeSection === 'gallery' && <GalleryPage />}
+        {activeSection === 'hashtag' && <HashtagPage />}
         {activeSection === 'media' && <MediaLibraryPage />}
         {activeSection === 'settings' && <SettingsPage />}
       </Box>

@@ -43,9 +43,6 @@ export const BirthdayPageLoader: React.FC<BirthdayPageLoaderProps> = ({
 
         {/* Text Group */}
         <div className={styles.loaderTitleGroup}>
-          <div className={styles.partyBadge}>
-            <span>🎋 1st Birthday Celebration</span>
-          </div>
           <h2 className={styles.loaderTitle}>
             Loading For Birthday Celebration
           </h2>

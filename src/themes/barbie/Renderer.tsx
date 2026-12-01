@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import './barbie-globals.css';
+import { toCapitalizedName } from '@/lib/name';
 import Navbar from './components/Navbar';
 import HeroSection from './components/HeroSection';
 import AboutSection from './components/AboutSection';
@@ -21,6 +22,7 @@ import MusicPlayer from './components/MusicPlayer';
 import MagicWandEffect from './components/MagicWandEffect';
 import FlyingPrincesses from './components/FlyingPrincesses';
 import MagicalPrincessEntrance from './components/MagicalPrincessEntrance';
+import { InstagramFeed } from '@/components/public/InstagramFeed';
 
 export interface BarbieRendererProps {
   content: Record<string, unknown>;
@@ -29,7 +31,7 @@ export interface BarbieRendererProps {
 }
 
 export function BarbieRenderer({ content, websiteId, isPreview }: BarbieRendererProps) {
-  const celebrantName = String(content.celebrantName || content.childName || 'Princess Aurelia');
+  const celebrantName = toCapitalizedName(content.celebrantName || content.childName, 'Princess Aurelia');
   const celebrantPhoto = String(
     content.celebrantPhoto || content.childPhotoUrl || '/themes/barbie/princess-aurelia.jpg'
   );
@@ -135,6 +137,12 @@ export function BarbieRenderer({ content, websiteId, isPreview }: BarbieRenderer
           quizQuestions={content.quizQuestions as { q: string; a: string }[]}
         />
         <GallerySection />
+        <InstagramFeed
+          hashtag={String(content.instagramHashtag || content.hashtag || '#birthday')}
+          baseHref={typeof window === 'undefined' ? '' : window.location.pathname.replace(/\/$/, '')}
+          themeSlug="barbie-theme"
+          limit={4}
+        />
         <GiftRegistrySection
           websiteId={websiteId}
           gifts={content.gifts as any}
