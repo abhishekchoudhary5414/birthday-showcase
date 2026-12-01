@@ -7,17 +7,19 @@ export const pandaThemeDefinition: ThemeDefinition = {
   tagline: 'Cute Bamboo Grove & Interactive Panda Celebration',
   description:
     'A heartwarming bamboo forest birthday experience featuring floating bamboo leaves, interactive panda games, a fortune jar, wish wall, RSVP, gift registry, and live stream support.',
-  priceInr: 1,
-  priceUsd: 29,
+  priceInr: 4067,
+  priceUsd: 49,
   previewImage: '/themes/panda/images/card-bg-panda.png',
   accentToken: '--success',
   features: [
-    'Animated Balloon Panda Loader & Floating Bamboo Leaves',
-    '4 Playable Panda Mini-Games (Memory, Bamboo Catch, Quiz, Find Panda)',
-    'Interactive Bamboo Fortune Jar & Digital Wish Wall',
-    'Curated Gift Registry & Live Stream Celebration Modal',
-    'Countdown Timer, RSVP Form & Google Maps Venue',
-    'Background Music Player & Photo/Video Gallery',
+    'Animated Panda Welcome Loader & Floating Bamboo Leaves',
+    '4 Interactive Panda Games: Memory, Catch, Quiz & Find Panda',
+    'Bamboo Fortune Jar & Digital Wish Wall',
+    'RSVP, Guest Invitations & Guest Upload Gallery',
+    'Photo & Video Gallery with Live Celebration Stream',
+    'Countdown Timer, Gift Registry & Google Maps Venue',
+    'Custom Birthday Star Profile, Welcome Message & Background Music',
+    'Personalized Event Date, Time, Venue, Contact Details & Social Links',
   ],
   sections: [
     {

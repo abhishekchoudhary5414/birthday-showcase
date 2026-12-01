@@ -329,10 +329,17 @@ export default function ThemeDetailPage({
                 </Typography>
                 <Divider sx={{ borderColor: 'rgba(255,255,255,.20)' }} />
                 <Stack spacing={1.25}>
-                  {['Personal details', 'RSVP & venue', 'Photos & music'].map((item) => (
-                    <Stack key={item} direction="row" spacing={1} alignItems="center">
-                      <CheckCircleRoundedIcon sx={{ fontSize: 18 }} />
-                      <Typography variant="body2" fontWeight={800}>{item}</Typography>
+                  {theme.sections.map((section) => (
+                    <Stack key={section.id} direction="row" spacing={1} alignItems="flex-start">
+                      <CheckCircleRoundedIcon sx={{ fontSize: 18, mt: 0.15 }} />
+                      <Box>
+                        <Typography variant="body2" fontWeight={900}>{section.title}</Typography>
+                        {section.description && (
+                          <Typography variant="caption" sx={{ opacity: 0.82, lineHeight: 1.5 }}>
+                            {section.description}
+                          </Typography>
+                        )}
+                      </Box>
                     </Stack>
                   ))}
                 </Stack>

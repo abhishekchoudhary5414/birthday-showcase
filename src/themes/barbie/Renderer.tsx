@@ -9,13 +9,10 @@ import AboutSection from './components/AboutSection';
 import TimelineSection from './components/TimelineSection';
 import RoyalCelebrationSection from './components/RoyalCelebrationSection';
 import RoyalInvitation from './components/RoyalInvitation';
-import InteractiveExperiences from './components/InteractiveExperiences';
-import GamesSection from './components/GamesSection';
 import GallerySection from './components/GallerySection';
 import GiftRegistrySection from './components/GiftRegistrySection';
 import WishWallSection from './components/WishWallSection';
 import RSVPSection from './components/RSVPSection';
-import LiveStreamSection from './components/LiveStreamSection';
 import ContactVenueSection from './components/ContactVenueSection';
 import Footer from './components/Footer';
 import MusicPlayer from './components/MusicPlayer';
@@ -23,6 +20,7 @@ import MagicWandEffect from './components/MagicWandEffect';
 import FlyingPrincesses from './components/FlyingPrincesses';
 import MagicalPrincessEntrance from './components/MagicalPrincessEntrance';
 import { InstagramFeed } from '@/components/public/InstagramFeed';
+import GamesSection from './components/GamesSection';
 
 export interface BarbieRendererProps {
   content: Record<string, unknown>;
@@ -111,7 +109,7 @@ export function BarbieRenderer({ content, websiteId, isPreview }: BarbieRenderer
         <FlyingPrincesses />
         <MagicWandEffect />
         <MusicPlayer />
-        <Navbar />
+        <Navbar baseHref={typeof window === 'undefined' ? '' : window.location.pathname.replace(/\/$/, '')} />
         <HeroSection
           celebrantPhoto={celebrantPhoto}
           celebrantName={celebrantName}
@@ -131,18 +129,19 @@ export function BarbieRenderer({ content, websiteId, isPreview }: BarbieRenderer
           venueAddress={String(content.venueAddress || 'Royal Gardens, Lavender Valley')}
           dressCode={String(content.dressCode || 'Lavender, Rose Gold, or Imperial Ball Attire. Tiara & crowns welcome!')}
         />
-        <InteractiveExperiences />
         <GamesSection
           websiteId={websiteId}
           quizQuestions={content.quizQuestions as { q: string; a: string }[]}
         />
         <GallerySection websiteId={websiteId} isPreview={isPreview} />
-        <InstagramFeed
-          hashtag={String(content.instagramHashtag || content.hashtag || '#birthday')}
-          baseHref={typeof window === 'undefined' ? '' : window.location.pathname.replace(/\/$/, '')}
-          themeSlug="barbie-theme"
-          limit={4}
-        />
+        {Boolean(content.enableInstagramFeed ?? true) && (
+          <InstagramFeed
+            hashtag={String(content.instagramHashtag || content.hashtag || '#birthday')}
+            baseHref={typeof window === 'undefined' ? '' : window.location.pathname.replace(/\/$/, '')}
+            themeSlug="barbie-theme"
+            limit={4}
+          />
+        )}
         <GiftRegistrySection
           websiteId={websiteId}
           gifts={content.gifts as any}
@@ -150,7 +149,6 @@ export function BarbieRenderer({ content, websiteId, isPreview }: BarbieRenderer
         />
         <WishWallSection websiteId={websiteId} />
         <RSVPSection websiteId={websiteId} />
-        <LiveStreamSection />
         <ContactVenueSection />
         <Footer />
       </main>

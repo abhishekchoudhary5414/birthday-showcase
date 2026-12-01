@@ -34,12 +34,18 @@ export function InstagramFeed({ hashtag = '#birthday', baseHref, themeSlug, limi
 
   useEffect(() => {
     setVisibleCount(fullPage ? 8 : limit);
-  }, [hashtag, limit, fullPage]);
+  }, [postView, fullPage, limit]);
 
   useEffect(() => {
     const controller = new AbortController();
+    setLoading(true);
+    setPosts([]);
+    setMessage('');
     const cleanTag = hashtag.trim().replace(/^#+/, '') || 'birthday';
-    fetch(`/api/instagram?hashtag=${encodeURIComponent(cleanTag)}&limit=${fullPage ? 100 : limit}&view=${postView}`, { signal: controller.signal })
+    fetch(`/api/instagram?hashtag=${encodeURIComponent(cleanTag)}&limit=${fullPage ? 100 : limit}&view=${postView}&t=${Date.now()}`, {
+      signal: controller.signal,
+      cache: 'no-store',
+    })
       .then((res) => res.json())
       .then((data) => {
         setPosts(Array.isArray(data.posts) ? data.posts : []);
@@ -78,7 +84,13 @@ export function InstagramFeed({ hashtag = '#birthday', baseHref, themeSlug, limi
         <Box sx={{ display: 'flex', justifyContent: 'center', mb: 4 }}>
           <Tabs
             value={postView}
-            onChange={(_, value: 'top' | 'recent') => setPostView(value)}
+            onChange={(_, value: 'top' | 'recent') => {
+              if (value === postView) return;
+              setVisibleCount(fullPage ? 8 : limit);
+              setPosts([]);
+              setLoading(true);
+              setPostView(value);
+            }}
             sx={{
               minHeight: 48,
               p: 0.5,

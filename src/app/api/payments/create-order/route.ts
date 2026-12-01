@@ -49,7 +49,15 @@ export async function POST(req: NextRequest) {
     // Ensure Theme record exists in DB
     const theme = await prisma.theme.upsert({
       where: { slug: themeDef.slug },
-      update: {},
+      update: {
+        name: themeDef.name,
+        tagline: themeDef.tagline,
+        description: themeDef.description,
+        priceInr: themeDef.priceInr,
+        priceUsd: themeDef.priceUsd,
+        previewImage: themeDef.previewImage,
+        features: themeDef.features,
+      },
       create: {
         slug: themeDef.slug,
         name: themeDef.name,

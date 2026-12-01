@@ -675,7 +675,7 @@ export default function ShowcaseHomePage() {
                         '&:hover': { bgcolor: '#db2777', boxShadow: '0 14px 30px rgba(236,72,153,.28)' },
                       }}
                     >
-                      Customize
+                      Get Now
                     </Button>
                   </CardActions>
                 </Card>

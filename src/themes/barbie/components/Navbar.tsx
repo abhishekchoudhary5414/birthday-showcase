@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { Crown, Menu, X, Sparkles, Heart } from "lucide-react";
 
-export default function Navbar() {
+export default function Navbar({ baseHref = '' }: { baseHref?: string }) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -15,51 +15,53 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  const cleanBaseHref = baseHref.replace(/\/(hashtag|livestream)\/?$/, '').replace(/\/$/, '');
+
   const navLinks = [
-    { name: "Home", href: "#hero" },
-    { name: "About", href: "#about" },
-    { name: "Timeline", href: "#timeline" },
-    { name: "Gallery", href: "#gallery" },
-    { name: "RSVP", href: "#rsvp" },
-    { name: "Gifts", href: "#gifts" },
-    { name: "Games", href: "#games" },
-    { name: "Fortune Jar", href: "#interactive" },
-    { name: "Wish Wall", href: "#wish-wall" },
-    { name: "Live Stream", href: "#live-stream" },
-    { name: "Venue", href: "#venue" },
+    { name: 'Home', href: cleanBaseHref || '/' },
+    { name: 'About', href: '#about' },
+    { name: 'Timeline', href: '#timeline' },
+    { name: 'Gallery', href: '#gallery' },
+    { name: 'Gifts', href: '#gifts' },
+    { name: 'Wish Wall', href: '#wish-wall' },
+    { name: 'Instagram', href: `${cleanBaseHref}/hashtag` },
+    { name: 'Live', href: `${cleanBaseHref}/livestream` },
   ];
 
   const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
-    e.preventDefault();
     setMobileMenuOpen(false);
+    if (href.startsWith('/') || href === cleanBaseHref) return;
+    e.preventDefault();
     const target = document.querySelector(href);
-    if (target) {
-      target.scrollIntoView({ behavior: "smooth" });
-    }
+    if (target) target.scrollIntoView({ behavior: 'smooth' });
   };
 
   return (
     <header
       style={{
-        position: "fixed",
-        top: 0,
-        left: 0,
-        right: 0,
+        position: 'fixed',
+        top: scrolled ? 10 : 18,
+        left: '50%',
+        transform: 'translateX(-50%)',
+        width: 'calc(100% - 32px)',
+        maxWidth: '1180px',
         zIndex: 8000,
-        transition: "all 0.35s ease",
-        background: scrolled
-          ? "rgba(255, 249, 242, 0.94)"
-          : "linear-gradient(to bottom, rgba(56, 35, 68, 0.45) 0%, rgba(56, 35, 68, 0) 100%)",
-        backdropFilter: scrolled ? "blur(14px)" : "none",
-        borderBottom: scrolled ? "1px solid rgba(214, 179, 106, 0.3)" : "none",
-        boxShadow: scrolled ? "0 4px 25px rgba(56, 35, 68, 0.08)" : "none",
+        borderRadius: scrolled ? 22 : 26,
+        transition: 'all 0.35s ease',
+        background: scrolled ? 'rgba(255, 249, 242, 0.96)' : 'rgba(56, 35, 68, 0.72)',
+        backdropFilter: 'blur(18px)',
+        WebkitBackdropFilter: 'blur(18px)',
+        border: '1px solid rgba(214, 179, 106, 0.42)',
+        boxShadow: scrolled
+          ? '0 14px 38px rgba(56, 35, 68, 0.16)' 
+          : '0 12px 36px rgba(56, 35, 68, 0.22)',
       }}
     >
       <div
         style={{
           maxWidth: "1280px",
           margin: "0 auto",
-          padding: "16px 24px",
+          padding: scrolled ? '10px 18px' : '12px 20px',
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
@@ -67,8 +69,8 @@ export default function Navbar() {
       >
         {/* Brand / Logo */}
         <a
-          href="#hero"
-          onClick={(e) => handleLinkClick(e, "#hero")}
+          href={cleanBaseHref || '/'}
+          onClick={(e) => handleLinkClick(e, cleanBaseHref || '/')}
           style={{
             display: "flex",
             alignItems: "center",
@@ -122,7 +124,7 @@ export default function Navbar() {
           style={{
             display: "none",
             alignItems: "center",
-            gap: "28px",
+            gap: "10px",
           }}
           className="desktop-nav"
         >
@@ -139,6 +141,8 @@ export default function Navbar() {
                 color: scrolled ? "var(--deep-royal-plum)" : "#FFF9F2",
                 transition: "color 0.25s ease, transform 0.2s ease",
                 position: "relative",
+                borderRadius: '999px',
+                padding: '8px 9px',
               }}
               className="nav-item"
             >
@@ -184,10 +188,11 @@ export default function Navbar() {
         <div
           style={{
             position: "fixed",
-            top: "74px",
-            left: 0,
-            right: 0,
-            bottom: 0,
+            top: "92px",
+            left: "16px",
+            right: "16px",
+            bottom: "16px",
+            borderRadius: "24px",
             background: "rgba(56, 35, 68, 0.98)",
             backdropFilter: "blur(20px)",
             padding: "36px 24px",

@@ -253,7 +253,7 @@ export default function ThemeCatalogPage() {
                         '&:hover': { bgcolor: '#db2777' },
                       }}
                     >
-                      Customize
+                      Get Now
                     </Button>
                   </CardActions>
                 </Card>
