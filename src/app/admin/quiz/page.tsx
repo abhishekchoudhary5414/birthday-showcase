@@ -26,6 +26,7 @@ import {
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
+import PrintIcon from '@mui/icons-material/Print';
 import { WebsiteModuleShell, WebsiteItem } from '@/components/admin/WebsiteModuleShell';
 import { DataTableControls, TableSearchExportBar } from '@/components/admin/DataTableControls';
 
@@ -159,6 +160,65 @@ function QuizManager({
       {tab === 1 ? (
         <Card>
           <CardContent>
+            <Stack direction="row" justifyContent="flex-end" mb={1.5}>
+              <Button
+                variant="contained"
+                size="small"
+                startIcon={<PrintIcon />}
+                disabled={filteredAttempts.length === 0}
+                onClick={() => {
+                  const win = window.open('', '_blank', 'width=900,height=1100');
+                  if (!win) return;
+                  const accent = isBarbie ? '#d81b60' : '#2e7d32';
+                  const borderCol = isBarbie ? '#d6b36a' : '#8fb382';
+                  const bgCol = isBarbie ? '#fff5f8' : '#f3f8f2';
+                  const badge = isBarbie ? '👑' : '🐼';
+                  const chunks: QuizAttemptRow[][] = [];
+                  for (let i = 0; i < filteredAttempts.length; i += 6) {
+                    chunks.push(filteredAttempts.slice(i, i + 6));
+                  }
+                  const pagesHtml = chunks
+                    .map(
+                      (group) => `
+                      <div class="a4-page">
+                        <div class="page-header">${badge} ${website.title} — Quiz Results</div>
+                        <div class="grid">
+                          ${group
+                            .map(
+                              (a) => `
+                              <div class="card">
+                                ${isBarbie ? '<img class="theme-corner" src="/themes/barbie/princess-aurelia.jpg" alt="Princess" />' : '<div class="theme-corner-emoji">🐼</div>'}
+                                <div class="card-top">
+                                  <div class="avatar">${badge}</div>
+                                  <div>
+                                    <div class="name">${a.guestName}</div>
+                                    <div class="meta">${a.email || a.phone || 'Quiz Participant'}</div>
+                                  </div>
+                                  <div class="score">${a.score} / ${a.totalQuestions}</div>
+                                </div>
+                                <div class="card-footer">
+                                  <span>${isBarbie ? '✨ Royal Quiz Champion 🎀' : '🎋 Panda Quiz Champion 🌿'}</span>
+                                  <span>${new Date(a.createdAt).toLocaleDateString()}</span>
+                                </div>
+                              </div>
+                            `
+                            )
+                            .join('')}
+                        </div>
+                      </div>
+                    `
+                    )
+                    .join('');
+                  win.document.write(`<!DOCTYPE html><html><head><title>${website.title} - Quiz Results (A4)</title><style>@page{size:A4;margin:12mm;}body{font-family:system-ui,-apple-system,sans-serif;margin:0;color:#1f2937;}.a4-page{page-break-after:always;padding:6mm 0;}.a4-page:last-child{page-break-after:auto;}.page-header{text-align:center;font-weight:800;font-size:16px;color:${accent};margin-bottom:14px;}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}.card{position:relative;overflow:hidden;background:${bgCol};border:2px solid ${borderCol};border-radius:16px;padding:16px;min-height:76mm;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;}.theme-corner{position:absolute;bottom:42px;right:14px;width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid ${borderCol};opacity:0.9;}.theme-corner-emoji{position:absolute;bottom:44px;right:16px;font-size:28px;opacity:0.35;}.card-top{display:flex;align-items:center;gap:10px;border-bottom:1px solid rgba(0,0,0,0.08);padding-bottom:10px;}.avatar{width:38px;height:38px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;border:1px solid ${borderCol};}.name{font-weight:800;font-size:15px;color:${accent};}.meta{font-size:11px;color:#6b7280;}.score{margin-left:auto;font-size:14px;font-weight:800;color:${accent};background:#fff;padding:4px 10px;border-radius:999px;border:1px solid ${borderCol};}.card-footer{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:8px;border-top:1px dashed ${borderCol};font-size:11px;font-weight:700;color:${accent};}</style></head><body>${pagesHtml}</body></html>`);
+                  win.document.close();
+                  win.focus();
+                  setTimeout(() => win.print(), 300);
+                }}
+                sx={{ bgcolor: themeAccent, borderRadius: 2, fontWeight: 700 }}
+              >
+                Print A4 (6/Page)
+              </Button>
+            </Stack>
             <TableSearchExportBar
               search={search}
               onSearchChange={(v) => {

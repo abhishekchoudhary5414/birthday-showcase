@@ -42,6 +42,13 @@ export async function middleware(req: NextRequest) {
     }
   }
 
+  if (pathname.startsWith('/superadmin') && pathname !== '/superadmin/login') {
+    const authed = await isAuthenticated(req);
+    if (!authed) {
+      return NextResponse.redirect(new URL('/superadmin/login', req.url));
+    }
+  }
+
   const res = NextResponse.next();
   res.headers.set('X-Frame-Options', 'SAMEORIGIN');
   res.headers.set('X-Content-Type-Options', 'nosniff');

@@ -1,5 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
+import { MarketingFloatingWidgets } from '@/components/marketing/MarketingFloatingWidgets';
+import { ContactEnquirySection } from '@/components/marketing/ContactEnquirySection';
 import {
   Box,
   Container,
@@ -1269,6 +1271,7 @@ export default function ShowcaseHomePage() {
         </Container>
       </Box>
 
+      <ContactEnquirySection />
       {/* Footer */}
       <Box
         component="footer"
@@ -1426,11 +1429,15 @@ export default function ShowcaseHomePage() {
               © {new Date().getFullYear()} BirthdayShowcase. All rights reserved.
             </Typography>
             <Typography variant="caption" sx={{ color: 'rgba(255,255,255,.52)' }}>
-              Made for families, birthdays & unforgettable moments
+              Made for families, birthdays & unforgettable moments •{' '}
+              <a href="/blog" style={{ color: '#c7d2fe', textDecoration: 'underline' }}>
+                Read our Blog
+              </a>
             </Typography>
           </Stack>
         </Container>
       </Box>
+      <MarketingFloatingWidgets />
     </Box>
   );
 }

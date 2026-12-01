@@ -94,8 +94,8 @@ function WishesManager({ website }: { website: WebsiteItem }) {
     const badge = isBarbie ? '👑' : '🐼';
 
     const chunks: WishItem[][] = [];
-    for (let i = 0; i < filtered.length; i += 4) {
-      chunks.push(filtered.slice(i, i + 4));
+    for (let i = 0; i < filtered.length; i += 6) {
+      chunks.push(filtered.slice(i, i + 6));
     }
 
     const pagesHtml = chunks
@@ -148,7 +148,7 @@ function WishesManager({ website }: { website: WebsiteItem }) {
             .a4-page:last-child { page-break-after: auto; }
             .page-header { text-align: center; font-weight: 800; font-size: 16px; color: ${accent}; margin-bottom: 14px; }
             .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-            .card { position: relative; overflow: hidden; background: ${bgCol}; border: 2px solid ${borderCol}; border-radius: 16px; padding: 18px; min-height: 105mm; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; }
+            .card { position: relative; overflow: hidden; background: ${bgCol}; border: 2px solid ${borderCol}; border-radius: 16px; padding: 14px 16px; min-height: 76mm; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; }
             .theme-corner { position: absolute; bottom: 42px; right: 14px; width: 46px; height: 46px; border-radius: 50%; object-fit: cover; border: 2px solid ${borderCol}; opacity: 0.9; }
             .theme-corner-emoji { position: absolute; bottom: 44px; right: 16px; font-size: 28px; opacity: 0.35; }
             .card-top { display: flex; align-items: center; gap: 10px; border-bottom: 1px solid rgba(0,0,0,0.08); padding-bottom: 10px; }
@@ -239,7 +239,7 @@ function WishesManager({ website }: { website: WebsiteItem }) {
                 onClick={handlePrintA4}
                 sx={{ bgcolor: themeAccent, borderRadius: 2, fontWeight: 700 }}
               >
-                Print A4 (4/Page)
+                Print A4 (6/Page)
               </Button>
             </Stack>
           </Stack>
