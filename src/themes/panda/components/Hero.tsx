@@ -31,7 +31,9 @@ export const Hero: React.FC<{ initialEvent?: EventData }> = ({ initialEvent }) =
     venueName: initialEvent?.venueName || '',
     venueAddress: initialEvent?.venueAddress || '',
     venueCity: initialEvent?.venueCity || '',
-    childPhotoUrl: initialEvent?.childPhotoUrl || '',
+    childPhotoUrl:
+      initialEvent?.childPhotoUrl ||
+      'https://images.unsplash.com/photo-1519689680058-324335c77eba?auto=format&fit=crop&w=800&q=80',
   });
   const [imgError, setImgError] = useState(false);
   const [isPhotoLoading, setIsPhotoLoading] = useState(true);
@@ -45,6 +47,7 @@ export const Hero: React.FC<{ initialEvent?: EventData }> = ({ initialEvent }) =
           setEventData((prev) => ({
             ...prev,
             ...data.event,
+            childPhotoUrl: data.event.childPhotoUrl || prev.childPhotoUrl,
           }));
         }
       })

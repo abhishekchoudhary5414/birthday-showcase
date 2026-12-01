@@ -313,7 +313,10 @@ export const WishWall: React.FC<{ websiteId?: string }> = ({ websiteId }) => {
               </span>
             </div>
 
-            <div className={styles['wishes-cards-masonry']}>
+            <div
+              className={styles['wishes-cards-masonry']}
+              style={{ maxHeight: '440px', overflowY: 'auto', paddingRight: '6px' }}
+            >
               {wishes.length > 0 ? (
                 wishes.map((wish) => (
                   <div

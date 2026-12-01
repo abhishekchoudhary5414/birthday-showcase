@@ -148,7 +148,7 @@ export function BarbieRenderer({ content, websiteId, isPreview }: BarbieRenderer
           gifts={content.gifts as any}
           isPreview={isPreview}
         />
-        <WishWallSection />
+        <WishWallSection websiteId={websiteId} />
         <RSVPSection websiteId={websiteId} />
         <LiveStreamSection />
         <ContactVenueSection />

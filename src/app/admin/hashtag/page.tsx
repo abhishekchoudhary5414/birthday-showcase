@@ -183,15 +183,6 @@ function HashtagForm({
         </Grid>
       </Grid>
 
-      <Card sx={{ borderRadius: 4, border: '1px solid', borderColor: 'divider' }}>
-        <CardContent sx={{ p: { xs: 2.5, md: 3 } }}>
-          <Typography variant="subtitle1" fontWeight={900} mb={1}>How it works</Typography>
-          <Typography variant="body2" color="text.secondary">
-            Save a hashtag once. It will automatically appear on the home page, in the Instagram section, and on the dedicated Show More page.
-            If one Instagram account is unavailable or exhausted, the system automatically checks the next configured account.
-          </Typography>
-        </CardContent>
-      </Card>
     </Stack>
   );
 }

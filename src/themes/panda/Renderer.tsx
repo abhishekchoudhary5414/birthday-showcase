@@ -105,7 +105,10 @@ export function PandaRenderer({ content, websiteId, isPreview }: PandaRendererPr
           venueAddress: String(loadedContent.venueAddress || ''),
           childPhotoUrl: isPreview
             ? 'https://images.unsplash.com/photo-1519689680058-324335c77eba?auto=format&fit=crop&w=800&q=80'
-            : String(loadedContent.childPhotoUrl || ''),
+            : String(
+                loadedContent.childPhotoUrl ||
+                  'https://images.unsplash.com/photo-1519689680058-324335c77eba?auto=format&fit=crop&w=800&q=80'
+              ),
         }}
       />
       <About isPreview={isPreview} />

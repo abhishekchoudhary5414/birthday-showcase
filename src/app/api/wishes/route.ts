@@ -23,7 +23,7 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { websiteId, authorName, name, message } = body;
+    const { websiteId, authorName, name, relation, phone, avatar, message } = body;
     const site = websiteId
       ? await prisma.website.findUnique({ where: { id: websiteId } })
       : await prisma.website.findFirst({ where: { status: 'PUBLISHED' } });
@@ -36,10 +36,16 @@ export async function POST(req: NextRequest) {
       data: {
         websiteId: site.id,
         authorName: String(authorName || name || 'Guest'),
+        relation: relation ? String(relation) : null,
+        phone: phone ? String(phone) : null,
+        avatar: avatar ? String(avatar) : '🐼',
         message: String(message),
       },
     });
-    return NextResponse.json({ ok: true, wish }, { status: 201 });
+    return NextResponse.json(
+      { ok: true, wish: { ...wish, name: wish.authorName, senderName: wish.authorName } },
+      { status: 201 }
+    );
   } catch {
     return NextResponse.json({ error: 'Failed to save wish' }, { status: 500 });
   }

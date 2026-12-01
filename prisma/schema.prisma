@@ -310,6 +310,9 @@ model Wish {
   message    String
   likes      Int      @default(0)
   isApproved Boolean  @default(true)
+  relation   String?
+  phone      String?
+  avatar     String?      @default("🐼")
   createdAt  DateTime @default(now())
 
   website Website @relation(fields: [websiteId], references: [id], onDelete: Cascade)

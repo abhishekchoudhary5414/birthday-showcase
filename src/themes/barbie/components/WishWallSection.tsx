@@ -7,16 +7,18 @@ import { soundEffects } from "@/lib/soundEffects";
 
 const STICKERS = ["👑", "✨", "🌸", "💖", "🏰", "🕊️", "🌹", "💎", "🎀", "⭐"];
 
-export default function WishWallSection() {
+export default function WishWallSection({ websiteId }: { websiteId?: string } = {}) {
   const [wishes, setWishes] = useState<WishRecord[]>([]);
   const [name, setName] = useState("");
+  const [relation, setRelation] = useState("");
+  const [phone, setPhone] = useState("");
   const [avatar, setAvatar] = useState("👑");
   const [message, setMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submittedNotice, setSubmittedNotice] = useState(false);
 
   const loadWishes = () => {
-    fetch("/api/public")
+    fetch(websiteId ? `/api/wishes?websiteId=${websiteId}` : "/api/wishes")
       .then((res) => res.json())
       .then((json) => {
         if (json?.wishes) {
@@ -36,21 +38,25 @@ export default function WishWallSection() {
 
     setIsSubmitting(true);
     try {
-      const res = await fetch("/api/public", {
+      const res = await fetch("/api/wishes", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          type: "wish",
+          websiteId,
           name: name.trim(),
+          relation: relation.trim(),
+          phone: phone.trim(),
           avatar,
           message: message.trim(),
         }),
       });
       const data = await res.json();
-      if (data.success) {
+      if (res.ok && data.wish) {
         soundEffects.playMagicSparkle();
         setSubmittedNotice(true);
         setName("");
+        setRelation("");
+        setPhone("");
         setMessage("");
         loadWishes();
         setTimeout(() => setSubmittedNotice(false), 3500);
@@ -199,6 +205,40 @@ export default function WishWallSection() {
                   fontFamily: "var(--font-sans)",
                 }}
               />
+            </div>
+
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+                gap: "14px",
+              }}
+            >
+              <div>
+                <label style={{ display: "block", fontSize: "13px", fontWeight: 700, color: "var(--deep-royal-plum)", marginBottom: "6px" }}>
+                  Your Relationship to the Princess
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. Godmother"
+                  value={relation}
+                  onChange={(e) => setRelation(e.target.value)}
+                  style={{ width: "100%", padding: "12px 16px", borderRadius: "14px", border: "1px solid rgba(214, 179, 106, 0.4)", fontSize: "14.5px", outline: "none" }}
+                />
+              </div>
+
+              <div>
+                <label style={{ display: "block", fontSize: "13px", fontWeight: 700, color: "var(--deep-royal-plum)", marginBottom: "6px" }}>
+                  Your Contact Number
+                </label>
+                <input
+                  type="tel"
+                  placeholder="+1 (555) 123-4567"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  style={{ width: "100%", padding: "12px 16px", borderRadius: "14px", border: "1px solid rgba(214, 179, 106, 0.4)", fontSize: "14.5px", outline: "none" }}
+                />
+              </div>
             </div>
 
             {submittedNotice && (

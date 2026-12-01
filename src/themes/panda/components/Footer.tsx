@@ -9,8 +9,19 @@ import confetti from 'canvas-confetti';
 
 export const Footer: React.FC = () => {
   const [childName, setChildName] = useState<string>('Birthday Star');
+  const [age, setAge] = useState<number>(1);
+  const [eventDate, setEventDate] = useState<string>('December 12, 2026');
+  const [venueName, setVenueName] = useState<string>('Celebration Venue');
   useEffect(() => {
-    fetch('/api/event').then(r => r.json()).then(d => { if (d?.event?.childName) setChildName(d.event.childName); }).catch(() => {});
+    fetch('/api/event')
+      .then((r) => r.json())
+      .then((d) => {
+        if (d?.event?.childName) setChildName(d.event.childName);
+        if (d?.event?.turningAge || d?.event?.age) setAge(Number(d.event.turningAge || d.event.age));
+        if (d?.event?.eventDate) setEventDate(d.event.eventDate);
+        if (d?.event?.venueName) setVenueName(d.event.venueName);
+      })
+      .catch(() => {});
   }, []);
   const [copied, setCopied] = useState(false);
 
@@ -69,8 +80,11 @@ export const Footer: React.FC = () => {
           <div className={styles['footer-brand']}>
             <span className={styles['footer-panda-logo']}>🐼</span>
             <div className={styles['footer-brand-text']}>
-              <h3 className={styles['footer-title']}>{childName}&apos;s 1st Birthday</h3>
-              <p className={styles['footer-date']}>Saturday, December 12, 2026 &bull; Austin, Texas</p>
+              <h3 className={styles['footer-title']}>
+                {childName}&apos;s {age}
+                {age === 1 ? 'st' : age === 2 ? 'nd' : age === 3 ? 'rd' : 'th'} Birthday
+              </h3>
+              <p className={styles['footer-date']}>{eventDate} &bull; {venueName}</p>
             </div>
           </div>
 
@@ -142,18 +156,7 @@ export const Footer: React.FC = () => {
           </p>
 
           <p className={styles['footer-copyright']}>
-            &copy; 2026 The Host Family. Designed for Birthday Guests. &bull;{' '}
-            <a href="/privacy" style={{ color: '#526e57', textDecoration: 'underline', fontSize: '0.8rem', marginRight: '8px' }}>
-              Privacy Policy
-            </a>
-            &bull;{' '}
-            <a href="/terms" style={{ color: '#526e57', textDecoration: 'underline', fontSize: '0.8rem', marginRight: '8px' }}>
-              Terms of Service
-            </a>
-            &bull;{' '}
-            <a href="/admin/login" style={{ color: 'var(--accent-gold)', textDecoration: 'underline', fontSize: '0.8rem' }}>
-              Admin Console
-            </a>
+            &copy; 2026 The Host Family. Designed for Birthday Guests.
           </p>
 
           <button
