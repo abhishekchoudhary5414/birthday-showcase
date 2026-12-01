@@ -165,7 +165,30 @@ export function AdminShell({
         </IconButton>
       </Toolbar>
       <Divider />
-      <List sx={{ flexGrow: 1, px: 1.5, py: 1.5, overflowY: 'auto' }}>
+      <List
+        sx={{
+          flexGrow: 1,
+          px: 1.5,
+          py: 1.5,
+          overflowY: 'auto',
+          overflowX: 'hidden',
+          scrollbarWidth: 'thin',
+          scrollbarColor: `${isBarbie ? 'rgba(236,72,153,.38)' : 'rgba(46,125,50,.38)'} transparent`,
+          '&::-webkit-scrollbar': { width: 6 },
+          '&::-webkit-scrollbar-track': { bgcolor: 'transparent', mx: '4px' },
+          '&::-webkit-scrollbar-thumb': {
+            borderRadius: 99,
+            border: '2px solid transparent',
+            backgroundClip: 'padding-box',
+            backgroundColor: isBarbie ? 'rgba(236,72,153,.42)' : 'rgba(46,125,50,.42)',
+            transition: 'background-color .2s ease',
+          },
+          '&::-webkit-scrollbar-thumb:hover': {
+            backgroundColor: isBarbie ? 'rgba(190,24,93,.68)' : 'rgba(27,94,32,.68)',
+          },
+          '&::-webkit-scrollbar-corner': { bgcolor: 'transparent' },
+        }}
+      >
         {navItems.map((item) => {
           const active = activeSection === item.key;
           return (
@@ -280,7 +303,7 @@ export function AdminShell({
           ModalProps={{ keepMounted: true }}
           sx={{
             display: { xs: 'block', md: 'none' },
-            '& .MuiDrawer-paper': { width: DRAWER_WIDTH, boxSizing: 'border-box' },
+            '& .MuiDrawer-paper': { width: DRAWER_WIDTH, boxSizing: 'border-box', overflowX: 'hidden' },
           }}
         >
           {drawerContent}

@@ -16,8 +16,13 @@ import {
   CircularProgress,
   Skeleton,
   Box,
+  Chip,
 } from '@mui/material';
 import PaymentIcon from '@mui/icons-material/Payment';
+import CheckCircleRoundedIcon from '@mui/icons-material/CheckCircleRounded';
+import MailOutlineRoundedIcon from '@mui/icons-material/MailOutlineRounded';
+import OpenInNewRoundedIcon from '@mui/icons-material/OpenInNewRounded';
+import DashboardRoundedIcon from '@mui/icons-material/DashboardRounded';
 import { ThemeDefinition } from '@/themes/types';
 
 interface Props {
@@ -41,6 +46,15 @@ export function ThemeCheckoutDialog({ open, onClose, theme }: Props) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
+  const [liveUrl, setLiveUrl] = useState('');
+
+  useEffect(() => {
+    if (!open) return;
+    setError('');
+    setSuccessMsg('');
+    setLiveUrl('');
+    setLoading(false);
+  }, [open, theme.slug]);
 
   useEffect(() => {
     if (!open || window.Razorpay) return;
@@ -98,6 +112,7 @@ export function ThemeCheckoutDialog({ open, onClose, theme }: Props) {
           setSuccessMsg(
             `Payment verified! Check ${email} for your activation link, or use your activation token in /admin/activate.`
           );
+          setLiveUrl(typeof verifyData.liveUrl === 'string' ? verifyData.liveUrl : '');
           return;
         }
 
@@ -126,6 +141,7 @@ export function ThemeCheckoutDialog({ open, onClose, theme }: Props) {
                 const verifyData = await verifyRes.json();
                 if (verifyRes.ok) {
                   setSuccessMsg('Payment successful! Your welcome email with activation link has been sent.');
+                  setLiveUrl(verifyData.liveUrl || '');
                 } else {
                   setError(verifyData.error || 'Payment verification failed');
                 }
@@ -147,11 +163,12 @@ export function ThemeCheckoutDialog({ open, onClose, theme }: Props) {
   };
 
   const isBarbie = /barbie|princess/i.test(theme.slug || theme.name);
-  const themeAccent = isBarbie ? '#d81b60' : '#2e7d32';
+  const themeAccent = isBarbie ? '#ec4899' : '#16a34a';
+  const themeAccentDark = isBarbie ? '#be185d' : '#166534';
   const themeGradient = isBarbie
-    ? 'linear-gradient(135deg, #ad1457 0%, #d81b60 100%)'
-    : 'linear-gradient(135deg, #1b5e20 0%, #2e7d32 100%)';
-  const themeSoftBg = isBarbie ? 'rgba(216, 27, 96, 0.12)' : 'rgba(46, 125, 50, 0.12)';
+    ? 'linear-gradient(135deg, #fdf2f8 0%, #f5f3ff 100%)'
+    : 'linear-gradient(135deg, #f0fdf4 0%, #eff6ff 100%)';
+  const themeSoftBg = isBarbie ? 'rgba(236,72,153,.10)' : 'rgba(22,163,74,.10)';
 
   return (
     <Dialog
@@ -159,7 +176,7 @@ export function ThemeCheckoutDialog({ open, onClose, theme }: Props) {
       onClose={loading ? undefined : onClose}
       maxWidth="sm"
       fullWidth
-      PaperProps={{ sx: { borderRadius: 4, overflow: 'hidden' } }}
+      PaperProps={{ sx: { borderRadius: '28px', overflow: 'hidden', boxShadow: '0 28px 90px rgba(74,35,90,.22)', border: '1px solid rgba(236,72,153,.10)' } }}
     >
       <DialogTitle
         sx={{
@@ -170,7 +187,17 @@ export function ThemeCheckoutDialog({ open, onClose, theme }: Props) {
           fontWeight: 800,
         }}
       >
-        {successMsg ? 'Payment Successful!' : `Purchase ${theme.name}`}
+        <Stack direction="row" spacing={1.5} alignItems="center">
+          <Box component="img" src={theme.previewImage} alt="" sx={{ width: 54, height: 54, borderRadius: '14px', objectFit: 'cover', border: '3px solid #fff', boxShadow: '0 8px 20px rgba(74,35,90,.12)' }} />
+          <Box>
+            <Typography variant="caption" sx={{ color: themeAccentDark, fontWeight: 900, letterSpacing: '0.08em' }}>
+              {successMsg ? 'ORDER COMPLETE' : 'CHECKOUT'}
+            </Typography>
+            <Typography sx={{ color: '#0f172a', fontFamily: 'var(--font-fredoka), Fredoka, sans-serif', fontWeight: 800, fontSize: '1.15rem', lineHeight: 1.2 }}>
+              {successMsg ? 'Your website is ready!' : `Purchase ${theme.name}`}
+            </Typography>
+          </Box>
+        </Stack>
       </DialogTitle>
       {successMsg ? (
         <>
@@ -201,6 +228,32 @@ export function ThemeCheckoutDialog({ open, onClose, theme }: Props) {
                 <Typography variant="caption" sx={{ color: themeAccent, fontWeight: 700 }}>
                   Sent to: {email}
                 </Typography>
+              )}
+              {liveUrl && (
+                <Button
+                  variant="outlined"
+                  size="small"
+                  component="a"
+                  href={liveUrl}
+                  target="_blank"
+                  rel="noopener"
+                  sx={{
+                    bgcolor: 'transparent',
+                    borderColor: themeAccent,
+                    color: themeAccent,
+                    borderRadius: 2,
+                    px: 3,
+                    py: 1,
+                    fontWeight: 700,
+                    '&:hover': {
+                      bgcolor: themeAccent,
+                      color: '#ffffff',
+                    },
+                  }}
+                  startIcon={<OpenInNewRoundedIcon />}
+                >
+                  View Your Live Website
+                </Button>
               )}
             </Stack>
           </DialogContent>
@@ -236,64 +289,93 @@ export function ThemeCheckoutDialog({ open, onClose, theme }: Props) {
               </Typography>
             </Stack>
           )}
-          <Stack spacing={2.5}>
-            {error && <Alert severity="error" sx={{ borderRadius: 2 }}>{error}</Alert>}
-            {successMsg && <Alert severity="success" sx={{ borderRadius: 2 }}>{successMsg}</Alert>}
+          <Stack spacing={2.25}>
+            {error && <Alert severity="error" sx={{ borderRadius: 3 }}>{error}</Alert>}
 
-            <TextField
-              label="Your Full Name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              required
-              fullWidth
-            />
-            <TextField
-              label="Email Address (for Admin Access)"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              fullWidth
-              helperText="Your login credentials and live website URL will be sent here."
-            />
-            <Stack direction="row" spacing={2}>
-              <TextField
-                label="Birthday Kid's Name"
-                value={kidName}
-                onChange={(e) => setKidName(e.target.value)}
-                required
-                fullWidth
-                helperText="Used for your website URL (e.g. /aarav-01/panda-theme)"
-              />
-              <TextField
-                label="Turning Age"
-                type="number"
-                value={kidAge}
-                onChange={(e) => setKidAge(e.target.value)}
-                sx={{ width: 140 }}
-              />
-            </Stack>
+            <Box>
+              <Typography sx={{ fontFamily: 'var(--font-fredoka), Fredoka, sans-serif', fontWeight: 800, fontSize: '1rem', mb: 1.25 }}>Your details</Typography>
+              <Stack spacing={1.25}>
+                <TextField
+                  label="Your Full Name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  required
+                  fullWidth
+                  sx={{ '& .MuiOutlinedInput-root': { borderRadius: '14px', bgcolor: '#fff' } }}
+                />
+                <TextField
+                  label="Email Address"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                  fullWidth
+                  helperText="Login details and your live website link will be sent here."
+                  sx={{ '& .MuiOutlinedInput-root': { borderRadius: '14px', bgcolor: '#fff' } }}
+                />
+              </Stack>
+            </Box>
 
-            <Stack spacing={1}>
-              <Typography variant="subtitle2">Select Payment Gateway</Typography>
+            <Box>
+              <Typography sx={{ fontFamily: 'var(--font-fredoka), Fredoka, sans-serif', fontWeight: 800, fontSize: '1rem', mb: 1.25 }}>Birthday details</Typography>
+              <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.25}>
+                <TextField
+                  label="Birthday Kid's Name"
+                  value={kidName}
+                  onChange={(e) => setKidName(e.target.value)}
+                  required
+                  fullWidth
+                  helperText={kidName ? `Website path: /${kidName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'kid'}-01/${theme.slug}` : 'Used to create a unique public website URL.'}
+                  sx={{ '& .MuiOutlinedInput-root': { borderRadius: '14px', bgcolor: '#fff' } }}
+                />
+                <TextField
+                  label="Turning Age"
+                  type="number"
+                  value={kidAge}
+                  onChange={(e) => setKidAge(e.target.value)}
+                  inputProps={{ min: 1, max: 120 }}
+                  sx={{ width: { xs: '100%', sm: 140 }, '& .MuiOutlinedInput-root': { borderRadius: '14px', bgcolor: '#fff' } }}
+                />
+              </Stack>
+            </Box>
+
+            <Box>
+              <Typography sx={{ fontFamily: 'var(--font-fredoka), Fredoka, sans-serif', fontWeight: 800, fontSize: '1rem', mb: 1.25 }}>Payment method</Typography>
               <ToggleButtonGroup
                 value={provider}
                 exclusive
                 onChange={(_, val) => val && setProvider(val)}
                 fullWidth
+                sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1.25 }}
               >
-                <ToggleButton value="RAZORPAY">
-                  Razorpay (₹{theme.priceInr} INR)
+                <ToggleButton
+                  value="RAZORPAY"
+                  sx={{ borderRadius: '14px !important', border: '1px solid #e2e8f0 !important', py: 1.25, textTransform: 'none', '&.Mui-selected': { bgcolor: themeSoftBg, borderColor: `${themeAccent} !important`, color: themeAccentDark } }}
+                >
+                  <Box textAlign="left"><Typography variant="caption" color="text.secondary" display="block">Razorpay</Typography><Typography variant="body2" fontWeight={900}>₹{theme.priceInr} INR</Typography></Box>
                 </ToggleButton>
-                <ToggleButton value="STRIPE">
-                  Stripe (${theme.priceUsd} USD)
+                <ToggleButton
+                  value="STRIPE"
+                  sx={{ borderRadius: '14px !important', border: '1px solid #e2e8f0 !important', py: 1.25, textTransform: 'none', '&.Mui-selected': { bgcolor: themeSoftBg, borderColor: `${themeAccent} !important`, color: themeAccentDark } }}
+                >
+                  <Box textAlign="left"><Typography variant="caption" color="text.secondary" display="block">Stripe</Typography><Typography variant="body2" fontWeight={900}>${theme.priceUsd} USD</Typography></Box>
                 </ToggleButton>
               </ToggleButtonGroup>
+            </Box>
+
+            <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ px: 1.5, py: 1.25, borderRadius: '14px', bgcolor: '#fffaf7', border: '1px solid rgba(236,72,153,.10)' }}>
+              <Box>
+                <Typography variant="caption" color="text.secondary" display="block">Theme total</Typography>
+                <Typography variant="body2" fontWeight={900}>{theme.name}</Typography>
+              </Box>
+              <Typography sx={{ fontFamily: 'var(--font-fredoka), Fredoka, sans-serif', color: themeAccentDark, fontWeight: 900, fontSize: '1.25rem' }}>
+                {provider === 'RAZORPAY' ? `₹${theme.priceInr}` : `$${theme.priceUsd}`}
+              </Typography>
             </Stack>
           </Stack>
         </DialogContent>
-        <DialogActions sx={{ px: 3, pb: 3 }}>
-          <Button onClick={onClose} color="inherit">
+        <DialogActions sx={{ px: 3, pb: 3, gap: 1 }}>
+          <Button onClick={onClose} color="inherit" sx={{ borderRadius: 99, px: 2.5 }}>
             Cancel
           </Button>
           <Button
@@ -301,6 +383,7 @@ export function ThemeCheckoutDialog({ open, onClose, theme }: Props) {
             variant="contained"
             disabled={loading}
             startIcon={loading ? <CircularProgress size={18} /> : <PaymentIcon />}
+            sx={{ borderRadius: 99, px: 3.25, py: 1.25, bgcolor: themeAccent, boxShadow: `0 12px 26px ${isBarbie ? 'rgba(236,72,153,.22)' : 'rgba(22,163,74,.20)'}`, '&:hover': { bgcolor: themeAccentDark } }}
           >
             {loading
               ? 'Processing...'

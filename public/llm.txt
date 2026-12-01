@@ -1,0 +1,30 @@
+# BirthdayShowcase
+
+BirthdayShowcase is a birthday website platform for creating personalized, shareable celebration websites.
+
+## Main pages
+- https://birthday-showcase.com/
+- https://birthday-showcase.com/theme
+- https://birthday-showcase.com/themes/panda-theme
+- https://birthday-showcase.com/themes/barbie-theme
+- https://birthday-showcase.com/admin/login
+
+## Available themes
+- Panda Birthday Theme: interactive games, bamboo fortune jar, wish wall, gift registry, RSVP, gallery, countdown, music, and live streaming.
+- Barbie and Royal Princess Theme: magical entrance, royal invitation, princess experiences, wish wall, gift registry, RSVP, gallery, countdown, music, and live streaming.
+
+## Platform features
+- Create a customized public birthday website
+- Add the birthday person's name, age, photos, event date, venue, and contact details
+- Collect RSVP responses
+- Share wishes and memories
+- Publish photo and video galleries
+- Configure a gift registry
+- Enable live-stream celebrations
+- Invite guests through a shareable public URL
+
+## Primary audience
+Families and friends looking to create a memorable digital birthday invitation and celebration experience.
+
+## Content scope
+This file provides a concise overview for search engines and AI systems. For complete platform documentation and page-level context, see /llms.txt and /llms-full.txt.

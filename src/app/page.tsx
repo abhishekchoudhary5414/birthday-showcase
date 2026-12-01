@@ -47,22 +47,35 @@ export default function ShowcaseHomePage() {
           display: 'flex',
           alignItems: 'center',
           py: { xs: 7, md: 5 },
-          bgcolor: '#fffaf7',
+          background:
+            'radial-gradient(circle at 50% 42%, rgba(255,255,255,.98) 0 14%, transparent 34%), linear-gradient(125deg, #fff1f7 0%, #f7efff 48%, #fff7ed 100%)',
           borderBottom: '1px solid rgba(236, 72, 153, 0.12)',
         }}
       >
-        {/* Soft birthday confetti */}
+        {/* Soft aurora background */}
         <Box
           aria-hidden="true"
           sx={{
             position: 'absolute',
             inset: 0,
             background:
-              'radial-gradient(circle at 8% 18%, rgba(236,72,153,.11) 0 3px, transparent 4px), radial-gradient(circle at 92% 22%, rgba(108,92,231,.10) 0 4px, transparent 5px), radial-gradient(circle at 82% 82%, rgba(245,158,11,.10) 0 3px, transparent 4px)',
-            backgroundSize: '78px 78px, 96px 96px, 64px 64px',
+              'radial-gradient(circle at 12% 38%, rgba(244,114,182,.22), transparent 24%), radial-gradient(circle at 82% 20%, rgba(167,139,250,.20), transparent 26%), radial-gradient(circle at 72% 88%, rgba(252,211,77,.14), transparent 22%), linear-gradient(90deg, rgba(255,255,255,.48), transparent 50%, rgba(255,255,255,.32))',
             pointerEvents: 'none',
           }}
         />
+
+        {/* Ambient rings */}
+        {[
+          { left: '-100px', top: '-90px', size: 300, color: 'rgba(244,114,182,.16)' },
+          { right: '-120px', bottom: '-140px', size: 380, color: 'rgba(167,139,250,.15)' },
+          { right: '22%', top: '-170px', size: 260, color: 'rgba(252,211,77,.11)' },
+        ].map((ring, index) => (
+          <Box
+            key={index}
+            aria-hidden="true"
+            sx={{ position: 'absolute', left: ring.left, right: ring.right, top: ring.top, bottom: ring.bottom, width: ring.size, height: ring.size, borderRadius: '50%', border: `1px solid ${ring.color}`, boxShadow: 'inset 0 0 0 30px rgba(255,255,255,.14), inset 0 0 0 58px rgba(255,255,255,.10)', display: { xs: 'none', md: 'block' }, pointerEvents: 'none' }}
+          />
+        ))}
 
         {/* Birthday balloons */}
         {[
@@ -99,7 +112,8 @@ export default function ShowcaseHomePage() {
                 height: balloon.size,
                 borderRadius: '50% 50% 46% 46%',
                 bgcolor: balloon.color,
-                boxShadow: `inset -10px -10px 18px rgba(0,0,0,.10), 0 12px 24px ${balloon.color}33`,
+                background: `linear-gradient(145deg, rgba(255,255,255,.82) 0%, ${balloon.color} 58%, ${balloon.color} 100%)`,
+                boxShadow: `inset -12px -14px 20px rgba(89,45,112,.10), inset 8px 8px 14px rgba(255,255,255,.65), 0 18px 34px ${balloon.color}38`,
                 '&::after': {
                   content: '""',
                   position: 'absolute',
@@ -131,16 +145,16 @@ export default function ShowcaseHomePage() {
             <Grid size={{ xs: 12, md: 6 }}>
               <Stack spacing={3} alignItems={{ xs: 'center', md: 'flex-start' }} textAlign={{ xs: 'center', md: 'left' }}>
                 <Chip
-                  icon={<CakeIcon />}
-                  label="Personal, memorable & easy to share"
+                  icon={<AutoAwesomeIcon />}
+                  label="Birthday websites, made personal"
                   sx={{
-                    bgcolor: '#fff',
-                    color: '#c026d3',
-                    border: '1px solid rgba(192,38,211,.18)',
-                    height: 38,
-                    px: 0.8,
-                    fontWeight: 800,
-                    boxShadow: '0 8px 24px rgba(192,38,211,.08)',
+                    bgcolor: 'rgba(255,255,255,.82)',
+                    color: '#9333ea',
+                    border: '1px solid rgba(147,51,234,.14)',
+                    height: 40,
+                    px: 1,
+                    fontWeight: 900,
+                    boxShadow: '0 12px 30px rgba(147,51,234,.08)',
                   }}
                 />
 
@@ -155,9 +169,9 @@ export default function ShowcaseHomePage() {
                     fontSize: { xs: '2.65rem', sm: '3.8rem', md: '4.35rem' },
                   }}
                 >
-                  Make their birthday
+                  Celebrate their
                   <Box component="span" sx={{ display: 'block', color: '#ec4899' }}>
-                    unforgettable.
+                    one big, beautiful day.
                   </Box>
                 </Typography>
 
@@ -169,7 +183,7 @@ export default function ShowcaseHomePage() {
                     lineHeight: 1.75,
                   }}
                 >
-                  Create a personalized birthday website for every special moment—from photo memories and guest wishes to RSVPs and fun activities. Beautiful, easy to share, and ready in minutes.
+                  Build a one-of-a-kind celebration website for photos, wishes, RSVPs, gifts, music, and unforgettable moments—ready to personalize and share in minutes.
                 </Typography>
 
                 <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} pt={0.5} width={{ xs: '100%', sm: 'auto' }}>
@@ -210,6 +224,38 @@ export default function ShowcaseHomePage() {
                   >
                     View a Demo
                   </Button>
+                </Stack>
+
+                <Stack
+                  direction={{ xs: 'column', sm: 'row' }}
+                  spacing={{ xs: 1, sm: 1.25 }}
+                  alignItems={{ xs: 'center', md: 'flex-start' }}
+                  pt={0.25}
+                >
+                  {[
+                    ['Instant setup', CelebrationIcon],
+                    ['One-time purchase', PublicIcon],
+                    ['Easy to share', MailOutlineIcon],
+                  ].map(([label, Icon]) => (
+                    <Stack
+                      key={String(label)}
+                      direction="row"
+                      spacing={0.75}
+                      alignItems="center"
+                      sx={{ px: 1.25, py: 0.75, borderRadius: 99, bgcolor: 'rgba(255,255,255,.78)', border: '1px solid rgba(108,92,231,.10)' }}
+                    >
+                      {React.createElement(Icon as React.ElementType, { sx: { fontSize: 17, color: '#ec4899' } })}
+                      <Typography variant="caption" fontWeight={800} color="text.secondary">{String(label)}</Typography>
+                    </Stack>
+                  ))}
+                </Stack>
+
+                <Stack direction="row" spacing={1.25} alignItems="center" pt={0.25}>
+                  <Avatar sx={{ width: 38, height: 38, bgcolor: '#fce7f3', border: '3px solid #fff', fontSize: '1.05rem' }}>🎂</Avatar>
+                  <Box textAlign="left">
+                    <Typography variant="caption" fontWeight={900} display="block">Made for real celebrations</Typography>
+                    <Typography variant="caption" color="text.secondary">Families · Guests · Photos · Wishes</Typography>
+                  </Box>
                 </Stack>
               </Stack>
             </Grid>
@@ -348,6 +394,111 @@ export default function ShowcaseHomePage() {
                     </Typography>
                   </Box>
                 </Box>
+
+                {/* RSVP activity card */}
+                <Card
+                  sx={{ position: 'absolute', zIndex: 6, left: { xs: 132, sm: 190 }, bottom: { xs: 118, sm: 128 }, width: { xs: 128, sm: 178 }, p: 1.1, borderRadius: 3, bgcolor: 'rgba(255,255,255,.96)', boxShadow: '0 14px 38px rgba(74,35,90,.13)', transform: 'rotate(-2deg)' }}
+                >
+                  <Stack direction="row" alignItems="center" spacing={1}>
+                    <Box sx={{ width: 34, height: 34, borderRadius: '50%', bgcolor: '#ec4899', color: '#fff', display: 'grid', placeItems: 'center', flexShrink: 0 }}>
+                      <MailOutlineIcon sx={{ fontSize: 18 }} />
+                    </Box>
+                    <Box>
+                      <Typography variant="caption" color="text.secondary" display="block">RSVP update</Typography>
+                      <Typography variant="caption" fontWeight={900}>12 friends are coming 🎉</Typography>
+                    </Box>
+                  </Stack>
+                </Card>
+
+                {/* Wishes preview card */}
+                <Card
+                  sx={{ position: 'absolute', zIndex: 5, right: { xs: 0, sm: 4 }, bottom: { xs: 142, sm: 178 }, width: { xs: 118, sm: 150 }, p: 1.25, borderRadius: 3, bgcolor: '#fff', boxShadow: '0 14px 38px rgba(74,35,90,.12)', transform: 'rotate(5deg)' }}
+                >
+                  <Stack direction="row" spacing={0.75} mb={0.75}>
+                    {['A', 'M', 'R'].map((initial, index) => (
+                      <Avatar key={initial} sx={{ width: 24, height: 24, ml: index ? '-7px' : 0, fontSize: '0.65rem', bgcolor: ['#ec4899', '#8b5cf6', '#f59e0b'][index], border: '2px solid #fff' }}>{initial}</Avatar>
+                    ))}
+                  </Stack>
+                  <Typography variant="caption" fontWeight={900} display="block">Sweet wishes</Typography>
+                  <Typography sx={{ fontSize: '0.65rem', color: 'text.secondary', lineHeight: 1.35, mt: 0.25 }}>“Have the happiest day!”</Typography>
+                </Card>
+
+                {/* Countdown card */}
+                <Card
+                  sx={{
+                    position: 'absolute',
+                    zIndex: 7,
+                    left: { xs: 18, sm: 8 },
+                    top: { xs: 6, sm: 16 },
+                    width: { xs: 118, sm: 150 },
+                    p: 1.15,
+                    borderRadius: 3,
+                    bgcolor: 'rgba(255,255,255,.96)',
+                    border: '1px solid rgba(236,72,153,.10)',
+                    boxShadow: '0 16px 38px rgba(74,35,90,.13)',
+                    transform: 'rotate(-5deg)',
+                  }}
+                >
+                  <Typography variant="caption" color="text.secondary" fontWeight={800} display="block" textAlign="center">
+                    COUNTDOWN
+                  </Typography>
+                  <Stack direction="row" justifyContent="space-between" mt={0.75}>
+                    {[
+                      ['12', 'DAYS'],
+                      ['08', 'HRS'],
+                      ['42', 'MIN'],
+                    ].map(([value, label]) => (
+                      <Box key={label} textAlign="center">
+                        <Typography sx={{ width: 30, height: 30, borderRadius: '9px', bgcolor: '#fdf2f8', color: '#db2777', display: 'grid', placeItems: 'center', fontWeight: 900, fontSize: '0.78rem' }}>
+                          {value}
+                        </Typography>
+                        <Typography sx={{ fontSize: '0.48rem', fontWeight: 900, color: 'text.secondary', mt: 0.35 }}>{label}</Typography>
+                      </Box>
+                    ))}
+                  </Stack>
+                </Card>
+
+                {/* Music card */}
+                <Card
+                  sx={{
+                    position: 'absolute',
+                    zIndex: 8,
+                    right: { xs: 2, sm: 14 },
+                    bottom: { xs: 4, sm: 12 },
+                    width: { xs: 132, sm: 166 },
+                    p: 1,
+                    borderRadius: 99,
+                    bgcolor: 'rgba(255,255,255,.96)',
+                    boxShadow: '0 14px 36px rgba(74,35,90,.15)',
+                  }}
+                >
+                  <Stack direction="row" alignItems="center" spacing={0.75}>
+                    <Box sx={{ width: 34, height: 34, borderRadius: '50%', bgcolor: '#6c5ce7', color: '#fff', display: 'grid', placeItems: 'center', flexShrink: 0 }}>♪</Box>
+                    <Box minWidth={0}>
+                      <Typography variant="caption" fontWeight={900} display="block" noWrap>Birthday song</Typography>
+                      <Box sx={{ width: { xs: 62, sm: 82 }, height: 4, borderRadius: 99, bgcolor: '#ede9fe', mt: 0.5 }}><Box sx={{ width: '68%', height: '100%', borderRadius: 99, bgcolor: '#ec4899' }} /></Box>
+                    </Box>
+                  </Stack>
+                </Card>
+
+                {/* Memory stack */}
+                <Card
+                  sx={{
+                    position: 'absolute',
+                    zIndex: 8,
+                    left: { xs: 4, sm: 28 },
+                    bottom: { xs: 62, sm: 82 },
+                    width: { xs: 96, sm: 118 },
+                    height: { xs: 82, sm: 96 },
+                    p: 0.75,
+                    borderRadius: 3,
+                    bgcolor: '#fff',
+                    boxShadow: '0 14px 36px rgba(74,35,90,.15)',
+                    transform: 'rotate(6deg)',
+                  }}
+                >
+                  <Box component="img" src="/themes/barbie/princess-cake.jpg" alt="Birthday memory" sx={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 2 }} />
+                </Card>
               </Box>
             </Grid>
           </Grid>
@@ -1187,7 +1338,7 @@ export default function ShowcaseHomePage() {
               </Stack>
 
               <Typography sx={{ maxWidth: 430, color: 'rgba(255,255,255,.68)', lineHeight: 1.75, mb: 3 }}>
-                Create a beautiful birthday website filled with photos, memories, wishes, RSVPs, and unforgettable moments.
+                Create a beautiful birthday website with treasured photos, heartfelt wishes, RSVP updates, a gift wish list, countdown, music, and interactive moments—all personalized for the person you love.
               </Typography>
 
               <Button

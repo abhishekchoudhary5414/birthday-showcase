@@ -180,7 +180,7 @@ export default function CustomizeWebsitePage({
   }
 
   const themeDef = getThemeDefinition(website.theme.slug);
-  const publicPath = `/${website.user.customerSlug}/${website.theme.slug}/${website.slug}`;
+  const publicPath = `/${website.user.customerSlug}/${website.slug}`;
 
   return (
     <AdminShell>

@@ -122,40 +122,62 @@ export async function fulfillOrderPurchase(params: {
   // Auto-create & auto-publish website if not already created for this theme
   const themeDef = getThemeDefinition(order.theme.slug);
   const meta = (order.metadata as { kidName?: string; kidAge?: number } | null) || {};
-  const kidSlug = meta.kidName
-    ? meta.kidName
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-+|-+$/g, '')
-        .slice(0, 20)
-    : '';
-  const defaultSlug = kidSlug ? `${kidSlug}-${order.theme.slug}` : order.theme.slug;
+
+  const generateWebsiteSlug = async () => {
+    let sequence = 1;
+    while (true) {
+      const candidate = sequence === 1 ? order.theme.slug : `${order.theme.slug}-${sequence}`;
+      const exists = await prisma.website.findFirst({
+        where: { userId: order.userId, themeId: order.themeId, slug: candidate },
+      });
+      if (!exists) return candidate;
+      sequence += 1;
+    }
+  };
+  const defaultSlug = await generateWebsiteSlug();
   const defaultContent = {
     ...(themeDef?.defaultContent ?? {}),
     ...(meta.kidName ? { childName: meta.kidName, celebrantName: meta.kidName } : {}),
     ...(meta.kidAge ? { age: meta.kidAge } : {}),
   } as object;
 
-  let website = await prisma.website.findFirst({
-    where: { userId: order.userId, themeId: order.themeId },
+  const generateKidSlug = async () => {
+    if (!meta.kidName) return order.user.customerSlug;
+    const base = meta.kidName
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 20) || 'birthday';
+
+    let sequence = 1;
+    while (true) {
+      const candidate = `${base}-${String(sequence).padStart(2, '0')}`;
+      const accountMatch = await prisma.user.findUnique({ where: { customerSlug: candidate } });
+      const ownedByCurrentUser = accountMatch?.id === order.userId;
+      const websiteMatch = await prisma.website.findFirst({ where: { kidSlug: candidate } });
+      if ((!accountMatch || ownedByCurrentUser) && !websiteMatch) return candidate;
+      sequence += 1;
+    }
+  };
+
+  const publicKidSlug = await generateKidSlug();
+
+  const website = await prisma.website.create({
+    data: {
+      userId: order.userId,
+      themeId: order.themeId,
+      slug: defaultSlug,
+      kidSlug: publicKidSlug,
+      title: `${meta.kidName ? `${meta.kidName}'s ` : ''}${order.theme.name} Celebration`,
+      status: 'PUBLISHED',
+      draftContent: defaultContent,
+      publishedContent: defaultContent,
+      publishedAt: new Date(),
+    },
   });
-  if (!website) {
-    website = await prisma.website.create({
-      data: {
-        userId: order.userId,
-        themeId: order.themeId,
-        slug: defaultSlug,
-        title: `${order.theme.name} Celebration`,
-        status: 'PUBLISHED',
-        draftContent: defaultContent,
-        publishedContent: defaultContent,
-        publishedAt: new Date(),
-      },
-    });
-  }
 
   const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
-  const liveUrl = `${appUrl}/${order.user.customerSlug}/${website.slug}`;
+  const liveUrl = `${appUrl}/${publicKidSlug}/${website.slug}`;
 
   await sendPurchaseWelcomeEmail({
     userId: order.userId,

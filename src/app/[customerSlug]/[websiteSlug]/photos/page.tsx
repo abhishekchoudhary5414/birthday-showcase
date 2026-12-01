@@ -13,7 +13,10 @@ export default async function PublicWebsitePhotosPage({
   const website = await prisma.website.findFirst({
     where: {
       slug: websiteSlug,
-      user: { customerSlug },
+      OR: [
+        { kidSlug: customerSlug },
+        { user: { customerSlug } },
+      ],
     },
     include: {
       theme: true,

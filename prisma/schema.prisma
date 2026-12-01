@@ -186,6 +186,7 @@ model Website {
   userId           String
   themeId          String
   slug             String
+  kidSlug          String?
   title            String
   status           WebsiteStatus @default(DRAFT)
   draftContent     Json          @default("{}")

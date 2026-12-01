@@ -65,17 +65,6 @@ export async function POST(req: NextRequest) {
     // Find or create customer account
     let user = await prisma.user.findUnique({ where: { email: normalizedEmail } });
 
-    if (user) {
-      const existingPurchase = await prisma.themePurchase.findFirst({
-        where: { userId: user.id, themeId: theme.id },
-      });
-      if (existingPurchase) {
-        return NextResponse.json(
-          { error: 'This theme is already purchased with this email. You can purchase a different theme.' },
-          { status: 409 }
-        );
-      }
-    }
     if (!user) {
       const customerSlug = kidName
         ? await generateNumberedKidSlug(kidName)
