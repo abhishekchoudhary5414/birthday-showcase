@@ -136,7 +136,7 @@ export function BarbieRenderer({ content, websiteId, isPreview }: BarbieRenderer
           websiteId={websiteId}
           quizQuestions={content.quizQuestions as { q: string; a: string }[]}
         />
-        <GallerySection />
+        <GallerySection websiteId={websiteId} isPreview={isPreview} />
         <InstagramFeed
           hashtag={String(content.instagramHashtag || content.hashtag || '#birthday')}
           baseHref={typeof window === 'undefined' ? '' : window.location.pathname.replace(/\/$/, '')}

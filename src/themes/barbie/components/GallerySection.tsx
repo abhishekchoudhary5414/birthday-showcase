@@ -4,7 +4,13 @@ import React, { useState } from "react";
 import { Sparkles, X, ChevronLeft, ChevronRight, Eye, Crown } from "lucide-react";
 import { PRINCESSES } from "./FlyingPrincesses";
 
-export default function GallerySection() {
+export default function GallerySection({
+  websiteId,
+  isPreview = false,
+}: {
+  websiteId?: string;
+  isPreview?: boolean;
+} = {}) {
   const [filter, setFilter] = useState<string>("All");
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 

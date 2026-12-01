@@ -50,3 +50,19 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Failed to save wish' }, { status: 500 });
   }
 }
+
+export async function PATCH(req: NextRequest) {
+  try {
+    const { id } = await req.json();
+    if (!id) {
+      return NextResponse.json({ error: 'Wish id is required' }, { status: 400 });
+    }
+    const wish = await prisma.wish.update({
+      where: { id: String(id) },
+      data: { likes: { increment: 1 } },
+    });
+    return NextResponse.json({ ok: true, wish });
+  } catch {
+    return NextResponse.json({ error: 'Failed to like wish' }, { status: 500 });
+  }
+}
