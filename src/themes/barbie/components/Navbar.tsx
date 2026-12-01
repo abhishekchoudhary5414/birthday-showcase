@@ -2,10 +2,12 @@
 
 import React, { useState, useEffect } from "react";
 import { Crown, Menu, X, Sparkles, Heart } from "lucide-react";
+import { usePathname } from 'next/navigation';
 
 export default function Navbar({ baseHref = '' }: { baseHref?: string }) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const pathname = usePathname();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -15,7 +17,9 @@ export default function Navbar({ baseHref = '' }: { baseHref?: string }) {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const cleanBaseHref = baseHref.replace(/\/(hashtag|livestream)\/?$/, '').replace(/\/$/, '');
+  const cleanBaseHref = pathname.replace(/\/(hashtag|livestream)\/??$/, '').replace(/\/$/, '') || '/';
+  const instagramHref = cleanBaseHref === '/' ? '/hashtag' : `${cleanBaseHref}/hashtag`;
+  const livestreamHref = cleanBaseHref === '/' ? '/livestream' : `${cleanBaseHref}/livestream`;
 
   const navLinks = [
     { name: 'Home', href: cleanBaseHref || '/' },
@@ -24,13 +28,13 @@ export default function Navbar({ baseHref = '' }: { baseHref?: string }) {
     { name: 'Gallery', href: '#gallery' },
     { name: 'Gifts', href: '#gifts' },
     { name: 'Wish Wall', href: '#wish-wall' },
-    { name: 'Instagram', href: `${cleanBaseHref}/hashtag` },
-    { name: 'Live', href: `${cleanBaseHref}/livestream` },
+    { name: 'Instagram', href: instagramHref },
+    { name: 'Live', href: livestreamHref },
   ];
 
   const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
     setMobileMenuOpen(false);
-    if (href.startsWith('/') || href === cleanBaseHref) return;
+    if (href === instagramHref || href === livestreamHref || href.startsWith('/') || href === cleanBaseHref) return;
     e.preventDefault();
     const target = document.querySelector(href);
     if (target) target.scrollIntoView({ behavior: 'smooth' });

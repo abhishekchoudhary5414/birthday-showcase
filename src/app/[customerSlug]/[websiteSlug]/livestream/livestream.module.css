@@ -5,7 +5,7 @@
 .liveBadge { display:none; }
 .heroHeader h1 { margin:0; color:#294B35; font-family:var(--font-heading); font-size:clamp(30px,4vw,46px); line-height:1.1; letter-spacing:-.025em; }
 .heroHeader p { max-width:670px; margin:10px auto 0; color:#79905c; font-family:var(--font-body); font-size:16px; }
-.layout { position:relative; z-index:2; max-width:1100px; margin:0 auto; display:grid; grid-template-columns:minmax(0,1fr) 290px; gap:26px; align-items:start; }
+.layout { position:relative; z-index:2; max-width:1100px; margin:0 auto; display:grid; grid-template-columns:minmax(0,1fr); gap:26px; align-items:start; }
 .streamCard,.sideCard { background:rgba(255,255,255,.94); border:1px solid rgba(120,155,99,.24); border-radius:18px; box-shadow:0 16px 38px rgba(41,75,53,.10); }
 .streamCard { overflow:hidden; }
 .streamTopline { min-height:74px; display:flex; align-items:center; justify-content:space-between; gap:16px; padding:14px 18px; }
@@ -54,3 +54,69 @@
 .decorRight { right:-18px; top:160px; }
 @media (max-width:900px) { .layout { grid-template-columns:1fr; } .sidebar { grid-template-columns:1fr 1fr; } .sideCard { height:100%; } }
 @media (max-width:640px) { .main { padding:28px 12px 48px; } .heroHeader { margin-bottom:20px; } .heroHeader h1 { font-size:30px; } .heroHeader p { font-size:14px; } .layout { gap:14px; } .streamTopline { align-items:flex-start; flex-direction:column; } .statuses { width:100%; } .previewPanel { height:360px; } .previewContent h2 { font-size:22px; } .streamActions { align-items:flex-start; flex-direction:column; } .streamActions>div { width:100%; flex-wrap:wrap; } .streamActions button,.streamActions a { flex:1; justify-content:center; } .sidebar { grid-template-columns:1fr; } }
+.barbiePage {
+  background: #fffaf4;
+}
+.barbiePage .main {
+  background:
+    radial-gradient(circle at 12% 18%, rgba(214, 179, 106, .18), transparent 20%),
+    radial-gradient(circle at 88% 82%, rgba(236, 72, 153, .10), transparent 22%),
+    linear-gradient(180deg, #fffaf4 0%, #fbf5fa 100%);
+}
+.barbiePage .main::before {
+  background-image: radial-gradient(circle, rgba(139, 114, 185, .16) 1.5px, transparent 1.5px);
+  background-size: 28px 28px;
+  opacity: .28;
+}
+.barbiePage .heroHeader h1,
+.barbiePage .scheduleText,
+.barbiePage .sideCard h2,
+.barbiePage .programItem strong,
+.barbiePage .quickGrid a { color: var(--deep-royal-plum, #382344); }
+.barbiePage .heroHeader p,
+.barbiePage .scheduleText,
+.barbiePage .programItem span { color: #7b667f; }
+.barbiePage .liveBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 12px;
+  padding: 7px 13px;
+  border: 1px solid rgba(214, 179, 106, .55);
+  border-radius: 999px;
+  background: rgba(214, 179, 106, .16);
+  color: #382344;
+  font-size: 12px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+}
+.barbiePage .streamCard,
+.barbiePage .sideCard {
+  border: 1px solid rgba(214, 179, 106, .42);
+  border-radius: 24px;
+  box-shadow: 0 18px 46px rgba(56, 35, 68, .12);
+}
+.barbiePage .previewPanel {
+  background: linear-gradient(145deg, #382344 0%, #6c2a62 55%, #9d4b7d 100%);
+}
+.barbiePage .previewGlow { background: rgba(214, 179, 106, .20); }
+.barbiePage .previewContent p,
+.barbiePage .startsAt { color: #f6dce8; }
+.barbiePage .previewContent h2,
+.barbiePage .previewContent p strong { color: #f9efb8; }
+.barbiePage .previewButton,
+.barbiePage .streamActions button,
+.barbiePage .streamActions a,
+.barbiePage .quickGrid a,
+.barbiePage .programItem time {
+  border-color: rgba(214, 179, 106, .38);
+  color: #382344;
+}
+.barbiePage .previewButton,
+.barbiePage .programItem time {
+  background: rgba(214, 179, 106, .22);
+}
+.barbiePage .quickGrid a svg,
+.barbiePage .sideCard h2 svg,
+.barbiePage .scheduleText svg { color: #c25a91; }

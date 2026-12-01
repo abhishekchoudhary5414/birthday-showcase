@@ -55,10 +55,11 @@ export default async function PublicLivestreamPage({
       childName={childName}
       streamTitle={streamTitle}
       streamUrl={streamUrl}
-      enabled={Boolean(content.enableLiveStream)}
+      enabled={Boolean(content.enableLiveStream ?? content.isLiveStreamEnabled ?? content.liveStreamUrl)}
       eventDate={String(content.eventDate || '')}
       eventTime={String(content.eventTime || '')}
       venueName={String(content.venueName || '')}
+      isBarbie={/barbie|princess/i.test(website.theme.slug)}
     />
   );
 }

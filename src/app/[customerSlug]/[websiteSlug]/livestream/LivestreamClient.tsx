@@ -1,26 +1,24 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import Link from 'next/link';
 import {
   CalendarDays,
   Clock3,
   Copy,
   ExternalLink,
-  Gift,
-  Heart,
-  ImageIcon,
   Play,
   Radio,
   Share2,
   Sparkles,
-  Gamepad2,
-  Check,
 } from 'lucide-react';
 import { Navbar } from '@/themes/panda/components/Navbar';
 import { Footer } from '@/themes/panda/components/Footer';
 import '@/themes/panda/panda-globals.css';
 import styles from './livestream.module.css';
+
+import BarbieNavbar from '@/themes/barbie/components/Navbar';
+import BarbieFooter from '@/themes/barbie/components/Footer';
+import '@/themes/barbie/barbie-globals.css';
 
 interface Props {
   customerSlug: string;
@@ -32,6 +30,7 @@ interface Props {
   eventDate: string;
   eventTime: string;
   venueName: string;
+  isBarbie?: boolean;
 }
 
 export default function LivestreamClient(props: Props) {
@@ -79,12 +78,16 @@ export default function LivestreamClient(props: Props) {
   };
 
   return (
-    <div className={styles.page}>
-      <Navbar baseHref={baseHref} childName={props.childName} turningAge="1" />
+    <div className={`${styles.page} ${props.isBarbie ? styles.barbiePage : ''}`}>
+      {props.isBarbie ? (
+        <BarbieNavbar baseHref={baseHref} />
+      ) : (
+        <Navbar baseHref={baseHref} childName={props.childName} turningAge="1" />
+      )}
 
       <main className={styles.main}>
-        <div className={styles.decorLeft}>🌿</div>
-        <div className={styles.decorRight}>🐼</div>
+        <div className={styles.decorLeft}>{props.isBarbie ? '👑' : '🌿'}</div>
+        <div className={styles.decorRight}>{props.isBarbie ? '✨' : '🐼'}</div>
 
         <header className={styles.heroHeader}>
           <div className={styles.liveBadge}><Radio size={14} /> Live Celebration</div>
@@ -119,8 +122,8 @@ export default function LivestreamClient(props: Props) {
               <div className={styles.previewPanel}>
                 <div className={styles.previewGlow} />
                 <div className={styles.previewContent}>
-                  <div className={styles.previewEmojis}>🐼 <span>🎂</span></div>
-                  <h2>Live Broadcast Starting Soon!</h2>
+                  <div className={styles.previewEmojis}>{props.isBarbie ? '👑 ' : '🐼 '}<span>{props.isBarbie ? '🏰' : '🎂'}</span></div>
+                  <h2>{props.isBarbie ? 'Royal Live Broadcast Starting Soon!' : 'Live Broadcast Starting Soon!'}</h2>
                   <p>
                     The celebration will stream live on <strong>{dateLabel}</strong>{timeLabel ? ` at ${timeLabel}` : ''}
                     {props.venueName ? ` from ${props.venueName}` : ''}.
@@ -140,39 +143,10 @@ export default function LivestreamClient(props: Props) {
               </div>
             </div>
           </section>
-
-          <aside className={styles.sidebar}>
-            <section className={styles.sideCard}>
-              <h2><CalendarDays size={18} /> Broadcast Program</h2>
-              <div className={styles.programList}>
-                {[
-                  ['4:00 PM', 'Grand Panda Entrance', 'Welcoming Pepper and guests'],
-                  ['4:45 PM', 'Bamboo Games & Fun', 'Music, rhymes, and kids performances'],
-                  ['5:30 PM', 'Cake Cutting Ceremony', 'Happy Birthday and cake smash'],
-                  ['6:15 PM', 'Wishes & Group Cheers', 'Sharing blessings with family and friends'],
-                ].map(([time, title, description]) => (
-                  <div className={styles.programItem} key={title}>
-                    <time>{time}</time>
-                    <div><strong>{title}</strong><span>{description}</span></div>
-                  </div>
-                ))}
-              </div>
-            </section>
-
-            <section className={styles.sideCard}>
-              <h2><Sparkles size={18} /> Party Quick Links</h2>
-              <div className={styles.quickGrid}>
-                <Link href={`${baseHref}/#wishes`}><Heart size={18} /> Send a Wish</Link>
-                <Link href={`${baseHref}/#gifts`}><Gift size={18} /> Gift Registry</Link>
-                <Link href={`${baseHref}/photos`}><ImageIcon size={18} /> Photo Gallery</Link>
-                <Link href={`${baseHref}/#games`}><Gamepad2 size={18} /> Play Games</Link>
-              </div>
-            </section>
-          </aside>
         </div>
       </main>
 
-      <Footer />
+      {props.isBarbie ? <BarbieFooter /> : <Footer />}
     </div>
   );
 }
