@@ -9,6 +9,13 @@ import SwitchCameraIcon from '@mui/icons-material/SwitchCamera';
 import LinkIcon from '@mui/icons-material/Link';
 import { WebsiteModuleShell, WebsiteItem } from '@/components/admin/WebsiteModuleShell';
 
+function toLocalDateTimeInput(value: string | Date): string {
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return '';
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
 function LivestreamForm({
   website,
   saveDraftPatch,
@@ -23,6 +30,10 @@ function LivestreamForm({
   const c = website.draftContent || {};
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const hasEditedScheduleRef = useRef(false);
+  const [browserStreaming, setBrowserStreaming] = useState(false);
+  const [manualYouTubeUrl, setManualYouTubeUrl] = useState('');
   const [streamTitle, setStreamTitle] = useState(String(c.streamTitle || 'Birthday Live Celebration'));
   const [enabled, setEnabled] = useState(Boolean(c.enableLiveStream ?? c.isLiveStreamEnabled));
   const [showReplay, setShowReplay] = useState(true);
@@ -34,6 +45,58 @@ function LivestreamForm({
   const [error, setError] = useState('');
   const [working, setWorking] = useState(false);
   const [cameraFacing, setCameraFacing] = useState<'environment' | 'user'>('environment');
+
+  const stopBrowserStream = async () => {
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
+      mediaRecorderRef.current.stop();
+    }
+    mediaRecorderRef.current = null;
+    setBrowserStreaming(false);
+    await fetch('/api/livestream/relay/stop', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ websiteId: website.id }),
+    }).catch(() => {});
+  };
+
+  const startBrowserStream = async () => {
+    setError('');
+    if (!streamRef.current) {
+      await startCamera();
+    }
+    if (!streamRef.current) return;
+
+    const startRes = await fetch('/api/livestream/relay/start', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ websiteId: website.id }),
+    });
+    const startData = await startRes.json().catch(() => ({}));
+    if (!startRes.ok) {
+      setError(startData.error || 'Failed to start browser stream relay');
+      return;
+    }
+
+    const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp8,opus')
+      ? 'video/webm;codecs=vp8,opus'
+      : 'video/webm';
+    const recorder = new MediaRecorder(streamRef.current, {
+      mimeType,
+      videoBitsPerSecond: 2_500_000,
+    });
+    recorder.ondataavailable = (event) => {
+      if (event.data && event.data.size > 0) {
+        fetch(`/api/livestream/relay/chunk?websiteId=${encodeURIComponent(website.id)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/octet-stream' },
+          body: event.data,
+        }).catch(() => {});
+      }
+    };
+    recorder.start(1000);
+    mediaRecorderRef.current = recorder;
+    setBrowserStreaming(true);
+  };
 
   const stopCamera = () => {
     streamRef.current?.getTracks().forEach((track) => track.stop());
@@ -74,7 +137,9 @@ function LivestreamForm({
         setLivestreamId(item.id || null);
         setViewerCount(Number(item.viewerCount || 0));
         setError(String(item.errorMessage || ''));
-        if (item.scheduledAt) setScheduledAt(String(item.scheduledAt).slice(0, 16));
+        if (item.scheduledAt && !hasEditedScheduleRef.current) {
+          setScheduledAt(toLocalDateTimeInput(item.scheduledAt));
+        }
       }
     };
     refresh();
@@ -90,13 +155,49 @@ function LivestreamForm({
       const res = await fetch('/api/livestream/status/enable', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ websiteId: website.id, enabled, showReplay }),
+        body: JSON.stringify({ websiteId: website.id, enabled, showReplay, scheduledAt, title: streamTitle }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Unable to save livestream settings');
-      setStatus(data.livestream.status);
+      hasEditedScheduleRef.current = false;
+      if (data.livestream) {
+        setStatus(String(data.livestream.streamStatus || data.livestream.status || status));
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to save livestream settings');
+    } finally {
+      setWorking(false);
+    }
+  };
+
+  const linkManualYouTube = async () => {
+    if (!manualYouTubeUrl.trim()) return;
+    setWorking(true);
+    setError('');
+    try {
+      await saveDraftPatch({ streamTitle, enableLiveStream: true, isLiveStreamEnabled: true });
+      const res = await fetch('/api/livestream/status/enable', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          websiteId: website.id,
+          enabled: true,
+          showReplay,
+          scheduledAt,
+          title: streamTitle,
+          youtubeVideoId: manualYouTubeUrl.trim(),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Unable to link YouTube Live URL');
+      if (data.livestream) {
+        setEnabled(true);
+        setStatus(String(data.livestream.streamStatus || 'LIVE'));
+        setVideoId(data.livestream.youtubeVideoId || null);
+      }
+      setManualYouTubeUrl('');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to link YouTube Live URL');
     } finally {
       setWorking(false);
     }
@@ -171,7 +272,7 @@ function LivestreamForm({
                 <Typography variant="h6" fontWeight={800}>Livestream Controls</Typography>
                 <Typography variant="body2" color="text.secondary">Your connected YouTube channel • This birthday website only</Typography>
               </Box>
-              <Chip label={status.replaceAll('_', ' ')} color={statusColor} sx={{ fontWeight: 800 }} />
+              <Chip label={(status || 'DISABLED').replaceAll('_', ' ')} color={statusColor} sx={{ fontWeight: 800 }} />
             </Stack>
 
             <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
@@ -191,7 +292,10 @@ function LivestreamForm({
                 label="Scheduled Birthday Date & Time"
                 type="datetime-local"
                 value={scheduledAt}
-                onChange={(event) => setScheduledAt(event.target.value)}
+                onChange={(event) => {
+                  hasEditedScheduleRef.current = true;
+                  setScheduledAt(event.target.value);
+                }}
                 fullWidth
                 InputLabelProps={{ shrink: true }}
               />
@@ -201,6 +305,20 @@ function LivestreamForm({
               <Button variant="outlined" startIcon={<SaveIcon />} disabled={saving || working} onClick={saveSettings}>Save Settings</Button>
               <Button variant="contained" startIcon={<VideocamIcon />} disabled={!enabled || working || status === 'LIVE'} onClick={startLivestream}>Start Livestream</Button>
               <Button variant="contained" color="error" startIcon={<StopCircleIcon />} disabled={working || !['LIVE', 'CONNECTING', 'WAITING_FOR_BROADCAST', 'PREPARING'].includes(status)} onClick={stopLivestream}>Stop Livestream</Button>
+            </Stack>
+
+            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} alignItems={{ sm: 'center' }}>
+              <TextField
+                label="Or paste YouTube Studio Webcam Live URL / Video ID"
+                placeholder="https://www.youtube.com/watch?v=... or Video ID"
+                value={manualYouTubeUrl}
+                onChange={(event) => setManualYouTubeUrl(event.target.value)}
+                size="small"
+                fullWidth
+              />
+              <Button variant="outlined" onClick={linkManualYouTube} disabled={working || !manualYouTubeUrl.trim()} sx={{ whiteSpace: 'nowrap' }}>
+                Link YouTube Live
+              </Button>
             </Stack>
           </Stack>
         </CardContent>
@@ -218,7 +336,27 @@ function LivestreamForm({
               {status === 'LIVE' && <Chip label="LIVE" color="error" size="small" sx={{ position: 'absolute', top: 12, left: 12, fontWeight: 900 }} />}
             </Box>
             <Stack direction="row" spacing={2} flexWrap="wrap">
-              <Button variant="outlined" startIcon={<VideocamIcon />} onClick={() => startCamera()} disabled={working}>Request Camera</Button>
+              <Button variant="outlined" startIcon={<VideocamIcon />} onClick={() => startCamera()} disabled={working || browserStreaming}>Request Camera</Button>
+              {!browserStreaming ? (
+                <Button
+                  variant="contained"
+                  color="secondary"
+                  startIcon={<VideocamIcon />}
+                  onClick={startBrowserStream}
+                  disabled={working || !videoId}
+                >
+                  Stream from Browser
+                </Button>
+              ) : (
+                <Button
+                  variant="contained"
+                  color="error"
+                  startIcon={<StopCircleIcon />}
+                  onClick={stopBrowserStream}
+                >
+                  Stop Browser Stream
+                </Button>
+              )}
               {working && <CircularProgress size={28} />}
             </Stack>
           </Stack>

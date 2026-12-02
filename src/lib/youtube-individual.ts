@@ -139,7 +139,17 @@ export async function createCustomerYouTubeBroadcast(input: {
 
 export async function endCustomerYouTubeBroadcast(userId: string, websiteId: string, broadcastId: string) {
   const { accessToken } = await getYouTubeAccessToken(userId, websiteId);
-  return youtubeFetch(accessToken, `/liveBroadcasts/transition?broadcastStatus=complete&id=${encodeURIComponent(broadcastId)}&part=id,status`, { method: 'POST' });
+  try {
+    return await youtubeFetch(accessToken, `/liveBroadcasts/transition?broadcastStatus=complete&id=${encodeURIComponent(broadcastId)}&part=id,status`, { method: 'POST' });
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : '';
+    if (msg.toLowerCase().includes('invalid transition')) {
+      // Broadcast was never started (still created/ready) or already completed
+      await youtubeFetch(accessToken, `/liveBroadcasts?id=${encodeURIComponent(broadcastId)}`, { method: 'DELETE' }).catch(() => null);
+      return { id: broadcastId, status: { lifeCycleStatus: 'complete' } };
+    }
+    throw err;
+  }
 }
 
 export async function getCustomerYouTubeBroadcast(userId: string, websiteId: string, broadcastId: string) {
