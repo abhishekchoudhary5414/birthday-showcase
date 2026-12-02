@@ -1,15 +1,17 @@
 # BirthdayShowcase
 
-> BirthdayShowcase is a personalized birthday website platform with themed designs, RSVP management, guest wishes, photo galleries, gifts, countdowns, music, and live celebration tools.
+> Personalized birthday invitation and celebration websites with photos, wishes, RSVPs, gift registries, countdowns, quizzes, music, and live streaming.
 
-## Site sections
+## Canonical URL
+- https://birthday.gracetechnologies.uk
 
-- [Home](https://birthday-showcase.com/): overview of the BirthdayShowcase platform
-- [Browse Themes](https://birthday-showcase.com/theme): discover available birthday themes
-- [Panda Theme](https://birthday-showcase.com/themes/panda-theme): bamboo and panda-themed birthday website
-- [Barbie Theme](https://birthday-showcase.com/themes/barbie-theme): royal princess and fairytale birthday website
-- [Admin Login](https://birthday-showcase.com/admin/login): customer dashboard access
+## Key Features
+- Custom themed birthday websites (Panda Theme, Barbie & Royal Princess Theme)
+- Online RSVP management & email invitations
+- Photo gallery & Google Drive integration
+- Birthday Wish Wall & interactive Birthday Quiz
+- YouTube Live streaming embed for remote guests
+- Instagram hashtag feed integration
 
-## Optional
-
-- [Full LLM-readable site context](/llms-full.txt)
+## Sitemap
+- https://birthday.gracetechnologies.uk/sitemap.xml

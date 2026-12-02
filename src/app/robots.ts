@@ -1,16 +1,17 @@
 import type { MetadataRoute } from 'next';
 
-export default function robots(): MetadataRoute.Robots {
-  const appUrl = (process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000').replace(/\/$/, '');
+const BASE_URL = process.env.NEXT_PUBLIC_APP_URL || 'https://birthday.gracetechnologies.uk';
 
+export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
       {
         userAgent: '*',
         allow: '/',
-        disallow: ['/admin/', '/api/', '/preview/', '/_next/', '/uploads/'],
+        disallow: ['/admin/', '/api/'],
       },
     ],
-    sitemap: `${appUrl}/sitemap.xml`,
+    sitemap: `${BASE_URL}/sitemap.xml`,
+    host: BASE_URL,
   };
 }

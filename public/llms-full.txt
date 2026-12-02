@@ -1,112 +1,24 @@
-# BirthdayShowcase — Complete Site Context
+# BirthdayShowcase — Full Platform Reference
 
-## What BirthdayShowcase does
-BirthdayShowcase lets users purchase and customize an interactive birthday website for a child or birthday celebrant. Users can personalize the celebration details, publish a website, invite guests, collect RSVPs, and share memories.
+> BirthdayShowcase is a personalized birthday invitation and celebration website platform. Families can create custom-themed birthday websites with photo galleries, guest wish walls, online RSVPs, gift registries, interactive birthday quizzes, background music, Instagram hashtag feeds, and YouTube Live streaming.
 
-## Domain and URLs
-The site is hosted by the BirthdayShowcase application. Public birthday pages use a shareable structure: /<birthday-name>-<number>/<theme-slug>. For example, /tisha-01/barbie-theme represents Tisha's Barbie theme website.
+## Canonical URL
+- https://birthday.gracetechnologies.uk
 
-## Panda Birthday Theme
-The Panda Birthday Theme presents a warm bamboo-forest celebration with:
-- Animated panda welcome experience
-- Floating bamboo decorations
-- Panda mini-games
-- Memory game
-- Bamboo catch game
-- Quiz game
-- Find-the-panda game
-- Bamboo fortune jar
-- Digital wish wall
-- Gift registry
-- RSVP form
-- Countdown timer
-- Google Maps venue information
-- Photo and video gallery
-- Background music
-- Live-stream celebration option
+## Themes
+- **Panda Theme**: Playful, nature-inspired green and cream theme with bamboo/panda accents.
+- **Barbie & Royal Princess Theme**: Pink and gold royal celebration theme.
 
-Typical route: /themes/panda-theme
+## Core Features
+1. **Event Details & Countdown**: Displays the birthday honoree's name, age, date, time, venue, and live countdown timer.
+2. **Online RSVP Management**: Guests can RSVP online; admins can track attendance and send email invitations via Gmail integration.
+3. **Photo Gallery & Google Drive Sync**: Upload, organize, and showcase birthday memories; optional Google Drive integration for compressed photo storage.
+4. **Birthday Wish Wall**: Guests can post heartfelt birthday wishes and messages.
+5. **Interactive Birthday Quiz**: Fun trivia game about the birthday honoree for guests.
+6. **YouTube Live Streaming**: Admins can go live from any device on YouTube and paste the YouTube Live URL on the dashboard so remote guests can watch live on the website.
+7. **Instagram Hashtag Feed**: Displays recent (last 24 hours) and top Instagram posts tagged with the event's custom hashtag.
 
-## Barbie and Royal Princess Theme
-The Barbie and Royal Princess Theme presents a luxury fairytale celebration with:
-- Full-screen magical kingdom entrance
-- Royal celebrant portrait
-- Flying princess animations
-- Magic wand sparkle effects
-- Royal invitation card
-- Banquet and venue details
-- Interactive princess experiences
-- Princess games
-- Royal wish wall
-- Gift registry
-- RSVP form
-- Enchanted music
-- Photo gallery
-- Live-stream option
-
-Typical route: /themes/barbie-theme
-
-## Customer purchase flow
-1. A visitor explores available themes.
-2. The visitor opens a theme and chooses Live Preview or Purchase Theme.
-3. The visitor enters name, email, birthday name, age, and payment provider.
-4. Payment is verified.
-5. A customer account and published website are created.
-6. Login credentials or activation information are sent by email.
-7. The customer opens the admin dashboard and customizes the website.
-
-## Website customization
-The admin dashboard supports:
-- Birthday star name and age
-- Profile or celebrant photo
-- Welcome message
-- Event date and time
-- Venue name and address
-- Google Maps location
-- Dress code when available
-- Contact details
-- Music
-- Live-stream URL
-- Gallery and media
-- Wishes
-- RSVP settings
-- Gift registry
-- Timeline
-- Quiz questions
-- Event-specific settings
-
-## Public guest experience
-Guests can:
-- Open the birthday website
-- View celebration details
-- RSVP
-- Leave wishes
-- Browse photos
-- Upload media when enabled
-- Explore interactive games and experiences
-- View gifts or livestream information
-
-## SEO and sharing
-Published birthday pages include:
-- Dynamic page titles
-- Meta descriptions
-- Canonical URLs
-- Open Graph metadata
-- Twitter card metadata
-- Event and breadcrumb JSON-LD structured data
-- Crawlable robots directives
-- XML sitemap discovery
-
-## Search and crawler guidance
-- Public published websites may be indexed.
-- Admin, API, checkout, preview, and authentication areas should not be treated as public content.
-- The theme catalog and individual theme detail pages are product and content pages.
-- Public birthday page copy may vary because it is customized by the customer.
-
-## Trust and privacy
-Customers should provide only information they intend to publish publicly. Public pages can show celebrant details, photographs, event information, venue information, wishes, and guest contributions. Private account administration belongs under /admin.
-
-## Support routes
-- Theme catalog: /theme
-- Account login: /admin/login
-- Live theme preview: /preview/panda-theme or /preview/barbie-theme
+## Discovery & Indexing
+- Sitemap: https://birthday.gracetechnologies.uk/sitemap.xml
+- Robots: https://birthday.gracetechnologies.uk/robots.txt
+- Summary: https://birthday.gracetechnologies.uk/llms.txt
