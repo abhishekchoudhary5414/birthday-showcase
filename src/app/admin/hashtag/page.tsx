@@ -106,6 +106,7 @@ function HashtagForm({
                 fullWidth
                 label="Custom hashtag"
                 value={hashtag}
+                disabled={Boolean(content.hashtagLocked)}
                 onChange={(event) => setHashtag(normalizeHashtag(event.target.value))}
                 InputProps={{
                   startAdornment: (
@@ -114,7 +115,11 @@ function HashtagForm({
                     </InputAdornment>
                   ),
                 }}
-                helperText="Example: birthdayjaya — enter only the hashtag name."
+                helperText={
+                  content.hashtagLocked
+                    ? 'Hashtag is locked — it can only be changed once.'
+                    : 'Example: birthdayjaya — enter only the hashtag name. (Can only be saved once)'
+                }
                 inputProps={{ maxLength: 101 }}
                 sx={{ '& .MuiOutlinedInput-root': { height: 58, borderRadius: 3 } }}
               />
@@ -124,11 +129,11 @@ function HashtagForm({
                   variant="contained"
                   size="large"
                   startIcon={saving ? <CircularProgress size={18} color="inherit" /> : <SaveRoundedIcon />}
-                  disabled={saving}
-                  onClick={() => saveDraftPatch({ instagramHashtag: `#${hashtag}`, hashtag: `#${hashtag}` })}
+                  disabled={saving || Boolean(content.hashtagLocked)}
+                  onClick={() => saveDraftPatch({ instagramHashtag: `#${hashtag}`, hashtag: `#${hashtag}`, hashtagLocked: true })}
                   sx={{ borderRadius: 3, px: 3, bgcolor: accent, '&:hover': { bgcolor: dark } }}
                 >
-                  {saving ? 'Saving...' : 'Save & Publish Hashtag'}
+                  {saving ? 'Saving...' : content.hashtagLocked ? 'Hashtag Locked' : 'Save & Publish Hashtag'}
                 </Button>
                 <Button
                   variant="outlined"
