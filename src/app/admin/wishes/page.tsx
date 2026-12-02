@@ -78,9 +78,18 @@ function WishesManager({ website }: { website: WebsiteItem }) {
     return matchesSearch && matchesStatus;
   });
 
-  const toggleApproval = (id: string) => {
+  const toggleApproval = async (id: string) => {
+    const wish = wishes.find((item) => item.id === id);
+    if (!wish) return;
+    const nextApproved = wish.isApproved === false;
+    const res = await fetch('/api/wishes', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id, isApproved: nextApproved }),
+    });
+    if (!res.ok) return;
     setWishes((prev) =>
-      prev.map((w) => (w.id === id ? { ...w, isApproved: w.isApproved === false } : w))
+      prev.map((item) => (item.id === id ? { ...item, isApproved: nextApproved } : item))
     );
   };
 

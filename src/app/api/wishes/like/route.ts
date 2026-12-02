@@ -16,6 +16,10 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Wish not found' }, { status: 404 });
     }
 
+    if (!wish.isApproved) {
+      return NextResponse.json({ error: 'This wish is awaiting approval' }, { status: 403 });
+    }
+
     const updated = await prisma.wish.update({
       where: { id },
       data: {

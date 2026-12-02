@@ -16,10 +16,13 @@ import {
 import DownloadIcon from '@mui/icons-material/Download';
 import SearchIcon from '@mui/icons-material/Search';
 
+export type PageSizeOption = 10 | 20 | 30 | 'all';
+
 interface ExportProps {
   search: string;
   onSearchChange: (val: string) => void;
   searchPlaceholder?: string;
+  placeholder?: string;
   exportFileName: string;
   exportHeaders: string[];
   exportRows: (string | number)[][];
@@ -29,6 +32,7 @@ export function TableSearchExportBar({
   search,
   onSearchChange,
   searchPlaceholder = 'Search by name, phone, or email...',
+  placeholder,
   exportFileName,
   exportHeaders,
   exportRows,
@@ -85,7 +89,7 @@ export function TableSearchExportBar({
         size="small"
         value={search}
         onChange={(e) => onSearchChange(e.target.value)}
-        placeholder={searchPlaceholder}
+        placeholder={placeholder || searchPlaceholder || 'Search by name, phone, or email...'}
         sx={{ minWidth: { xs: '100%', sm: 280 } }}
         InputProps={{
           startAdornment: (

@@ -1,12 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getSession } from '@/lib/auth';
-import { IntegrationProvider } from '@prisma/client';
 
-const PROVIDER_MAP: Record<string, IntegrationProvider> = {
+const PROVIDER_MAP: Record<string, any> = {
   'google-drive': 'GOOGLE_DRIVE',
   gmail: 'GMAIL',
-  instagram: 'INSTAGRAM',
+  youtube: 'YOUTUBE',
 };
 
 export async function POST(

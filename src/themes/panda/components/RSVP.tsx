@@ -164,7 +164,7 @@ export const RSVP: React.FC<{ websiteId?: string }> = ({ websiteId }) => {
     } catch {
       // ignore
     }
-  }, []);
+  }, [websiteId]);
 
   const validate = (): boolean => {
     const errs: FormErrors = {};

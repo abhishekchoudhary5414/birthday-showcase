@@ -18,7 +18,6 @@ import WhatsAppIcon from '@mui/icons-material/WhatsApp';
 import {
   DataTableControls,
   TableSearchExportBar,
-  PageSizeOption,
 } from '@/components/admin/DataTableControls';
 
 export interface EnquiryRow {
@@ -33,7 +32,7 @@ export interface EnquiryRow {
 export function EnquiriesTableClient({ enquiries }: { enquiries: EnquiryRow[] }) {
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState<PageSizeOption>(10);
+  const [pageSize, setPageSize] = useState<number>(10);
 
   const filtered = enquiries.filter((e) => {
     if (!search.trim()) return true;
@@ -47,7 +46,7 @@ export function EnquiriesTableClient({ enquiries }: { enquiries: EnquiryRow[] })
   });
 
   const paged =
-    pageSize === 'all'
+    pageSize === -1
       ? filtered
       : filtered.slice((page - 1) * pageSize, page * pageSize);
 

@@ -1,0 +1,2 @@
+-- Superseded migration. Individual YouTube account livestream schema is provided
+-- by 202612020002_individual_youtube.

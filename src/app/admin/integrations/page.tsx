@@ -14,7 +14,7 @@ import {
 } from '@mui/material';
 import CloudQueueIcon from '@mui/icons-material/CloudQueue';
 import MailOutlineIcon from '@mui/icons-material/MailOutline';
-import PhotoCameraIcon from '@mui/icons-material/PhotoCamera';
+import YouTubeIcon from '@mui/icons-material/YouTube';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
 import { getCurrentUser } from '@/lib/auth';
@@ -39,7 +39,26 @@ export default async function IntegrationsPage() {
     },
   });
 
-  const byProvider = Object.fromEntries(records.map((r) => [r.provider, r]));
+  const ytAccount = (prisma as any).connectedAccount
+    ? await (prisma as any).connectedAccount.findFirst({
+        where: {
+          customerId: user.id,
+          provider: 'YOUTUBE',
+          connectionStatus: 'CONNECTED',
+        },
+      })
+    : null;
+
+  const byProvider: Record<string, { isConnected: boolean; accountEmail?: string | null }> = Object.fromEntries(
+    records.map((r) => [r.provider, { isConnected: r.isConnected, accountEmail: r.accountEmail }])
+  );
+
+  if (ytAccount) {
+    byProvider['YOUTUBE'] = {
+      isConnected: true,
+      accountEmail: ytAccount.channelName || ytAccount.accountEmail || 'Connected YouTube Channel',
+    };
+  }
   const isBarbie = /barbie|princess/i.test(activeWebsite?.theme.slug || '');
   const themeAccent = isBarbie ? '#d81b60' : '#2e7d32';
   const bannerGradient = isBarbie
@@ -66,13 +85,13 @@ export default async function IntegrationsPage() {
       bgTint: 'rgba(234, 67, 53, 0.1)',
     },
     {
-      key: 'INSTAGRAM',
-      slug: 'instagram',
-      title: 'Instagram Professional',
-      desc: 'Import supported media from your Instagram Business account.',
-      icon: <PhotoCameraIcon fontSize="medium" />,
-      accent: '#e1306c',
-      bgTint: 'rgba(225, 48, 108, 0.1)',
+      key: 'YOUTUBE',
+      slug: 'youtube',
+      title: 'YouTube',
+      desc: 'Connect your YouTube channel to host & manage your birthday livestream.',
+      icon: <YouTubeIcon fontSize="medium" />,
+      accent: '#ff0000',
+      bgTint: 'rgba(255, 0, 0, 0.1)',
     },
   ];
 

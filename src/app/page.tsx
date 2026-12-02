@@ -1271,6 +1271,181 @@ export default function ShowcaseHomePage() {
         </Container>
       </Box>
 
+      {/* Blog */}
+      <Box
+        id="blog"
+        sx={{
+          position: 'relative',
+          overflow: 'hidden',
+          bgcolor: '#fff',
+          py: { xs: 8, md: 10 },
+          borderTop: '1px solid rgba(236,72,153,.10)',
+          borderBottom: '1px solid rgba(236,72,153,.10)',
+        }}
+      >
+        <Box
+          aria-hidden="true"
+          sx={{
+            position: 'absolute',
+            inset: 0,
+            background:
+              'radial-gradient(circle at 8% 20%, rgba(236,72,153,.08) 0 3px, transparent 4px), radial-gradient(circle at 92% 24%, rgba(108,92,231,.08) 0 4px, transparent 5px), radial-gradient(circle at 82% 84%, rgba(245,158,11,.08) 0 3px, transparent 4px)',
+            backgroundSize: '84px 84px, 108px 108px, 72px 72px',
+            pointerEvents: 'none',
+          }}
+        />
+
+        <Container maxWidth="lg" sx={{ position: 'relative', zIndex: 1 }}>
+          <Stack
+            direction={{ xs: 'column', md: 'row' }}
+            justifyContent="space-between"
+            alignItems={{ xs: 'flex-start', md: 'flex-end' }}
+            spacing={3}
+            mb={{ xs: 4, md: 5 }}
+          >
+            <Box>
+              <Chip
+                icon={<AutoAwesomeIcon />}
+                label="Ideas for a memorable celebration"
+                sx={{
+                  bgcolor: '#fff1f7',
+                  color: '#c026d3',
+                  border: '1px solid rgba(192,38,211,.18)',
+                  height: 38,
+                  px: 0.8,
+                  mb: 2,
+                  fontWeight: 800,
+                }}
+              />
+              <Typography
+                component="h2"
+                sx={{
+                  maxWidth: 700,
+                  fontFamily: 'var(--font-fredoka), Fredoka, sans-serif',
+                  fontWeight: 800,
+                  fontSize: { xs: '2.25rem', sm: '3rem', md: '3.5rem' },
+                  lineHeight: 1.05,
+                  letterSpacing: '-0.04em',
+                }}
+              >
+                Party planning from
+                <Box component="span" sx={{ display: 'block', color: '#ec4899' }}>
+                  our celebration blog
+                </Box>
+              </Typography>
+            </Box>
+            <Button
+              component={Link}
+              href="/blog"
+              variant="outlined"
+              size="large"
+              sx={{
+                borderRadius: 99,
+                px: 3,
+                borderColor: '#d8b4fe',
+                color: '#7e22ce',
+                flexShrink: 0,
+                '&:hover': { borderColor: '#c084fc', bgcolor: '#faf5ff' },
+              }}
+            >
+              View all articles
+            </Button>
+          </Stack>
+
+          <Grid container spacing={3}>
+            {[
+              {
+                title: '10 Adorable Panda Birthday Party Ideas for Kids',
+                excerpt: 'Bamboo-inspired decor, interactive games, and thoughtful touches for a joyful panda celebration.',
+                tag: 'Panda Theme',
+                date: 'Nov 28, 2026',
+                image: '/themes/panda/images/card-bg-panda.png',
+                color: '#2e7d32',
+              },
+              {
+                title: 'How to Host a Magical Royal Princess Birthday',
+                excerpt: 'Create a fairytale entrance, royal e-cards, and enchanting details every guest will remember.',
+                tag: 'Princess Theme',
+                date: 'Nov 25, 2026',
+                image: '/themes/barbie/princess-cake.jpg',
+                color: '#d81b60',
+              },
+              {
+                title: 'Why Digital Invitations & Live Photo Walls Save Hours',
+                excerpt: 'Collect RSVPs, share updates, and gather guest photos without the planning-day stress.',
+                tag: 'Planning Tips',
+                date: 'Nov 20, 2026',
+                image: '/fairy-castle.jpg',
+                color: '#4f46e5',
+              },
+            ].map((post) => (
+              <Grid key={post.title} size={{ xs: 12, md: 4 }}>
+                <Card
+                  sx={{
+                    height: '100%',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    overflow: 'hidden',
+                    borderRadius: '24px',
+                    border: '1px solid rgba(236,72,153,.10)',
+                    boxShadow: '0 16px 42px rgba(74,35,90,.08)',
+                    transition: 'transform .25s ease, box-shadow .25s ease',
+                    '&:hover': {
+                      transform: 'translateY(-7px)',
+                      boxShadow: '0 24px 52px rgba(74,35,90,.13)',
+                    },
+                  }}
+                >
+                  <CardMedia
+                    component="img"
+                    height="220"
+                    image={post.image}
+                    alt=""
+                    sx={{ objectFit: 'cover', bgcolor: '#fdf2f8' }}
+                  />
+                  <CardContent sx={{ flexGrow: 1, p: { xs: 2.5, sm: 3 } }}>
+                    <Stack direction="row" justifyContent="space-between" alignItems="center" spacing={1} mb={1.5}>
+                      <Chip
+                        size="small"
+                        label={post.tag}
+                        sx={{ bgcolor: `${post.color}12`, color: post.color, fontWeight: 800 }}
+                      />
+                      <Typography variant="caption" color="text.secondary" noWrap>
+                        {post.date}
+                      </Typography>
+                    </Stack>
+                    <Typography
+                      gutterBottom
+                      sx={{
+                        fontFamily: 'var(--font-fredoka), Fredoka, sans-serif',
+                        fontWeight: 800,
+                        fontSize: '1.25rem',
+                        lineHeight: 1.25,
+                      }}
+                    >
+                      {post.title}
+                    </Typography>
+                    <Typography variant="body2" color="text.secondary" lineHeight={1.75}>
+                      {post.excerpt}
+                    </Typography>
+                  </CardContent>
+                  <CardActions sx={{ px: { xs: 2.5, sm: 3 }, pb: 2.5 }}>
+                    <Button
+                      component={Link}
+                      href="/blog"
+                      endIcon={<ExpandMoreIcon sx={{ transform: 'rotate(-90deg)' }} />}
+                      sx={{ px: 0, color: post.color, fontWeight: 800 }}
+                    >
+                      Read article
+                    </Button>
+                  </CardActions>
+                </Card>
+              </Grid>
+            ))}
+          </Grid>
+        </Container>
+      </Box>
+
       <ContactEnquirySection />
       {/* Footer */}
       <Box

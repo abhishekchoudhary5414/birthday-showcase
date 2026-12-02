@@ -16,6 +16,7 @@ import {
 import CloudQueueIcon from '@mui/icons-material/CloudQueue';
 import MailOutlineIcon from '@mui/icons-material/MailOutline';
 import PhotoCameraIcon from '@mui/icons-material/PhotoCamera';
+import YouTubeIcon from '@mui/icons-material/YouTube';
 
 interface IntegrationRow {
   provider: string;
@@ -29,8 +30,9 @@ export function IntegrationsSection() {
 
   useEffect(() => {
     fetch('/api/integrations/status')
-      .then((r) => r.json())
-      .then((data) => setRecords(data.integrations || []))
+      .then((r) => (r.ok ? r.json() : { integrations: [] }))
+      .then((data) => setRecords(data?.integrations || []))
+      .catch(() => setRecords([]))
       .finally(() => setLoading(false));
   }, []);
 
@@ -52,11 +54,11 @@ export function IntegrationsSection() {
       icon: <MailOutlineIcon color="primary" fontSize="large" />,
     },
     {
-      key: 'INSTAGRAM',
-      slug: 'instagram',
-      title: 'Instagram Professional',
-      desc: 'Import supported media from your Instagram Business account.',
-      icon: <PhotoCameraIcon color="secondary" fontSize="large" />,
+      key: 'YOUTUBE',
+      slug: 'youtube',
+      title: 'YouTube',
+      desc: 'Connect your own YouTube channel for birthday livestream broadcasts.',
+      icon: <YouTubeIcon color="error" fontSize="large" />,
     },
   ];
 

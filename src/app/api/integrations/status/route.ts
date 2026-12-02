@@ -32,5 +32,28 @@ export async function GET() {
     },
   });
 
-  return NextResponse.json({ integrations: records });
+  const ytAccount = (prisma as any).connectedAccount
+    ? await (prisma as any).connectedAccount.findFirst({
+        where: {
+          customerId: session.userId,
+          provider: 'YOUTUBE',
+          connectionStatus: 'CONNECTED',
+        },
+      })
+    : null;
+
+  const integrations = [
+    ...records,
+    ...(ytAccount
+      ? [
+          {
+            provider: 'YOUTUBE',
+            accountEmail: ytAccount.channelName || ytAccount.accountEmail || 'Connected YouTube Channel',
+            isConnected: true,
+          },
+        ]
+      : []),
+  ];
+
+  return NextResponse.json({ integrations });
 }

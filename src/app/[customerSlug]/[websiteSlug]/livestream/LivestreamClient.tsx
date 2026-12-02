@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   CalendarDays,
   Clock3,
@@ -21,6 +21,7 @@ import BarbieFooter from '@/themes/barbie/components/Footer';
 import '@/themes/barbie/barbie-globals.css';
 
 interface Props {
+  websiteId: string;
   customerSlug: string;
   websiteSlug: string;
   childName: string;
@@ -35,6 +36,9 @@ interface Props {
 
 export default function LivestreamClient(props: Props) {
   const [copied, setCopied] = useState(false);
+  const [liveStatus, setLiveStatus] = useState(props.enabled ? 'SCHEDULED' : 'DISABLED');
+  const [liveVideoId, setLiveVideoId] = useState('');
+
   const baseHref = `/${props.customerSlug}/${props.websiteSlug}`;
 
   const dateLabel = useMemo(() => {
@@ -52,6 +56,29 @@ export default function LivestreamClient(props: Props) {
     if (Number.isNaN(date.getTime())) return props.eventTime;
     return new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit' }).format(date);
   }, [props.eventDate, props.eventTime]);
+
+  useEffect(() => {
+    let active = true;
+    const refresh = async () => {
+      try {
+        const res = await fetch(`/api/livestream/public?websiteId=${encodeURIComponent(props.websiteId)}`, { cache: 'no-store' });
+        const data = await res.json();
+        if (!active) return;
+        if (res.ok && data.livestream) {
+          setLiveStatus(String(data.livestream.status || 'SCHEDULED'));
+          setLiveVideoId(String(data.livestream.youtubeVideoId || ''));
+        } else {
+          setLiveStatus('DISABLED');
+          setLiveVideoId('');
+        }
+      } catch {
+        // Keep the waiting state when polling is temporarily unavailable.
+      }
+    };
+    refresh();
+    const timer = window.setInterval(refresh, 15000);
+    return () => { active = false; window.clearInterval(timer); };
+  }, [props.websiteId]);
 
   const shareStream = async () => {
     const shareData = {
@@ -109,14 +136,19 @@ export default function LivestreamClient(props: Props) {
               </div>
             </div>
 
-            {props.enabled && props.streamUrl ? (
+            {liveStatus === 'LIVE' && liveVideoId ? (
               <div className={styles.videoWrap}>
                 <iframe
-                  src={props.streamUrl}
+                  src={`https://www.youtube.com/embed/${liveVideoId}?autoplay=0&rel=0`}
                   title={props.streamTitle}
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                   allowFullScreen
                 />
+              </div>
+            ) : liveStatus === 'ENDED' ? (
+              <div className={styles.endedState}>
+                <h2>This live stream has ended.</h2>
+                {props.streamUrl && <a href={props.streamUrl} target="_blank" rel="noopener noreferrer"><span>Watch on YouTube</span><ExternalLink size={14} /></a>}
               </div>
             ) : (
               <div className={styles.previewPanel}>

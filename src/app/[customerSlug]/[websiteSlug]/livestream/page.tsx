@@ -50,6 +50,7 @@ export default async function PublicLivestreamPage({
 
   return (
     <LivestreamClient
+      websiteId={website.id}
       customerSlug={customerSlug}
       websiteSlug={websiteSlug}
       childName={childName}

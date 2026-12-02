@@ -35,15 +35,35 @@ export default function RSVPSection({ websiteId }: { websiteId?: string }) {
     const email = params.get('email');
 
     if (title || name || phone || email) {
+      const cleanName = name?.trim() || '';
+      const cleanEmail = email?.trim() || '';
       setFormData((prev) => ({
         ...prev,
         title: title?.trim() || prev.title,
-        name: name?.trim() || prev.name,
+        name: cleanName || prev.name,
         phone: phone?.trim() || prev.phone,
-        email: email?.trim() || prev.email,
+        email: cleanEmail || prev.email,
       }));
+
+      if (cleanEmail && websiteId) {
+        fetch(`/api/rsvp?websiteId=${encodeURIComponent(websiteId)}&email=${encodeURIComponent(cleanEmail)}`)
+          .then((res) => res.json())
+          .then((data) => {
+            if (data?.exists && data.rsvp) {
+              const attending = data.rsvp.attending === 'yes';
+              setExistingStatus({
+                attending: attending ? 'yes' : 'no',
+                fullName: data.rsvp.full_name || cleanName || 'Dear Guest',
+                message: data.rsvp.message || (attending
+                  ? 'This email is already confirmed on the royal guest list.'
+                  : 'This email is already recorded as unable to attend.'),
+              });
+            }
+          })
+          .catch(() => {});
+      }
     }
-  }, []);
+  }, [websiteId]);
 
   const validate = () => {
     const newErrors: Record<string, string> = {};

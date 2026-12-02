@@ -7,39 +7,8 @@ import { soundEffects } from "@/lib/soundEffects";
 
 const STICKERS = ["👑", "✨", "🌸", "💖", "🏰", "🕊️", "🌹", "💎", "🎀", "⭐"];
 
-const DUMMY_ROYAL_WISHES: any[] = [
-  {
-    id: "dummy-1",
-    name: "Queen Victoria",
-    relation: "Grandparent",
-    message: "Wishing our little Princess a magical birthday filled with joy, laughter, and fairy-tale dreams!",
-    avatar: "👑",
-  },
-  {
-    id: "dummy-2",
-    name: "Auntie Clara",
-    relation: "Aunt / Uncle",
-    message: "Happy Birthday, sweetheart! May your year ahead sparkle brighter than a royal tiara!",
-    avatar: "✨",
-  },
-  {
-    id: "dummy-3",
-    name: "Uncle Leo & Family",
-    relation: "Family Friend",
-    message: "Sending warm royal blessings and endless hugs on your special celebration day!",
-    avatar: "💖",
-  },
-  {
-    id: "dummy-4",
-    name: "Princess Maya",
-    relation: "Cousin",
-    message: "Can't wait to celebrate with cake, games, and dancing at the palace!",
-    avatar: "🌸",
-  },
-];
-
 export default function WishWallSection({ websiteId }: { websiteId?: string } = {}) {
-  const [wishes, setWishes] = useState<any[]>(DUMMY_ROYAL_WISHES);
+  const [wishes, setWishes] = useState<any[]>([]);
   const [name, setName] = useState("");
   const [relation, setRelation] = useState("");
   const [phone, setPhone] = useState("");
@@ -271,7 +240,7 @@ export default function WishWallSection({ websiteId }: { websiteId?: string } = 
                   fontWeight: 600,
                 }}
               >
-                ✨ Thank you! Your blessing has been lovingly pinned to the Wish Wall!
+                ✨ Thank you! Your blessing is awaiting admin approval before appearing on the Wish Wall.
               </div>
             )}
 

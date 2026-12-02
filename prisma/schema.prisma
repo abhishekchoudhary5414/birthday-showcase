@@ -44,6 +44,7 @@ enum IntegrationProvider {
   GOOGLE_DRIVE
   GMAIL
   INSTAGRAM
+  YOUTUBE
 }
 
 enum RsvpStatus {
@@ -55,6 +56,18 @@ enum RsvpStatus {
 enum EmailStatus {
   QUEUED
   SENT
+  FAILED
+}
+
+enum LivestreamStatus {
+  DISABLED
+  SCHEDULED
+  PREPARING
+  WAITING_FOR_BROADCAST
+  CONNECTING
+  LIVE
+  ENDING
+  ENDED
   FAILED
 }
 
@@ -79,6 +92,7 @@ model User {
   integrations     OAuthIntegration[]
   emailLogs        EmailLog[]
   activityLogs     ActivityLog[]
+  livestreams      Livestream[]
 
   @@index([email])
   @@index([customerSlug])
@@ -207,6 +221,7 @@ model Website {
   galleryPhotos        GalleryPhoto[]
   websiteSlugRedirects WebsiteSlugRedirect[]
   quizAttempts         QuizAttempt[]
+  livestreams          Livestream[]
 
   @@unique([userId, themeId, slug])
   @@index([userId])
@@ -312,7 +327,7 @@ model Wish {
   isApproved Boolean  @default(true)
   relation   String?
   phone      String?
-  avatar     String?      @default("🐼")
+  avatar     String?  @default("🐼")
   createdAt  DateTime @default(now())
 
   website Website @relation(fields: [websiteId], references: [id], onDelete: Cascade)
@@ -460,4 +475,41 @@ model GalleryPhoto {
   @@index([websiteId])
   @@index([sectionId])
   @@index([websiteId, sortOrder])
+}
+
+model Livestream {
+  id                 String           @id @default(cuid())
+  customerId         String
+  eventId            String
+  connectedAccountId String?
+  youtubeChannelId   String?
+  youtubeBroadcastId String?          @unique
+  youtubeStreamId    String?
+  youtubeVideoId     String?
+  title              String
+  description        String?
+  privacyStatus      String           @default("public")
+  streamStatus       LivestreamStatus @default(SCHEDULED)
+  scheduledStartTime DateTime?
+  actualStartTime    DateTime?
+  endedAt            DateTime?
+  ingestUrl          String?
+  encryptedStreamKey String?
+  enabled            Boolean          @default(true)
+  showReplay         Boolean          @default(true)
+  replayUrl          String?
+  viewerCount        Int              @default(0)
+  errorMessage       String?
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+
+  customer User    @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  event    Website @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@index([customerId])
+  @@index([eventId])
+  @@index([connectedAccountId])
+  @@index([youtubeChannelId])
+  @@index([streamStatus])
+  @@index([scheduledStartTime])
 }

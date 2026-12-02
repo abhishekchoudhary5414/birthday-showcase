@@ -61,6 +61,7 @@ function InvitationsManager({ website }: { website: WebsiteItem }) {
   const [errorMsg, setErrorMsg] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'PENDING' | 'ATTENDING'>('ALL');
+  const [connectedEmail, setConnectedEmail] = useState('');
 
   const loadGuests = () => {
     fetch(`/api/rsvp?websiteId=${website.id}`)
@@ -75,6 +76,13 @@ function InvitationsManager({ website }: { website: WebsiteItem }) {
 
   useEffect(() => {
     loadGuests();
+    fetch('/api/integrations/status')
+      .then((r) => r.json())
+      .then((data) => {
+        const gmail = (data.integrations || []).find((item: { provider: string; isConnected?: boolean }) => item.provider === 'GMAIL' && item.isConnected);
+        setConnectedEmail(gmail?.accountEmail || '');
+      })
+      .catch(() => setConnectedEmail(''));
   }, [website.id]);
 
   const filteredGuests = guests.filter((g) => {
@@ -243,7 +251,7 @@ function InvitationsManager({ website }: { website: WebsiteItem }) {
                       {hostName}
                     </Typography>
                     <Typography variant="caption" color="text.secondary" display="block" noWrap>
-                      via host Gmail • {subject}
+                      via {connectedEmail || 'host Gmail'} • {subject}
                     </Typography>
                   </Box>
                 </Stack>

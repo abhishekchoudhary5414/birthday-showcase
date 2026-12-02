@@ -1,5 +1,6 @@
 import nodemailer from 'nodemailer';
 import { prisma } from './prisma';
+import { decryptToken, encryptToken } from './encryption';
 
 interface SendEmailOptions {
   to: string;
@@ -138,4 +139,110 @@ export async function sendPurchaseWelcomeEmail(params: {
     template: 'purchase_welcome',
     userId: params.userId,
   });
+}
+
+export async function sendEmailViaGmail(params: {
+  userId: string;
+  websiteId: string;
+  to: string;
+  subject: string;
+  html: string;
+  template?: string;
+}) {
+  const integration = await prisma.oAuthIntegration.findFirst({
+    where: {
+      userId: params.userId,
+      websiteId: params.websiteId,
+      provider: 'GMAIL',
+      isConnected: true,
+    },
+  });
+
+  if (!integration) {
+    return { ok: false, error: 'Gmail is not connected for this website. Connect Gmail in Integrations first.' };
+  }
+
+  let accessToken = '';
+  try {
+    accessToken = decryptToken(integration.encryptedAccessToken);
+  } catch {
+    // A refresh token can repair an expired or inaccessible access token.
+  }
+
+  if (!accessToken || (integration.tokenExpiresAt && integration.tokenExpiresAt.getTime() <= Date.now())) {
+    if (!integration.encryptedRefreshToken) {
+      return { ok: false, error: 'Your Gmail connection expired. Reconnect Gmail and try again.' };
+    }
+
+    const refreshToken = decryptToken(integration.encryptedRefreshToken);
+    const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        client_id: process.env.GOOGLE_CLIENT_ID || '',
+        client_secret: process.env.GOOGLE_CLIENT_SECRET || '',
+        refresh_token: refreshToken,
+        grant_type: 'refresh_token',
+      }),
+    });
+    const tokenData = await tokenRes.json();
+    if (!tokenRes.ok || !tokenData.access_token) {
+      return { ok: false, error: 'Unable to refresh the connected Gmail account. Reconnect it in Integrations.' };
+    }
+    accessToken = tokenData.access_token;
+
+    await prisma.oAuthIntegration.update({
+      where: { id: integration.id },
+      data: {
+        encryptedAccessToken: encryptToken(accessToken),
+        tokenExpiresAt: tokenData.expires_in
+          ? new Date(Date.now() + tokenData.expires_in * 1000)
+          : null,
+      },
+    });
+  }
+
+  const rawMessage = [
+    `From: ${integration.accountEmail || 'Connected Gmail'}`,
+    `To: ${params.to}`,
+    `Subject: ${params.subject}`,
+    'MIME-Version: 1.0',
+    'Content-Type: text/html; charset=UTF-8',
+    '',
+    params.html,
+  ].join('\r\n');
+  const encodedMessage = Buffer.from(rawMessage)
+    .toString('base64')
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=+$/, '');
+
+  const gmailRes = await fetch('https://gmail.googleapis.com/gmail/v1/users/me/messages/send', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ raw: encodedMessage }),
+  });
+  const gmailData = await gmailRes.json();
+
+  if (!gmailRes.ok) {
+    return { ok: false, error: gmailData.error?.message || 'Gmail refused to send this invitation.' };
+  }
+
+  const log = await prisma.emailLog.create({
+    data: {
+      userId: params.userId,
+      websiteId: params.websiteId,
+      toEmail: params.to,
+      subject: params.subject,
+      template: params.template || 'guest_invitation',
+      status: 'SENT',
+      providerMessageId: gmailData.id || null,
+      sentAt: new Date(),
+    },
+  });
+
+  return { ok: true, logId: log.id, fromEmail: integration.accountEmail };
 }

@@ -3,6 +3,22 @@ import { prisma } from '@/lib/prisma';
 
 export async function GET(req: NextRequest) {
   const websiteId = req.nextUrl.searchParams.get('websiteId');
+  if (websiteId) {
+    const { getSession } = await import('@/lib/auth');
+    const session = await getSession();
+    if (session) {
+      const owned = await prisma.website.findFirst({ where: { id: websiteId, userId: session.userId } });
+      if (owned) {
+        const wishes = await prisma.wish.findMany({
+          where: { websiteId },
+          orderBy: { createdAt: 'desc' },
+          take: 200,
+        });
+        return NextResponse.json({ wishes: wishes.map((w) => ({ ...w, name: w.authorName, senderName: w.authorName })) });
+      }
+    }
+  }
+
   const wishes = await prisma.wish.findMany({
     where: {
       isApproved: true,
@@ -40,10 +56,11 @@ export async function POST(req: NextRequest) {
         phone: phone ? String(phone) : null,
         avatar: avatar ? String(avatar) : '🐼',
         message: String(message),
+        isApproved: false,
       },
     });
     return NextResponse.json(
-      { ok: true, wish: { ...wish, name: wish.authorName, senderName: wish.authorName } },
+      { ok: true, pendingApproval: true, wish: { ...wish, name: wish.authorName, senderName: wish.authorName } },
       { status: 201 }
     );
   } catch {
@@ -53,16 +70,36 @@ export async function POST(req: NextRequest) {
 
 export async function PATCH(req: NextRequest) {
   try {
-    const { id } = await req.json();
-    if (!id) {
-      return NextResponse.json({ error: 'Wish id is required' }, { status: 400 });
+    const body = await req.json();
+    const id = String(body.id || '').trim();
+    if (!id) return NextResponse.json({ error: 'Wish id is required' }, { status: 400 });
+
+    const { getSession } = await import('@/lib/auth');
+    const session = await getSession();
+    if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+
+    if (typeof body.isApproved === 'boolean') {
+      const wish = await prisma.wish.findUnique({
+        where: { id },
+        include: { website: { select: { userId: true } } },
+      });
+      if (!wish || wish.website.userId !== session.userId) {
+        return NextResponse.json({ error: 'Wish not found' }, { status: 404 });
+      }
+
+      const updated = await prisma.wish.update({
+        where: { id },
+        data: { isApproved: body.isApproved },
+      });
+      return NextResponse.json({ ok: true, wish: updated });
     }
+
     const wish = await prisma.wish.update({
-      where: { id: String(id) },
+      where: { id },
       data: { likes: { increment: 1 } },
     });
     return NextResponse.json({ ok: true, wish });
   } catch {
-    return NextResponse.json({ error: 'Failed to like wish' }, { status: 500 });
+    return NextResponse.json({ error: 'Failed to update wish' }, { status: 500 });
   }
 }

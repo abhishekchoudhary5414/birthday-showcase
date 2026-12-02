@@ -108,7 +108,6 @@ export const WishWall: React.FC<{ websiteId?: string }> = ({ websiteId }) => {
       const data = await res.json();
 
       if (res.ok && data.wish) {
-        setWishes((prev) => [data.wish, ...prev]);
         setName('');
         setRelation('');
         setPhone('');
@@ -210,7 +209,7 @@ export const WishWall: React.FC<{ websiteId?: string }> = ({ websiteId }) => {
 
               {isSubmittedNotice && (
                 <div className={styles['wish-success-pill']}>
-                  🎉 Your sweet wish has been saved to the memory book!
+                  🎉 Thank you! Your wish is saved and will appear after admin approval.
                 </div>
               )}
 
