@@ -53,13 +53,6 @@ export function IntegrationsSection() {
       desc: 'Send birthday invitations and RSVP reminders from your Gmail.',
       icon: <MailOutlineIcon color="primary" fontSize="large" />,
     },
-    {
-      key: 'YOUTUBE',
-      slug: 'youtube',
-      title: 'YouTube',
-      desc: 'Connect your own YouTube channel for birthday livestream broadcasts.',
-      icon: <YouTubeIcon color="error" fontSize="large" />,
-    },
   ];
 
   return (
