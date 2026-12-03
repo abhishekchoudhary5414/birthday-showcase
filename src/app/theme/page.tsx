@@ -10,6 +10,7 @@ import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
 import { ShowcaseNavbar } from '@/components/marketing/ShowcaseNavbar';
 import { FooterSection } from '@/components/marketing/home/FooterSection/FooterSection';
 import { getAllThemeDefinitions } from '@/themes/registry';
+import { MarketingBreadcrumb } from '@/components/marketing/MarketingBreadcrumb';
 import styles from './theme.module.css';
 
 export default function ThemesPage() {
@@ -31,7 +32,13 @@ export default function ThemesPage() {
     <div className={styles.page}>
       <ShowcaseNavbar />
 
+
       <section className={styles.section}>
+        <MarketingBreadcrumb
+          items={[{ label: 'Home', href: '/' }, { label: 'Birthday Themes' }]}
+          backHref="/"
+          backLabel="Back to Home"
+        />
         <div className={styles.container}>
           <div className={styles.header}>
             <span className={styles.badge}>
@@ -91,7 +98,7 @@ export default function ThemesPage() {
                         Preview
                       </Link>
                       <Link
-                        href={`/checkout?theme=${encodeURIComponent(theme.name)}&slug=${encodeURIComponent(theme.slug)}&amount=${theme.priceInr}`}
+                        href={`/themes/${theme.slug}`}
                         className={styles.buyBtn}
                       >
                         <ShoppingBagOutlinedIcon fontSize="small" />

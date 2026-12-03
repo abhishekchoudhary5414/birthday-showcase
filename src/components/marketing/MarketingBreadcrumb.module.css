@@ -1,0 +1,92 @@
+.breadcrumbBar {
+  background: transparent;
+}
+
+.container {
+  width: min(1180px, calc(100% - 40px));
+  min-height: 58px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.backButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--primary);
+  font-size: 0.82rem;
+  font-weight: 900;
+  white-space: nowrap;
+  box-shadow: 0 8px 20px rgba(59, 33, 80, 0.06);
+}
+
+.backButton:hover {
+  border-color: color-mix(in srgb, var(--secondary) 45%, var(--border));
+  background: var(--hero-bg);
+}
+
+.list {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow: hidden;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.link,
+.current {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.link {
+  color: var(--muted-foreground);
+}
+
+.link:hover {
+  color: var(--secondary);
+}
+
+.current {
+  color: var(--primary);
+}
+
+.separator {
+  color: #c4b5c8;
+}
+
+@media (max-width: 620px) {
+  .container {
+    width: calc(100% - 28px);
+  }
+
+  .list {
+    display: none;
+  }
+
+  .backButton {
+    width: 100%;
+    justify-content: center;
+  }
+}

@@ -119,7 +119,7 @@ export function ThemesSection() {
                       <VisibilityOutlinedIcon fontSize="small" /> Demo
                     </Link>
                     <Link
-                      href={`/checkout?theme=${encodeURIComponent(theme.name)}&slug=${encodeURIComponent(theme.slug)}&amount=${theme.priceInr}`}
+                      href={`/themes/${theme.slug}`}
                       className={`${styles.action} ${styles.actionPrimary}`}
                     >
                       <ShoppingBagOutlinedIcon fontSize="small" /> Choose theme
