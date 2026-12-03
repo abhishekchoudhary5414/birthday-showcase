@@ -14,11 +14,13 @@ import {
   Container,
   Divider,
   Stack,
+  TextField,
   Typography,
 } from '@mui/material';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import { getThemeDefinition } from '@/themes/registry';
 
 const FEATURES = [
   'Personalized birthday website with custom URL',
@@ -31,14 +33,30 @@ const FEATURES = [
 function CheckoutContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const themeName = searchParams.get('theme') || 'BirthdayShowcase Premium';
-  const amount = searchParams.get('amount') || '999';
+  const slug = searchParams.get('slug') || '';
+  const selectedTheme = getThemeDefinition(slug);
+  const themeName = selectedTheme?.name || searchParams.get('theme') || 'BirthdayShowcase Premium';
+  const amount = selectedTheme?.priceInr || 4999;
   const websiteId = searchParams.get('websiteId') || '';
 
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [kidName, setKidName] = useState('');
+  const [kidAge, setKidAge] = useState('1');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
   const handlePay = async () => {
+    if (!name.trim() || !email.trim() || !kidName.trim()) {
+      setError("Please enter your name, email address, and the birthday star's name.");
+      return;
+    }
+
+    if (!selectedTheme) {
+      setError('Please select a valid theme before continuing.');
+      return;
+    }
+
     setLoading(true);
     setError('');
     try {
@@ -46,9 +64,12 @@ function CheckoutContent() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          websiteId: websiteId || undefined,
-          amount: Number(amount) || 999,
-          theme: themeName,
+          themeSlug: selectedTheme.slug,
+          customerName: name.trim(),
+          customerEmail: email.trim().toLowerCase(),
+          kidName: kidName.trim(),
+          kidAge: Number(kidAge) || 1,
+          provider: 'RAZORPAY',
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -108,6 +129,46 @@ function CheckoutContent() {
                     </Typography>
                   </Stack>
                 </Box>
+
+                <Divider />
+
+                <Stack spacing={1.25}>
+                  <Typography variant="subtitle2" fontWeight={800} color="#382344">
+                    Your details
+                  </Typography>
+                  <TextField
+                    label="Your Full Name"
+                    value={name}
+                    onChange={(event) => setName(event.target.value)}
+                    required
+                    fullWidth
+                  />
+                  <TextField
+                    label="Email Address"
+                    type="email"
+                    value={email}
+                    onChange={(event) => setEmail(event.target.value)}
+                    required
+                    fullWidth
+                  />
+                  <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.25}>
+                    <TextField
+                      label="Birthday Kid's Name"
+                      value={kidName}
+                      onChange={(event) => setKidName(event.target.value)}
+                      required
+                      fullWidth
+                    />
+                    <TextField
+                      label="Turning Age"
+                      type="number"
+                      value={kidAge}
+                      onChange={(event) => setKidAge(event.target.value)}
+                      inputProps={{ min: 1, max: 120 }}
+                      sx={{ width: { xs: '100%', sm: 140 } }}
+                    />
+                  </Stack>
+                </Stack>
 
                 <Divider />
 

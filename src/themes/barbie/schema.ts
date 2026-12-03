@@ -7,9 +7,9 @@ export const barbieThemeDefinition: ThemeDefinition = {
   tagline: 'Enchanted Kingdom & Royal Fairytale Celebration',
   description:
     'A luxurious fairytale birthday experience with a full-screen Magical Princess Entrance, flying princesses, magic wand cursor sparkles, royal invitation card, and grand banquet details.',
-  priceInr: 4067,
+  priceInr: 4999,
   priceUsd: 49,
-  previewImage: '/themes/barbie/princess-aurelia.jpg',
+  previewImage: '/themes/barbie-theme-preview.jpg',
   accentToken: '--secondary',
   features: [
     'Magical Princess Entrance & Replayable Royal Welcome',

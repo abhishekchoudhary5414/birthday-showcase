@@ -118,7 +118,10 @@ export function ThemesSection() {
                     <Link href={`/preview/${theme.slug}`} className={`${styles.action} ${styles.actionGhost}`}>
                       <VisibilityOutlinedIcon fontSize="small" /> Demo
                     </Link>
-                    <Link href={`/checkout?theme=${theme.slug}`} className={`${styles.action} ${styles.actionPrimary}`}>
+                    <Link
+                      href={`/checkout?theme=${encodeURIComponent(theme.name)}&slug=${encodeURIComponent(theme.slug)}&amount=${theme.priceInr}`}
+                      className={`${styles.action} ${styles.actionPrimary}`}
+                    >
                       <ShoppingBagOutlinedIcon fontSize="small" /> Choose theme
                       <ArrowForwardRoundedIcon fontSize="small" className={styles.arrow} />
                     </Link>

@@ -9,22 +9,12 @@ import ShoppingBagOutlinedIcon from '@mui/icons-material/ShoppingBagOutlined';
 import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
 import { ShowcaseNavbar } from '@/components/marketing/ShowcaseNavbar';
 import { FooterSection } from '@/components/marketing/home/FooterSection/FooterSection';
-import themesData from '@/data/themes.json';
+import { getAllThemeDefinitions } from '@/themes/registry';
 import styles from './theme.module.css';
-
-interface ThemeJsonItem {
-  slug: string;
-  name: string;
-  tagline: string;
-  previewImage: string;
-  priceUsd: number;
-  priceInr: number;
-  features: string[];
-}
 
 export default function ThemesPage() {
   const [query, setQuery] = useState('');
-  const themes = themesData as ThemeJsonItem[];
+  const themes = getAllThemeDefinitions();
 
   const filteredThemes = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -32,7 +22,7 @@ export default function ThemesPage() {
     return themes.filter(
       (t) =>
         t.name.toLowerCase().includes(q) ||
-        t.tagline.toLowerCase().includes(q) ||
+        t.description.toLowerCase().includes(q) ||
         t.features.some((f) => f.toLowerCase().includes(q))
     );
   }, [query, themes]);
@@ -84,7 +74,7 @@ export default function ThemesPage() {
 
                   <div className={styles.body}>
                     <h2 className={styles.cardTitle}>{theme.name}</h2>
-                    <p className={styles.cardDesc}>{theme.tagline}</p>
+                    <p className={styles.cardDesc}>{theme.description}</p>
 
                     <ul className={styles.highlights}>
                       {theme.features.slice(0, 4).map((item) => (
@@ -100,9 +90,12 @@ export default function ThemesPage() {
                         <VisibilityOutlinedIcon fontSize="small" />
                         Preview
                       </Link>
-                      <Link href="/checkout" className={styles.buyBtn}>
+                      <Link
+                        href={`/checkout?theme=${encodeURIComponent(theme.name)}&slug=${encodeURIComponent(theme.slug)}&amount=${theme.priceInr}`}
+                        className={styles.buyBtn}
+                      >
                         <ShoppingBagOutlinedIcon fontSize="small" />
-                        Get Theme
+                        Choose Theme
                       </Link>
                     </div>
                   </div>
