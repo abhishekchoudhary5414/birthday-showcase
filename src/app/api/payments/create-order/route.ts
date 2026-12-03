@@ -92,6 +92,20 @@ export async function POST(req: NextRequest) {
     const currency = requestedCurrency === 'USD' ? 'USD' : 'INR';
     const amount = currency === 'USD' ? theme.priceUsd * 100 : theme.priceInr * 100;
 
+    // Check for existing purchase
+    const existingPurchase = await prisma.themePurchase.findUnique({
+      where: {
+        userId_themeId: {
+          userId: user.id,
+          themeId: theme.id,
+        },
+      },
+    });
+
+    if (existingPurchase) {
+      return NextResponse.json({ error: 'Theme already purchased' }, { status: 400 });
+    }
+
     if (provider === 'RAZORPAY') {
       const rzp = getRazorpayClient();
       if (!rzp) {
@@ -148,5 +162,52 @@ export async function POST(req: NextRequest) {
   } catch (err) {
     console.error('Create order error:', err);
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+  }
+}
+
+export async function GET(req: NextRequest) {
+  try {
+    const { searchParams } = req.nextUrl;
+    const themeSlug = searchParams.get('themeSlug')?.trim();
+    const email = searchParams.get('email')?.trim().toLowerCase();
+
+    if (!themeSlug || !email) {
+      return NextResponse.json({ error: 'Theme and email are required' }, { status: 400 });
+    }
+
+    const theme = await prisma.theme.findUnique({ where: { slug: themeSlug } });
+    if (!theme) {
+      return NextResponse.json({ owned: false });
+    }
+
+    const user = await prisma.user.findUnique({
+      where: { email },
+      select: { id: true, isActive: true },
+    });
+
+    if (!user) {
+      return NextResponse.json({ owned: false });
+    }
+
+    const purchase = await prisma.themePurchase.findUnique({
+      where: {
+        userId_themeId: {
+          userId: user.id,
+          themeId: theme.id,
+        },
+      },
+      include: {
+        order: { select: { status: true } },
+      },
+    });
+
+    return NextResponse.json({
+      owned: Boolean(purchase),
+      isActive: user.isActive,
+      themeName: theme.name,
+    });
+  } catch (err) {
+    console.error('Theme ownership check error:', err);
+    return NextResponse.json({ error: 'Unable to check theme ownership' }, { status: 500 });
   }
 }

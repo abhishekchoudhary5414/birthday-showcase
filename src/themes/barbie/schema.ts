@@ -1,4 +1,7 @@
 import { ThemeDefinition } from '../types';
+import { getThemePricing } from '../pricing';
+
+const pricing = getThemePricing('barbie-theme', { priceUsd: 49, priceInr: 4999 });
 
 export const barbieThemeDefinition: ThemeDefinition = {
   id: 'barbie',
@@ -7,8 +10,8 @@ export const barbieThemeDefinition: ThemeDefinition = {
   tagline: 'Enchanted Kingdom & Royal Fairytale Celebration',
   description:
     'A luxurious fairytale birthday experience with a full-screen Magical Princess Entrance, flying princesses, magic wand cursor sparkles, royal invitation card, and grand banquet details.',
-  priceInr: 4999,
-  priceUsd: 49,
+  priceInr: pricing.priceInr,
+  priceUsd: pricing.priceUsd,
   previewImage: '/themes/barbie-theme-preview.jpg',
   accentToken: '--secondary',
   features: [

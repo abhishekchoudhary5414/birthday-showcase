@@ -3,6 +3,7 @@
 import React, { Suspense, useEffect, useMemo, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { getThemeDefinition } from '@/themes/registry';
+import { getThemePricing } from '@/themes/pricing';
 import { ShowcaseNavbar } from '@/components/marketing/ShowcaseNavbar';
 import { MarketingBreadcrumb } from '@/components/marketing/MarketingBreadcrumb';
 import styles from './Checkout.module.css';
@@ -57,7 +58,7 @@ function CheckoutContent() {
   const [email, setEmail] = useState('');
   const [kidName, setKidName] = useState('');
   const [kidAge, setKidAge] = useState('1');
-  const [currency, setCurrency] = useState<Currency>('INR');
+  const [currency, setCurrency] = useState<Currency>('USD');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [touched, setTouched] = useState<Record<FieldName, boolean>>({
@@ -66,6 +67,8 @@ function CheckoutContent() {
     kidName: false,
   });
   const [selectedThemeState, setSelectedThemeState] = useState(selectedTheme);
+  const [alreadyOwned, setAlreadyOwned] = useState(false);
+  const [checkingOwnership, setCheckingOwnership] = useState(false);
 
   useEffect(() => {
     if (selectedThemeState) {
@@ -102,8 +105,14 @@ function CheckoutContent() {
 
   const checkoutTheme = selectedThemeState;
   const themeName = checkoutTheme?.name || 'BirthdayShowcase Premium';
-  const priceUsd = checkoutTheme?.priceUsd || FALLBACK_USD;
-  const priceInr = checkoutTheme?.priceInr || FALLBACK_INR;
+  const configuredPricing = checkoutTheme
+    ? getThemePricing(checkoutTheme.slug, {
+        priceUsd: checkoutTheme.priceUsd,
+        priceInr: checkoutTheme.priceInr,
+      })
+    : { priceUsd: FALLBACK_USD, priceInr: FALLBACK_INR };
+  const priceUsd = configuredPricing.priceUsd;
+  const priceInr = configuredPricing.priceInr;
   const priceLabel = currency === 'USD' ? `$${priceUsd}` : `₹${priceInr.toLocaleString('en-IN')}`;
   const altPriceLabel = currency === 'USD' ? `₹${priceInr.toLocaleString('en-IN')}` : `$${priceUsd}`;
 
@@ -119,11 +128,39 @@ function CheckoutContent() {
   const showError = (field: FieldName) => (touched[field] ? fieldErrors[field] : '');
   const markTouched = (field: FieldName) => setTouched((prev) => ({ ...prev, [field]: true }));
 
+  useEffect(() => {
+    if (!checkoutTheme || !EMAIL_RE.test(email.trim())) {
+      setAlreadyOwned(false);
+      setCheckingOwnership(false);
+      return;
+    }
+
+    const timeout = window.setTimeout(async () => {
+      setCheckingOwnership(true);
+      try {
+        const res = await fetch(`/api/payments/create-order?themeSlug=${encodeURIComponent(checkoutTheme.slug)}&email=${encodeURIComponent(email.trim().toLowerCase())}`);
+        const data = await res.json().catch(() => ({}));
+        setAlreadyOwned(res.ok && Boolean(data.owned));
+      } catch {
+        setAlreadyOwned(false);
+      } finally {
+        setCheckingOwnership(false);
+      }
+    }, 400);
+
+    return () => window.clearTimeout(timeout);
+  }, [email, checkoutTheme]);
+
   const ageNumber = Math.min(120, Math.max(1, Number(kidAge) || 1));
   const changeAge = (delta: number) => setKidAge(String(Math.min(120, Math.max(1, ageNumber + delta))));
 
   const handlePay = async () => {
     setTouched({ name: true, email: true, kidName: true });
+
+    if (alreadyOwned) {
+      setError('Theme already exists for this email address. Please login to manage it.');
+      return;
+    }
 
     if (fieldErrors.name || fieldErrors.email || fieldErrors.kidName) {
       setError('Please fix the highlighted fields to continue.');
@@ -326,6 +363,16 @@ function CheckoutContent() {
                   />
                   {showError('email') ? (
                     <p id="co-email-err" className={styles.fieldError}>{showError('email')}</p>
+                  ) : alreadyOwned ? (
+                    <div id="co-email-hint" className={styles.alert} role="status">
+                      <span className={styles.alertIcon} aria-hidden="true">✓</span>
+                      <span>
+                        This theme already exists for <strong>{email.trim()}</strong>.{' '}
+                        <a href="/admin/login">Login to manage it</a>
+                      </span>
+                    </div>
+                  ) : checkingOwnership ? (
+                    <p id="co-email-hint" className={styles.hint}>Checking existing theme purchase…</p>
                   ) : (
                     <p id="co-email-hint" className={styles.hint}>Your activation link will be sent here.</p>
                   )}
@@ -466,9 +513,9 @@ function CheckoutContent() {
                   ))}
                 </ul>
 
-                <button type="submit" form="checkout-form" className={`${styles.payBtn} ${styles.payDesktop}`} disabled={loading}>
+                <button type="submit" form="checkout-form" className={`${styles.payBtn} ${styles.payDesktop}`} disabled={loading || alreadyOwned || checkingOwnership}>
                   {loading ? <span className={styles.spinner} aria-hidden="true" /> : <LockIcon />}
-                  {payLabel}
+                  {alreadyOwned ? 'Theme already exists' : payLabel}
                 </button>
                 <p className={styles.secure}>Secure checkout · Instant activation link</p>
               </div>
@@ -483,7 +530,7 @@ function CheckoutContent() {
           <span className={styles.mobileTotalLabel}>Total</span>
           <span className={styles.mobileTotalValue}>{priceLabel}</span>
         </div>
-        <button type="submit" form="checkout-form" className={styles.payBtn} disabled={loading}>
+        <button type="submit" form="checkout-form" className={styles.payBtn} disabled={loading || alreadyOwned}>
           {loading ? <span className={styles.spinner} aria-hidden="true" /> : <LockIcon />}
           {loading ? 'Processing…' : 'Pay & publish'}
         </button>

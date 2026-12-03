@@ -1,4 +1,7 @@
 import { ThemeDefinition } from '../types';
+import { getThemePricing } from '../pricing';
+
+const pricing = getThemePricing('panda-theme', { priceUsd: 49, priceInr: 4999 });
 
 export const pandaThemeDefinition: ThemeDefinition = {
   id: 'panda',
@@ -7,8 +10,8 @@ export const pandaThemeDefinition: ThemeDefinition = {
   tagline: 'Cute Bamboo Grove & Interactive Panda Celebration',
   description:
     'A heartwarming bamboo forest birthday experience featuring floating bamboo leaves, interactive panda games, a fortune jar, wish wall, RSVP, gift registry, and live stream support.',
-  priceInr: 4999,
-  priceUsd: 49,
+  priceInr: pricing.priceInr,
+  priceUsd: pricing.priceUsd,
   previewImage: '/themes/panda-theme-preview.jpg',
   accentToken: '--success',
   features: [
