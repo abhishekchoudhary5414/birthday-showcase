@@ -7,6 +7,12 @@ import { ShowcaseNavbar } from '@/components/marketing/ShowcaseNavbar';
 import { MarketingBreadcrumb } from '@/components/marketing/MarketingBreadcrumb';
 import styles from './Checkout.module.css';
 
+declare global {
+  interface Window {
+    Razorpay?: new (options: Record<string, unknown>) => { open: () => void };
+  }
+}
+
 const FEATURES = [
   'Personalized birthday website with custom URL',
   'Online RSVP & Gmail guest invitations',
@@ -51,7 +57,7 @@ function CheckoutContent() {
   const [email, setEmail] = useState('');
   const [kidName, setKidName] = useState('');
   const [kidAge, setKidAge] = useState('1');
-  const [currency, setCurrency] = useState<Currency>('USD');
+  const [currency, setCurrency] = useState<Currency>('INR');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [touched, setTouched] = useState<Record<FieldName, boolean>>({
@@ -74,6 +80,25 @@ function CheckoutContent() {
       window.history.replaceState(null, '', '/checkout');
     }
   }, [selectedThemeState]);
+
+  useEffect(() => {
+    if (window.Razorpay) return;
+    const existing = document.querySelector<HTMLScriptElement>('script[data-birthday-razorpay]');
+    if (existing) return;
+    const script = document.createElement('script');
+    script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+    script.async = true;
+    script.dataset.birthdayRazorpay = 'true';
+    document.body.appendChild(script);
+  }, []);
+
+  const waitForRazorpay = async () => {
+    for (let attempt = 0; attempt < 30; attempt += 1) {
+      if (window.Razorpay) return true;
+      await new Promise((resolve) => window.setTimeout(resolve, 100));
+    }
+    return false;
+  };
 
   const checkoutTheme = selectedThemeState;
   const themeName = checkoutTheme?.name || 'BirthdayShowcase Premium';
@@ -122,7 +147,8 @@ function CheckoutContent() {
           customerEmail: email.trim().toLowerCase(),
           kidName: kidName.trim(),
           kidAge: ageNumber,
-          provider: currency === 'USD' ? 'STRIPE' : 'RAZORPAY',
+          provider: 'RAZORPAY',
+          currency,
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -134,6 +160,72 @@ function CheckoutContent() {
         window.location.href = data.checkoutUrl;
         return;
       }
+
+      if (currency === 'INR') {
+        if (data.simulated) {
+          const verifyRes = await fetch('/api/payments/razorpay/verify', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              orderId: data.orderId,
+              razorpayOrderId: data.providerOrderId,
+              razorpayPaymentId: `sim_pay_${Date.now()}`,
+              razorpaySignature: 'simulated',
+              simulated: true,
+            }),
+          });
+          const verifyData = await verifyRes.json().catch(() => ({}));
+          if (!verifyRes.ok) throw new Error(verifyData.error || 'Payment verification failed.');
+          router.push(`/payment/success?orderId=${encodeURIComponent(data.orderId || 'ORD-SUCCESS')}`);
+          return;
+        }
+
+        if (!(await waitForRazorpay()) || !window.Razorpay) {
+          throw new Error('Razorpay checkout could not load. Please check your connection and try again.');
+        }
+
+        const rzp = new window.Razorpay({
+          key: data.keyId,
+          amount: data.amount,
+          currency: data.currency,
+          name: 'BirthdayShowcase',
+          description: themeName,
+          order_id: data.providerOrderId,
+          prefill: { name: name.trim(), email: email.trim() },
+          theme: { color: '#ad1457' },
+          modal: {
+            ondismiss: () => {
+              setLoading(false);
+              setError('Payment was cancelled. No charge was made.');
+            },
+          },
+          handler: async (response: Record<string, string>) => {
+            try {
+              setLoading(true);
+              const verifyRes = await fetch('/api/payments/razorpay/verify', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  orderId: data.orderId,
+                  razorpayOrderId: response.razorpay_order_id,
+                  razorpayPaymentId: response.razorpay_payment_id,
+                  razorpaySignature: response.razorpay_signature,
+                }),
+              });
+              const verifyData = await verifyRes.json().catch(() => ({}));
+              if (!verifyRes.ok) throw new Error(verifyData.error || 'Payment verification failed.');
+              router.push(`/payment/success?orderId=${encodeURIComponent(data.orderId || 'ORD-SUCCESS')}`);
+            } catch (verificationError) {
+              setError(verificationError instanceof Error ? verificationError.message : 'Payment verification failed.');
+              setLoading(false);
+            }
+          },
+        });
+        rzp.open();
+        setLoading(false);
+        return;
+      }
+
       router.push(`/payment/success?orderId=${encodeURIComponent(data.orderId || data.id || 'ORD-SUCCESS')}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to start checkout.');
