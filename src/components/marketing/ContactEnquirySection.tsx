@@ -1,6 +1,15 @@
 'use client';
 
 import React, { useState } from 'react';
+import SendRoundedIcon from '@mui/icons-material/SendRounded';
+import StarRoundedIcon from '@mui/icons-material/StarRounded';
+import FavoriteRoundedIcon from '@mui/icons-material/FavoriteRounded';
+import MusicNoteRoundedIcon from '@mui/icons-material/MusicNoteRounded';
+import AutoAwesomeRoundedIcon from '@mui/icons-material/AutoAwesomeRounded';
+import BoltRoundedIcon from '@mui/icons-material/BoltRounded';
+import CardGiftcardRoundedIcon from '@mui/icons-material/CardGiftcardRounded';
+import ChatBubbleRoundedIcon from '@mui/icons-material/ChatBubbleRounded';
+import CelebrationRoundedIcon from '@mui/icons-material/CelebrationRounded';
 import styles from './ContactEnquirySection.module.css';
 
 const COUNTRY_CODES = [

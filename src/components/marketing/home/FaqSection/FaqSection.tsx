@@ -1,7 +1,6 @@
-import React from 'react';
-import { Accordion, AccordionDetails, AccordionSummary, Box, Chip, Container, Stack, Typography } from '@mui/material';
-import CelebrationIcon from '@mui/icons-material/Celebration';
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+'use client';
+
+import React, { useId, useState } from 'react';
 import styles from './FaqSection.module.css';
 
 const FAQS = [
@@ -24,40 +23,92 @@ const FAQS = [
 ];
 
 export function FaqSection() {
-  return (
-    <Box id="faq" className={styles.section}>
-      <Container maxWidth="md" sx={{ position: 'relative', zIndex: 1 }}>
-        <Stack spacing={2} alignItems="center" textAlign="center" mb={{ xs: 4, md: 5 }}>
-          <Chip
-            icon={<CelebrationIcon />}
-            label="Helpful answers"
-            sx={{ bgcolor: '#fff', color: '#c026d3', border: '1px solid rgba(192,38,211,.18)', height: 38, px: 0.8, fontWeight: 800 }}
-          />
-          <Typography component="h2" className={styles.heading}>
-            Questions about your
-            <Box component="span" className={styles.headingAccent}>
-              celebration website?
-            </Box>
-          </Typography>
-        </Stack>
+  const baseId = useId();
+  const [openIndex, setOpenIndex] = useState<number | null>(0);
 
-        <Stack spacing={1.5}>
-          {FAQS.map((faq) => (
-            <Accordion key={faq.q} elevation={0} disableGutters className={styles.accordion}>
-              <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ px: { xs: 2.25, sm: 3 }, py: 1.25 }}>
-                <Typography sx={{ fontFamily: 'var(--font-fredoka), Fredoka, sans-serif', fontWeight: 800, fontSize: { xs: '1rem', sm: '1.05rem' } }}>
-                  {faq.q}
-                </Typography>
-              </AccordionSummary>
-              <AccordionDetails sx={{ px: { xs: 2.25, sm: 3 }, pb: 3, pt: 0, borderTop: '1px solid rgba(100,116,139,.08)' }}>
-                <Typography variant="body2" color="text.secondary" sx={{ pt: 2, lineHeight: 1.75 }}>
-                  {faq.a}
-                </Typography>
-              </AccordionDetails>
-            </Accordion>
-          ))}
-        </Stack>
-      </Container>
-    </Box>
+  const toggle = (index: number) => setOpenIndex((current) => (current === index ? null : index));
+
+  return (
+    <section id="faq" className={styles.section}>
+      <span className={`${styles.ring} ${styles.ringOne}`} aria-hidden="true" />
+      <span className={`${styles.ring} ${styles.ringTwo}`} aria-hidden="true" />
+      <span className={`${styles.float} ${styles.floatStar}`} aria-hidden="true">★</span>
+      <span className={`${styles.float} ${styles.floatHeart}`} aria-hidden="true">♥</span>
+      <span className={`${styles.float} ${styles.floatSpark}`} aria-hidden="true">✦</span>
+
+      <div className={styles.container}>
+        <div className={styles.layout}>
+          {/* ───────── Intro column ───────── */}
+          <div className={styles.intro}>
+            <span className={styles.badge}>
+              <span aria-hidden="true">🎉</span> Helpful answers
+            </span>
+
+            <h2 className={styles.heading}>
+              Questions about your
+              <span className={styles.headingAccent}>celebration website?</span>
+            </h2>
+
+            <p className={styles.lead}>
+              Everything you need to know before you pick a theme, personalize it and publish.
+            </p>
+
+            <div className={styles.helpCard}>
+              <span className={styles.helpIcon} aria-hidden="true">💬</span>
+              <div className={styles.helpText}>
+                <strong>Still curious?</strong>
+                <span>Send us a message and we&apos;ll reply right away.</span>
+              </div>
+              <a href="#contact" className={styles.helpLink}>
+                Ask us <span aria-hidden="true">→</span>
+              </a>
+            </div>
+          </div>
+
+          {/* ───────── Accordion ───────── */}
+          <div className={styles.list}>
+            {FAQS.map((faq, index) => {
+              const open = openIndex === index;
+              const buttonId = `${baseId}-btn-${index}`;
+              const panelId = `${baseId}-panel-${index}`;
+
+              return (
+                <div key={faq.q} className={styles.item} data-open={open}>
+                  <h3 className={styles.itemHeading}>
+                    <button
+                      type="button"
+                      id={buttonId}
+                      className={styles.trigger}
+                      aria-expanded={open}
+                      aria-controls={panelId}
+                      onClick={() => toggle(index)}
+                    >
+                      <span className={styles.qMark} aria-hidden="true">?</span>
+                      <span className={styles.question}>{faq.q}</span>
+                      <span className={styles.chevron} aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="m6 9 6 6 6-6" />
+                        </svg>
+                      </span>
+                    </button>
+                  </h3>
+
+                  <div
+                    id={panelId}
+                    role="region"
+                    aria-labelledby={buttonId}
+                    className={styles.panel}
+                  >
+                    <div className={styles.panelInner}>
+                      <p className={styles.answer}>{faq.a}</p>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </section>
   );
 }
