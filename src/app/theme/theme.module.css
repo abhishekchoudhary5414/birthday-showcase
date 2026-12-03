@@ -206,3 +206,44 @@
     grid-template-columns: 1fr;
   }
 }
+
+.searchWrap {
+  max-width: 460px;
+  margin: 24px auto 0;
+  position: relative;
+}
+
+.searchIcon {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted-foreground);
+  pointer-events: none;
+}
+
+.searchInput {
+  width: 100%;
+  padding: 13px 16px 13px 44px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border);
+  background-color: var(--card);
+  color: var(--foreground);
+  font-size: 0.95rem;
+  font-weight: 600;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.searchInput:focus {
+  border-color: var(--secondary);
+}
+
+.emptyState {
+  text-align: center;
+  padding: 48px 20px;
+  border-radius: 20px;
+  border: 1px dashed var(--border);
+  color: var(--muted-foreground);
+  font-weight: 600;
+}

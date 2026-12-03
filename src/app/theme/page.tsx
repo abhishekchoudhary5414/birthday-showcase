@@ -1,16 +1,41 @@
-import React from 'react';
+'use client';
+
+import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
 import ShoppingBagOutlinedIcon from '@mui/icons-material/ShoppingBagOutlined';
+import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
 import { ShowcaseNavbar } from '@/components/marketing/ShowcaseNavbar';
 import { FooterSection } from '@/components/marketing/home/FooterSection/FooterSection';
-import { getAllThemeDefinitions } from '@/themes/registry';
+import themesData from '@/data/themes.json';
 import styles from './theme.module.css';
 
+interface ThemeJsonItem {
+  slug: string;
+  name: string;
+  tagline: string;
+  previewImage: string;
+  priceUsd: number;
+  priceInr: number;
+  features: string[];
+}
+
 export default function ThemesPage() {
-  const themes = getAllThemeDefinitions();
+  const [query, setQuery] = useState('');
+  const themes = themesData as ThemeJsonItem[];
+
+  const filteredThemes = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return themes;
+    return themes.filter(
+      (t) =>
+        t.name.toLowerCase().includes(q) ||
+        t.tagline.toLowerCase().includes(q) ||
+        t.features.some((f) => f.toLowerCase().includes(q))
+    );
+  }, [query, themes]);
 
   return (
     <div className={styles.page}>
@@ -28,45 +53,63 @@ export default function ThemesPage() {
             <p className={styles.subtitle}>
               Explore our interactive birthday website themes. Preview every animation, game, and celebration feature before publishing.
             </p>
+
+            <div className={styles.searchWrap}>
+              <SearchRoundedIcon fontSize="small" className={styles.searchIcon} />
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search themes by name or feature..."
+                className={styles.searchInput}
+                aria-label="Search themes"
+              />
+            </div>
           </div>
 
-          <div className={styles.grid}>
-            {themes.map((theme) => (
-              <article key={theme.slug} className={styles.card}>
-                <div className={styles.mediaWrap}>
-                  <img src={theme.previewImage} alt={theme.name} className={styles.media} />
-                  <span className={styles.priceBadge}>
-                    ₹{Math.round((theme.priceInr || 99900) / 100)}
-                  </span>
-                </div>
-
-                <div className={styles.body}>
-                  <h2 className={styles.cardTitle}>{theme.name}</h2>
-                  <p className={styles.cardDesc}>{theme.tagline}</p>
-
-                  <ul className={styles.highlights}>
-                    {(theme.features || []).slice(0, 4).map((item) => (
-                      <li key={item} className={styles.highlightItem}>
-                        <CheckCircleIcon fontSize="small" className={styles.checkIcon} />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-
-                  <div className={styles.actions}>
-                    <Link href={`/preview/${theme.slug}`} className={styles.previewBtn}>
-                      <VisibilityOutlinedIcon fontSize="small" />
-                      Preview
-                    </Link>
-                    <Link href="/checkout" className={styles.buyBtn}>
-                      <ShoppingBagOutlinedIcon fontSize="small" />
-                      Get Theme
-                    </Link>
+          {filteredThemes.length === 0 ? (
+            <div className={styles.emptyState}>
+              No themes matched &ldquo;{query}&rdquo;. Try another keyword.
+            </div>
+          ) : (
+            <div className={styles.grid}>
+              {filteredThemes.map((theme) => (
+                <article key={theme.slug} className={styles.card}>
+                  <div className={styles.mediaWrap}>
+                    <img src={theme.previewImage} alt={theme.name} className={styles.media} />
+                    <span className={styles.priceBadge}>
+                      ${theme.priceUsd} / ₹{theme.priceInr.toLocaleString('en-IN')}
+                    </span>
                   </div>
-                </div>
-              </article>
-            ))}
-          </div>
+
+                  <div className={styles.body}>
+                    <h2 className={styles.cardTitle}>{theme.name}</h2>
+                    <p className={styles.cardDesc}>{theme.tagline}</p>
+
+                    <ul className={styles.highlights}>
+                      {theme.features.slice(0, 4).map((item) => (
+                        <li key={item} className={styles.highlightItem}>
+                          <CheckCircleIcon fontSize="small" className={styles.checkIcon} />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+
+                    <div className={styles.actions}>
+                      <Link href={`/preview/${theme.slug}`} className={styles.previewBtn}>
+                        <VisibilityOutlinedIcon fontSize="small" />
+                        Preview
+                      </Link>
+                      <Link href="/checkout" className={styles.buyBtn}>
+                        <ShoppingBagOutlinedIcon fontSize="small" />
+                        Get Theme
+                      </Link>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
