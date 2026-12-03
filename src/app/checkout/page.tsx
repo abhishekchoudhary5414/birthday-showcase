@@ -1,28 +1,11 @@
 'use client';
 
-import React, { Suspense, useEffect, useState } from 'react';
+import React, { Suspense, useEffect, useMemo, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import {
-  Alert,
-  Box,
-  Button,
-  Card,
-  CardContent,
-  Chip,
-  CircularProgress,
-  Container,
-  Divider,
-  Stack,
-  TextField,
-  ToggleButton,
-  ToggleButtonGroup,
-  Typography,
-} from '@mui/material';
-import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
-import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
 import { getThemeDefinition } from '@/themes/registry';
 import { ShowcaseNavbar } from '@/components/marketing/ShowcaseNavbar';
 import { MarketingBreadcrumb } from '@/components/marketing/MarketingBreadcrumb';
+import styles from './Checkout.module.css';
 
 const FEATURES = [
   'Personalized birthday website with custom URL',
@@ -31,6 +14,32 @@ const FEATURES = [
   'Birthday Wish Wall & interactive Quiz',
   'YouTube Live stream & Instagram hashtag feed',
 ];
+
+const FALLBACK_USD = 49;
+const FALLBACK_INR = 4999;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+type Currency = 'USD' | 'INR';
+type FieldName = 'name' | 'email' | 'kidName';
+
+/* ---------- tiny inline icons (inherit currentColor) ---------- */
+
+function LockIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="4" y="11" width="16" height="10" rx="2" />
+      <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+    </svg>
+  );
+}
+
+function CheckIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="m5 12.5 4.5 4.5L19 7" />
+    </svg>
+  );
+}
 
 function CheckoutContent() {
   const router = useRouter();
@@ -42,9 +51,14 @@ function CheckoutContent() {
   const [email, setEmail] = useState('');
   const [kidName, setKidName] = useState('');
   const [kidAge, setKidAge] = useState('1');
-  const [currency, setCurrency] = useState<'USD' | 'INR'>('USD');
+  const [currency, setCurrency] = useState<Currency>('USD');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [touched, setTouched] = useState<Record<FieldName, boolean>>({
+    name: false,
+    email: false,
+    kidName: false,
+  });
   const [selectedThemeState, setSelectedThemeState] = useState(selectedTheme);
 
   useEffect(() => {
@@ -63,11 +77,31 @@ function CheckoutContent() {
 
   const checkoutTheme = selectedThemeState;
   const themeName = checkoutTheme?.name || 'BirthdayShowcase Premium';
-  const amount = currency === 'USD' ? checkoutTheme?.priceUsd || 49 : checkoutTheme?.priceInr || 4999;
+  const priceUsd = checkoutTheme?.priceUsd || FALLBACK_USD;
+  const priceInr = checkoutTheme?.priceInr || FALLBACK_INR;
+  const priceLabel = currency === 'USD' ? `$${priceUsd}` : `₹${priceInr.toLocaleString('en-IN')}`;
+  const altPriceLabel = currency === 'USD' ? `₹${priceInr.toLocaleString('en-IN')}` : `$${priceUsd}`;
+
+  const fieldErrors = useMemo<Record<FieldName, string>>(
+    () => ({
+      name: name.trim() ? '' : 'Enter your full name.',
+      email: !email.trim() ? 'Enter your email address.' : EMAIL_RE.test(email.trim()) ? '' : 'Enter a valid email address.',
+      kidName: kidName.trim() ? '' : "Enter the birthday star's name.",
+    }),
+    [name, email, kidName],
+  );
+
+  const showError = (field: FieldName) => (touched[field] ? fieldErrors[field] : '');
+  const markTouched = (field: FieldName) => setTouched((prev) => ({ ...prev, [field]: true }));
+
+  const ageNumber = Math.min(120, Math.max(1, Number(kidAge) || 1));
+  const changeAge = (delta: number) => setKidAge(String(Math.min(120, Math.max(1, ageNumber + delta))));
 
   const handlePay = async () => {
-    if (!name.trim() || !email.trim() || !kidName.trim()) {
-      setError("Please enter your name, email address, and the birthday star's name.");
+    setTouched({ name: true, email: true, kidName: true });
+
+    if (fieldErrors.name || fieldErrors.email || fieldErrors.kidName) {
+      setError('Please fix the highlighted fields to continue.');
       return;
     }
 
@@ -87,7 +121,7 @@ function CheckoutContent() {
           customerName: name.trim(),
           customerEmail: email.trim().toLowerCase(),
           kidName: kidName.trim(),
-          kidAge: Number(kidAge) || 1,
+          kidAge: ageNumber,
           provider: currency === 'USD' ? 'STRIPE' : 'RAZORPAY',
         }),
       });
@@ -108,151 +142,273 @@ function CheckoutContent() {
     }
   };
 
+  const payLabel = loading ? 'Processing…' : `Pay ${priceLabel} & publish`;
+
   return (
-    <Box sx={{ minHeight: '100dvh', bgcolor: '#fdf8f5' }}>
+    <div className={styles.page}>
       <ShowcaseNavbar />
-      <MarketingBreadcrumb
-        items={[{ label: 'Home', href: '/' }, { label: 'Birthday Themes', href: '/theme' }, ...(checkoutTheme ? [{ label: checkoutTheme.name, href: `/themes/${checkoutTheme.slug}` }] : []), { label: 'Checkout' }]}
-        backHref={checkoutTheme ? `/themes/${checkoutTheme.slug}` : '/theme'}
-        backLabel="Back to Theme"
-      />
-      <Box sx={{ py: { xs: 3, md: 6 }, px: { xs: 2, sm: 3 } }}>
-        <Container maxWidth="sm" disableGutters>
-          <Stack spacing={3}>
-            <Card sx={{ borderRadius: 4, boxShadow: '0 14px 40px rgba(91,33,72,0.08)' }}>
-              <CardContent sx={{ p: { xs: 2.5, sm: 4 } }}>
-                <Stack spacing={2.5}>
-                  <Stack direction="row" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={1}>
-                    <Typography variant="h5" fontWeight={900} color="#5b2148">
-                      Checkout
-                    </Typography>
-                    <Chip label="1-Time Celebration Pass" size="small" sx={{ bgcolor: '#f8ecf4', color: '#ad1457', fontWeight: 800 }} />
-                  </Stack>
 
-                  <Typography variant="body2" color="text.secondary">
-                    Complete your order to publish your personalized birthday website.
-                  </Typography>
 
-                  {error && <Alert severity="error">{error}</Alert>}
+      <main className={styles.main}>
+        <MarketingBreadcrumb
+          items={[
+            { label: 'Home', href: '/' },
+            { label: 'Birthday Themes', href: '/theme' },
+            ...(checkoutTheme ? [{ label: checkoutTheme.name, href: `/themes/${checkoutTheme.slug}` }] : []),
+            { label: 'Checkout' },
+          ]}
+          backHref={checkoutTheme ? `/themes/${checkoutTheme.slug}` : '/theme'}
+          backLabel="Back to Theme"
+        />
+        <span className={`${styles.ring} ${styles.ringOne}`} aria-hidden="true" />
+        <span className={`${styles.ring} ${styles.ringTwo}`} aria-hidden="true" />
+        <span className={`${styles.float} ${styles.floatStar}`} aria-hidden="true">★</span>
+        <span className={`${styles.float} ${styles.floatHeart}`} aria-hidden="true">♥</span>
 
-                  <Box sx={{ p: 2, borderRadius: 3, bgcolor: '#faf5f8', border: '1px solid #f0dbe7' }}>
-                    <Stack spacing={1.5}>
-                      <Stack direction="row" justifyContent="space-between" alignItems="center" gap={1}>
-                        <Box>
-                          <Typography fontWeight={800} color="#382344">{themeName}</Typography>
-                          <Typography variant="caption" color="text.secondary">Full access • Instant publish</Typography>
-                        </Box>
-                        <Typography component="div" sx={{ textAlign: 'right' }}>
-                          <Typography component="span" variant="h6" fontWeight={900} color="#ad1457">
-                            {currency === 'USD' ? `$${checkoutTheme?.priceUsd || 49}` : `₹${checkoutTheme?.priceInr || 4999}`}
-                          </Typography>
-                          <Typography component="span" variant="body2" fontWeight={800} color="text.secondary">
-                            {' / '}{currency === 'USD' ? `₹${checkoutTheme?.priceInr || 4999}` : `$${checkoutTheme?.priceUsd || 49}`}
-                          </Typography>
-                        </Typography>
-                      </Stack>
+        <div className={styles.container}>
+          <header className={styles.header}>
+            <span className={styles.badge}>
+              <span aria-hidden="true">✦</span> 1-Time Celebration Pass
+            </span>
+            <h1 className={styles.title}>Almost party time</h1>
+            <p className={styles.subtitle}>
+              Complete your order to publish your personalized birthday website.
+            </p>
+          </header>
 
-                      <ToggleButtonGroup
-                        value={currency}
-                        exclusive
-                        onChange={(_, value) => value && setCurrency(value)}
-                        fullWidth
-                        aria-label="Payment currency"
-                        sx={{ '& .MuiToggleButton-root': { borderRadius: '12px !important', py: 0.75, textTransform: 'none', fontWeight: 800 } }}
+          <div className={styles.layout}>
+            {/* ───────── Form ───────── */}
+            <form
+              id="checkout-form"
+              className={styles.formCard}
+              noValidate
+              onSubmit={(event) => {
+                event.preventDefault();
+                if (!loading) handlePay();
+              }}
+            >
+              {error && (
+                <div className={styles.alert} role="alert">
+                  <span className={styles.alertIcon} aria-hidden="true">!</span>
+                  <span>{error}</span>
+                </div>
+              )}
+
+              {/* Step 1 */}
+              <fieldset className={styles.group}>
+                <legend className={styles.legend}>
+                  <span className={styles.stepNum} aria-hidden="true">1</span>
+                  Your details
+                </legend>
+
+                <div className={styles.field}>
+                  <label htmlFor="co-name" className={styles.label}>Your full name</label>
+                  <input
+                    id="co-name"
+                    className={styles.input}
+                    value={name}
+                    autoComplete="name"
+                    placeholder="e.g. Priya Sharma"
+                    aria-invalid={Boolean(showError('name'))}
+                    aria-describedby={showError('name') ? 'co-name-err' : undefined}
+                    onChange={(event) => setName(event.target.value)}
+                    onBlur={() => markTouched('name')}
+                  />
+                  {showError('name') && <p id="co-name-err" className={styles.fieldError}>{showError('name')}</p>}
+                </div>
+
+                <div className={styles.field}>
+                  <label htmlFor="co-email" className={styles.label}>Email address</label>
+                  <input
+                    id="co-email"
+                    type="email"
+                    inputMode="email"
+                    className={styles.input}
+                    value={email}
+                    autoComplete="email"
+                    placeholder="you@example.com"
+                    aria-invalid={Boolean(showError('email'))}
+                    aria-describedby={showError('email') ? 'co-email-err' : 'co-email-hint'}
+                    onChange={(event) => setEmail(event.target.value)}
+                    onBlur={() => markTouched('email')}
+                  />
+                  {showError('email') ? (
+                    <p id="co-email-err" className={styles.fieldError}>{showError('email')}</p>
+                  ) : (
+                    <p id="co-email-hint" className={styles.hint}>Your activation link will be sent here.</p>
+                  )}
+                </div>
+              </fieldset>
+
+              {/* Step 2 */}
+              <fieldset className={styles.group}>
+                <legend className={styles.legend}>
+                  <span className={styles.stepNum} aria-hidden="true">2</span>
+                  Birthday star
+                </legend>
+
+                <div className={styles.row}>
+                  <div className={`${styles.field} ${styles.grow}`}>
+                    <label htmlFor="co-kid" className={styles.label}>Birthday kid&apos;s name</label>
+                    <input
+                      id="co-kid"
+                      className={styles.input}
+                      value={kidName}
+                      placeholder="e.g. Grace"
+                      aria-invalid={Boolean(showError('kidName'))}
+                      aria-describedby={showError('kidName') ? 'co-kid-err' : undefined}
+                      onChange={(event) => setKidName(event.target.value)}
+                      onBlur={() => markTouched('kidName')}
+                    />
+                    {showError('kidName') && <p id="co-kid-err" className={styles.fieldError}>{showError('kidName')}</p>}
+                  </div>
+
+                  <div className={`${styles.field} ${styles.ageField}`}>
+                    <label htmlFor="co-age" className={styles.label}>Turning age</label>
+                    <div className={styles.stepper}>
+                      <button
+                        type="button"
+                        className={styles.stepBtn}
+                        onClick={() => changeAge(-1)}
+                        disabled={ageNumber <= 1}
+                        aria-label="Decrease age"
                       >
-                        <ToggleButton value="USD">$49 USD</ToggleButton>
-                        <ToggleButton value="INR">₹4,999 INR</ToggleButton>
-                      </ToggleButtonGroup>
-                    </Stack>
-                  </Box>
-
-                  <Divider />
-
-                  <Stack spacing={1.25}>
-                    <Typography variant="subtitle2" fontWeight={800} color="#382344">
-                      Your details
-                    </Typography>
-                    <TextField
-                      label="Your Full Name"
-                      value={name}
-                      onChange={(event) => setName(event.target.value)}
-                      required
-                      fullWidth
-                    />
-                    <TextField
-                      label="Email Address"
-                      type="email"
-                      value={email}
-                      onChange={(event) => setEmail(event.target.value)}
-                      required
-                      fullWidth
-                    />
-                    <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.25}>
-                      <TextField
-                        label="Birthday Kid's Name"
-                        value={kidName}
-                        onChange={(event) => setKidName(event.target.value)}
-                        required
-                        fullWidth
-                      />
-                      <TextField
-                        label="Turning Age"
+                        −
+                      </button>
+                      <input
+                        id="co-age"
                         type="number"
+                        inputMode="numeric"
+                        min={1}
+                        max={120}
+                        className={styles.stepInput}
                         value={kidAge}
                         onChange={(event) => setKidAge(event.target.value)}
-                        inputProps={{ min: 1, max: 120 }}
-                        sx={{ width: { xs: '100%', sm: 140 } }}
+                        onBlur={() => setKidAge(String(ageNumber))}
                       />
-                    </Stack>
-                  </Stack>
+                      <button
+                        type="button"
+                        className={styles.stepBtn}
+                        onClick={() => changeAge(1)}
+                        disabled={ageNumber >= 120}
+                        aria-label="Increase age"
+                      >
+                        +
+                      </button>
+                    </div>
+                  </div>
+                </div>
 
-                  <Divider />
+                {/* live preview of the star */}
+                <div className={styles.liveCard} aria-live="polite">
+                  <span className={styles.liveCake} aria-hidden="true">🎂</span>
+                  <div>
+                    <p className={styles.liveTitle}>
+                      {kidName.trim() ? `${kidName.trim()} is turning ${ageNumber}!` : 'Your birthday star appears here'}
+                    </p>
+                    <p className={styles.liveSub}>yourparty.site/{checkoutTheme?.slug || 'your-theme'}</p>
+                  </div>
+                </div>
+              </fieldset>
 
-                  <Stack spacing={1.2}>
-                    <Typography variant="subtitle2" fontWeight={800} color="#382344">
-                      What&apos;s included:
-                    </Typography>
-                    {FEATURES.map((feat) => (
-                      <Stack key={feat} direction="row" spacing={1} alignItems="center">
-                        <CheckCircleOutlineIcon sx={{ fontSize: 18, color: '#2e7d32', flexShrink: 0 }} />
-                        <Typography variant="body2" color="text.secondary">{feat}</Typography>
-                      </Stack>
-                    ))}
-                  </Stack>
+              {/* Step 3 */}
+              <fieldset className={styles.group}>
+                <legend className={styles.legend}>
+                  <span className={styles.stepNum} aria-hidden="true">3</span>
+                  Pay in
+                </legend>
 
-                  <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.25}>
-                    <Button
-                      variant="contained"
-                      size="large"
-                      fullWidth
-                      disabled={loading}
-                      onClick={handlePay}
-                      startIcon={loading ? <CircularProgress size={18} color="inherit" /> : <LockOutlinedIcon />}
-                      sx={{
-                        mt: 1,
-                        py: 1.5,
-                        borderRadius: 999,
-                        fontWeight: 800,
-                        bgcolor: '#ad1457',
-                        '&:hover': { bgcolor: '#880e4f' },
-                      }}
-                    >
-                      {loading ? 'Processing...' : `Pay ${currency === 'USD' ? `$${checkoutTheme?.priceUsd || 49}` : `₹${checkoutTheme?.priceInr || 4999}`} & Publish`}
-                    </Button>
-                  </Stack>
-                </Stack>
-              </CardContent>
-            </Card>
-          </Stack>
-        </Container>
-      </Box>
-    </Box>
+                <div className={styles.segment} role="radiogroup" aria-label="Payment currency" data-currency={currency}>
+                  <span className={styles.segmentThumb} aria-hidden="true" />
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked={currency === 'USD'}
+                    className={styles.segmentBtn}
+                    onClick={() => setCurrency('USD')}
+                  >
+                    ${priceUsd} USD
+                  </button>
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked={currency === 'INR'}
+                    className={styles.segmentBtn}
+                    onClick={() => setCurrency('INR')}
+                  >
+                    ₹{priceInr.toLocaleString('en-IN')} INR
+                  </button>
+                </div>
+                <p className={styles.hint}>
+                  {currency === 'USD' ? 'Card payments via Stripe.' : 'UPI, cards and net banking via Razorpay.'}
+                </p>
+              </fieldset>
+            </form>
+
+            {/* ───────── Order summary ───────── */}
+            <aside className={styles.summary}>
+              {checkoutTheme?.previewImage && (
+                <div className={styles.summaryImageWrap}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={checkoutTheme.previewImage} alt={`${themeName} preview`} className={styles.summaryImage} />
+                </div>
+              )}
+
+              <div className={styles.summaryBody}>
+                <p className={styles.summaryLabel}>Your order</p>
+                <h2 className={styles.summaryName}>{themeName}</h2>
+                <p className={styles.summaryMeta}>Full access · Instant publish</p>
+
+                <div className={styles.totalRow}>
+                  <span className={styles.total}>{priceLabel}</span>
+                  <span className={styles.altTotal}>≈ {altPriceLabel}</span>
+                </div>
+
+                <h3 className={styles.includedTitle}>What&apos;s included</h3>
+                <ul className={styles.included}>
+                  {FEATURES.map((feat) => (
+                    <li key={feat} className={styles.includedItem}>
+                      <span className={styles.tick}><CheckIcon /></span>
+                      {feat}
+                    </li>
+                  ))}
+                </ul>
+
+                <button type="submit" form="checkout-form" className={`${styles.payBtn} ${styles.payDesktop}`} disabled={loading}>
+                  {loading ? <span className={styles.spinner} aria-hidden="true" /> : <LockIcon />}
+                  {payLabel}
+                </button>
+                <p className={styles.secure}>Secure checkout · Instant activation link</p>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </main>
+
+      {/* Mobile / tablet sticky pay bar */}
+      <div className={styles.mobileBar}>
+        <div className={styles.mobileTotal}>
+          <span className={styles.mobileTotalLabel}>Total</span>
+          <span className={styles.mobileTotalValue}>{priceLabel}</span>
+        </div>
+        <button type="submit" form="checkout-form" className={styles.payBtn} disabled={loading}>
+          {loading ? <span className={styles.spinner} aria-hidden="true" /> : <LockIcon />}
+          {loading ? 'Processing…' : 'Pay & publish'}
+        </button>
+      </div>
+    </div>
   );
 }
 
 export default function CheckoutPage() {
   return (
-    <Suspense fallback={<Box sx={{ minHeight: '100dvh', display: 'grid', placeItems: 'center' }}><CircularProgress /></Box>}>
+    <Suspense
+      fallback={
+        <div className={styles.loadingScreen}>
+          <span className={styles.spinnerLarge} aria-label="Loading checkout" />
+        </div>
+      }
+    >
       <CheckoutContent />
     </Suspense>
   );
