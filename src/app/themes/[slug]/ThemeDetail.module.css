@@ -33,7 +33,6 @@
     margin: 0 auto;
     position: relative;
     z-index: 1;
-    height: 90vh;
     display: flex;
 }
 
@@ -183,14 +182,34 @@
 .price {
     color: var(--primary);
     font-family: var(--font-fredoka), Fredoka, sans-serif;
-    font-size: clamp(2.2rem, 4vw, 2.8rem);
-    font-weight: 700;
+    font-size: clamp(2.6rem, 4.8vw, 3.35rem);
+    font-weight: 800;
     line-height: 1;
 }
 
 .usd {
-    color: var(--muted-foreground);
+    color: var(--theme-ink);
+    font-size: 1rem;
+    font-weight: 800;
+}
+
+.inr {
+    color: var(--primary);
+    font-family: var(--font-fredoka), Fredoka, sans-serif;
+    font-size: clamp(1.35rem, 2.2vw, 1.7rem);
     font-weight: 700;
+    line-height: 1;
+}
+
+.slash {
+    color: var(--muted-foreground);
+    font-size: 1.15rem;
+    font-weight: 800;
+}
+
+.currency {
+    font-size: 0.55em;
+    letter-spacing: 0.04em;
 }
 
 .oneTime {

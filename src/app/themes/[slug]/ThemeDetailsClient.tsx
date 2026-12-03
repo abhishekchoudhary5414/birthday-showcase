@@ -60,8 +60,9 @@ export function ThemeDetailsClient({ params }: { params: Promise<{ slug: string 
                             <p className={styles.description}>{theme.description}</p>
 
                             <div className={styles.priceRow}>
-                                <span className={styles.price}>₹{theme.priceInr.toLocaleString('en-IN')}</span>
-                                <span className={styles.usd}>/ ${theme.priceUsd} USD</span>
+                                <span className={styles.price}>${theme.priceUsd} <span className={styles.currency}>USD</span></span>
+                                <span className={styles.slash} aria-hidden="true">/</span>
+                                <span className={styles.inr}>₹{theme.priceInr.toLocaleString('en-IN')} <span className={styles.currency}>INR</span></span>
                                 <span className={styles.oneTime}>One-time</span>
                             </div>
 
