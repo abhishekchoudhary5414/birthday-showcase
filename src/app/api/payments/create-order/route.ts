@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
 import { slugifyCustomerName } from '@/lib/auth';
-import { getRazorpayClient, getStripeClient } from '@/lib/payments';
+import { getRazorpayClient } from '@/lib/payments';
 import { getThemeDefinition } from '@/themes/registry';
 
 const createOrderSchema = z.object({
@@ -11,7 +11,7 @@ const createOrderSchema = z.object({
   customerEmail: z.string().email(),
   kidName: z.string().min(1).optional(),
   kidAge: z.number().int().min(1).max(120).optional(),
-  provider: z.enum(['RAZORPAY', 'STRIPE']),
+  provider: z.enum(['RAZORPAY']),
   currency: z.enum(['INR', 'USD', 'GBP', 'EUR', 'AED', 'AUD', 'SGD', 'CAD']).optional(),
 });
 
@@ -39,7 +39,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Invalid checkout details' }, { status: 400 });
     }
 
-    const { themeSlug, customerName, customerEmail, kidName, kidAge, provider } = parsed.data;
+    const { themeSlug, customerName, customerEmail, kidName, kidAge, provider, currency: requestedCurrency } = parsed.data;
     const normalizedEmail = customerEmail.toLowerCase().trim();
 
     const themeDef = getThemeDefinition(themeSlug);
@@ -89,8 +89,8 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    const amount = provider === 'RAZORPAY' ? theme.priceInr * 100 : theme.priceUsd * 100;
-    const currency = provider === 'RAZORPAY' ? 'INR' : 'USD';
+    const currency = requestedCurrency === 'USD' ? 'USD' : 'INR';
+    const amount = currency === 'USD' ? theme.priceUsd * 100 : theme.priceInr * 100;
 
     if (provider === 'RAZORPAY') {
       const rzp = getRazorpayClient();
@@ -144,55 +144,7 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    // STRIPE
-    const stripe = getStripeClient();
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
-    if (!stripe) {
-      return NextResponse.json(
-        { error: 'Stripe is not configured on this server.' },
-        { status: 503 }
-      );
-    }
-
-    const order = await prisma.order.create({
-      data: {
-        userId: user.id,
-        themeId: theme.id,
-        provider: 'STRIPE',
-        providerOrderId: `pending_stripe_${Date.now()}`,
-        amount,
-        currency,
-        status: 'PENDING',
-      },
-    });
-
-    const session = await stripe.checkout.sessions.create({
-      mode: 'payment',
-      customer_email: normalizedEmail,
-      line_items: [
-        {
-          price_data: {
-            currency: 'usd',
-            product_data: { name: theme.name, description: theme.tagline || undefined },
-            unit_amount: amount,
-          },
-          quantity: 1,
-        },
-      ],
-      metadata: { orderId: order.id },
-      success_url: `${appUrl}/admin/login?purchased=1`,
-      cancel_url: `${appUrl}/themes/${theme.slug}?cancelled=1`,
-    });
-
-    await prisma.order.update({
-      where: { id: order.id },
-      data: { providerOrderId: session.id },
-    });
-
-    return NextResponse.json({
-      orderId: order.id,
-      checkoutUrl: session.url,
-    });
+    return NextResponse.json({ error: 'Unsupported payment provider' }, { status: 400 });
   } catch (err) {
     console.error('Create order error:', err);
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });

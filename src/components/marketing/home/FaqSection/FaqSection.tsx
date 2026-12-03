@@ -19,7 +19,7 @@ const FAQS = [
   },
   {
     q: 'What payment methods are supported?',
-    a: 'Secure checkout is available through Razorpay & Stripe for domestic and international credit and debit cards.',
+    a: 'Secure checkout is available through Razorpay for domestic and international credit and debit cards.',
   },
 ];
 

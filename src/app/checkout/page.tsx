@@ -161,7 +161,7 @@ function CheckoutContent() {
         return;
       }
 
-      if (currency === 'INR') {
+      if (currency === 'INR' || currency === 'USD') {
         if (data.simulated) {
           const verifyRes = await fetch('/api/payments/razorpay/verify', {
             method: 'POST',
@@ -432,7 +432,7 @@ function CheckoutContent() {
                   </button>
                 </div>
                 <p className={styles.hint}>
-                  {currency === 'USD' ? 'Card payments via Stripe.' : 'UPI, cards and net banking via Razorpay.'}
+                  {currency === 'USD' ? 'International cards processed securely via Razorpay.' : 'UPI, cards and net banking via Razorpay.'}
                 </p>
               </fieldset>
             </form>
