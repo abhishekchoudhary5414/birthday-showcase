@@ -10,12 +10,14 @@ import { FaqSection } from '@/components/marketing/home/FaqSection/FaqSection';
 import { BlogSection } from '@/components/marketing/home/BlogSection/BlogSection';
 import { FooterSection } from '@/components/marketing/home/FooterSection/FooterSection';
 import HeroSection from '@/components/marketing/home/HeroSection/HeroSection';
+import { ThemesSection } from '@/components/marketing/home/ThemesSection/ThemesSection';
 
 export default function ShowcaseHomePage() {
   return (
     <Box sx={{ minHeight: '100vh', bgcolor: 'background.default' }}>
       <ShowcaseNavbar />
       <HeroSection />
+      <ThemesSection />
       <FeaturesSection />
       <HowItWorksSection />
       <TestimonialsSection />
