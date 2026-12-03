@@ -3,7 +3,7 @@
     "slug": "panda-theme",
     "name": "Panda Birthday Theme",
     "tagline": "Playful bamboo forest theme with interactive games, photo gallery, and wish wall.",
-    "previewImage": "/themes/panda/images/card-bg-panda.png",
+    "previewImage": "/themes/panda-theme-preview.jpg",
     "priceUsd": 49,
     "priceInr": 4999,
     "features": [
@@ -17,7 +17,7 @@
     "slug": "barbie-theme",
     "name": "Barbie & Royal Princess Theme",
     "tagline": "Magical royal palace celebration with fairytale entrance, e-cards, and gift registry.",
-    "previewImage": "/themes/barbie/princess-cake.jpg",
+    "previewImage": "/themes/barbie-theme-preview.jpg",
     "priceUsd": 49,
     "priceInr": 4999,
     "features": [
