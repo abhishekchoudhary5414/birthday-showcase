@@ -27,6 +27,12 @@ export default function AdminLoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [forgotMode, setForgotMode] = useState(false);
+  const [step, setStep] = useState<'email' | 'otp' | 'password'>('email');
+  const [otp, setOtp] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [success, setSuccess] = useState('');
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -46,6 +52,60 @@ export default function AdminLoginPage() {
       router.refresh();
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Login failed');
+      setLoading(false);
+    }
+  };
+
+  const handleForgotSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setError('');
+    setSuccess('');
+    setLoading(true);
+
+    try {
+      if (step === 'email') {
+        const res = await fetch('/api/auth/forgot-password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'send', email: email.trim().toLowerCase() }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to send reset OTP');
+        setSuccess(data.message || 'Password reset OTP sent! Check your inbox.');
+        setOtp('');
+        setStep('otp');
+      } else if (step === 'otp') {
+        if (!/^\d{6}$/.test(otp)) throw new Error('Enter the 6-digit OTP');
+        const res = await fetch('/api/auth/forgot-password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'verify', email: email.trim().toLowerCase(), otp }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Invalid OTP');
+        setSuccess('OTP verified! Choose a new password.');
+        setStep('password');
+      } else if (step === 'password') {
+        if (newPassword.length < 8) throw new Error('Password must be at least 8 characters');
+        if (newPassword !== confirmPassword) throw new Error('Passwords do not match');
+        const res = await fetch('/api/auth/forgot-password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'reset', email: email.trim().toLowerCase(), otp, password: newPassword }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to reset password');
+        setSuccess(data.message || 'Password reset successful! You can now log in.');
+        setForgotMode(false);
+        setStep('email');
+        setPassword('');
+        setOtp('');
+        setNewPassword('');
+        setConfirmPassword('');
+      }
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Operation failed');
+    } finally {
       setLoading(false);
     }
   };
@@ -104,77 +164,228 @@ export default function AdminLoginPage() {
                   <span>{error}</span>
                 </div>
               )}
+              {success && (
+                <div className={styles.alertSuccess} role="alert">
+                  <CheckCircleIcon fontSize="small" />
+                  <span>{success}</span>
+                </div>
+              )}
             </div>
 
-            <form onSubmit={handleSubmit} className={styles.form} noValidate={false}>
-              <div className={styles.field}>
-                <label htmlFor="email" className={styles.label}>
-                  Email address
-                </label>
-                <div className={styles.inputWrap}>
-                  <MailRoundedIcon className={styles.inputIcon} />
-                  <input
-                    id="email"
-                    name="email"
-                    type="email"
-                    inputMode="email"
-                    autoComplete="email"
-                    autoCapitalize="none"
-                    spellCheck={false}
-                    required
-                    placeholder="you@example.com"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value.trimStart())}
-                    onBlur={() => setEmail((v) => v.trim().toLowerCase())}
-                    aria-invalid={Boolean(error)}
-                    className={styles.input}
-                  />
+            {!forgotMode ? (
+              <form onSubmit={handleSubmit} className={styles.form} noValidate={false}>
+                <div className={styles.field}>
+                  <label htmlFor="email" className={styles.label}>
+                    Email address
+                  </label>
+                  <div className={styles.inputWrap}>
+                    <MailRoundedIcon className={styles.inputIcon} />
+                    <input
+                      id="email"
+                      name="email"
+                      type="email"
+                      inputMode="email"
+                      autoComplete="email"
+                      autoCapitalize="none"
+                      spellCheck={false}
+                      required
+                      placeholder="you@example.com"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value.trimStart())}
+                      onBlur={() => setEmail((v) => v.trim().toLowerCase())}
+                      aria-invalid={Boolean(error)}
+                      className={styles.input}
+                    />
+                  </div>
                 </div>
-              </div>
 
-              <div className={styles.field}>
-                <label htmlFor="password" className={styles.label}>
-                  Password
-                </label>
-                <div className={styles.inputWrap}>
-                  <LockRoundedIcon className={styles.inputIcon} />
-                  <input
-                    id="password"
-                    name="password"
-                    type={showPassword ? 'text' : 'password'}
-                    autoComplete="current-password"
-                    required
-                    placeholder="Enter your password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    aria-invalid={Boolean(error)}
-                    className={`${styles.input} ${styles.inputWithToggle}`}
-                  />
+                <div className={styles.field}>
+                  <label htmlFor="password" className={styles.label}>
+                    Password
+                  </label>
+                  <div className={styles.inputWrap}>
+                    <LockRoundedIcon className={styles.inputIcon} />
+                    <input
+                      id="password"
+                      name="password"
+                      type={showPassword ? 'text' : 'password'}
+                      autoComplete="current-password"
+                      required
+                      placeholder="Enter your password"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      aria-invalid={Boolean(error)}
+                      className={`${styles.input} ${styles.inputWithToggle}`}
+                    />
+                    <button
+                      type="button"
+                      className={styles.toggle}
+                      onClick={() => setShowPassword((v) => !v)}
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                      aria-pressed={showPassword}
+                    >
+                      {showPassword ? <VisibilityOffIcon /> : <VisibilityIcon />}
+                    </button>
+                  </div>
+                </div>
+
+                <button type="submit" className={styles.submit} disabled={loading}>
+                  {loading && <span className={styles.spinner} aria-hidden="true" />}
+                  {loading ? 'Signing in…' : 'Sign in'}
+                </button>
+
+                <div className={styles.forgotPassword}>
                   <button
                     type="button"
-                    className={styles.toggle}
-                    onClick={() => setShowPassword((v) => !v)}
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    aria-pressed={showPassword}
+                    className={styles.forgotPasswordButton}
+                    onClick={() => setForgotMode(true)}
                   >
-                    {showPassword ? <VisibilityOffIcon /> : <VisibilityIcon />}
+                    Forgot password?
                   </button>
                 </div>
-              </div>
+              </form>
+            ) : (
+              <form onSubmit={handleForgotSubmit} className={styles.form} noValidate={false}>
+                {step === 'email' && (
+                  <div className={styles.field}>
+                    <label htmlFor="email" className={styles.label}>
+                      Enter your email
+                    </label>
+                    <div className={styles.inputWrap}>
+                      <MailRoundedIcon className={styles.inputIcon} />
+                      <input
+                        id="email"
+                        name="email"
+                        type="email"
+                        inputMode="email"
+                        autoComplete="email"
+                        autoCapitalize="none"
+                        spellCheck={false}
+                        required
+                        placeholder="you@example.com"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value.trimStart())}
+                        onBlur={() => setEmail((v) => v.trim().toLowerCase())}
+                        aria-invalid={Boolean(error)}
+                        className={styles.input}
+                      />
+                    </div>
+                  </div>
+                )}
 
-              <button type="submit" className={styles.submit} disabled={loading}>
-                {loading && <span className={styles.spinner} aria-hidden="true" />}
-                {loading ? 'Signing in…' : 'Sign in'}
-              </button>
-            </form>
+                {step === 'otp' && (
+                  <div className={styles.field}>
+                    <label htmlFor="otp" className={styles.label}>
+                      Enter the OTP
+                    </label>
+                    <div className={styles.inputWrap}>
+                      <LockRoundedIcon className={styles.inputIcon} />
+                      <input
+                        id="otp"
+                        name="otp"
+                        type="text"
+                        required
+                        placeholder="123456"
+                        value={otp}
+                        onChange={(e) => setOtp(e.target.value)}
+                        aria-invalid={Boolean(error)}
+                        className={styles.input}
+                      />
+                    </div>
+                  </div>
+                )}
 
-            <div className={styles.footerRow}>
-              <span className={styles.footerText}>Customer access only</span>
-              <Link href="/" className={styles.backLink}>
-                <ArrowBackIcon fontSize="inherit" />
-                Back to showcase
-              </Link>
-            </div>
+                {step === 'password' && (
+                  <>
+                    <div className={styles.field}>
+                      <label htmlFor="newPassword" className={styles.label}>
+                        New password
+                      </label>
+                      <div className={styles.inputWrap}>
+                        <LockRoundedIcon className={styles.inputIcon} />
+                        <input
+                          id="newPassword"
+                          name="newPassword"
+                          type={showPassword ? 'text' : 'password'}
+                          autoComplete="new-password"
+                          required
+                          placeholder="Enter a new password"
+                          value={newPassword}
+                          onChange={(e) => setNewPassword(e.target.value)}
+                          aria-invalid={Boolean(error)}
+                          className={`${styles.input} ${styles.inputWithToggle}`}
+                        />
+                        <button
+                          type="button"
+                          className={styles.toggle}
+                          onClick={() => setShowPassword((v) => !v)}
+                          aria-label={showPassword ? 'Hide password' : 'Show password'}
+                          aria-pressed={showPassword}
+                        >
+                          {showPassword ? <VisibilityOffIcon /> : <VisibilityIcon />}
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className={styles.field}>
+                      <label htmlFor="confirmPassword" className={styles.label}>
+                        Confirm password
+                      </label>
+                      <div className={styles.inputWrap}>
+                        <LockRoundedIcon className={styles.inputIcon} />
+                        <input
+                          id="confirmPassword"
+                          name="confirmPassword"
+                          type={showPassword ? 'text' : 'password'}
+                          autoComplete="new-password"
+                          required
+                          placeholder="Confirm your new password"
+                          value={confirmPassword}
+                          onChange={(e) => setConfirmPassword(e.target.value)}
+                          aria-invalid={Boolean(error)}
+                          className={`${styles.input} ${styles.inputWithToggle}`}
+                        />
+                        <button
+                          type="button"
+                          className={styles.toggle}
+                          onClick={() => setShowPassword((v) => !v)}
+                          aria-label={showPassword ? 'Hide password' : 'Show password'}
+                          aria-pressed={showPassword}
+                        >
+                          {showPassword ? <VisibilityOffIcon /> : <VisibilityIcon />}
+                        </button>
+                      </div>
+                    </div>
+                  </>
+                )}
+
+                <button type="submit" className={styles.submit} disabled={loading}>
+                  {loading && <span className={styles.spinner} aria-hidden="true" />}
+                  {loading ? 'Processing…' : step === 'email' ? 'Send OTP' : step === 'otp' ? 'Verify OTP' : 'Reset password'}
+                </button>
+
+                {step !== 'email' && (
+                  <div className={styles.backToLogin}>
+                    <button
+                      type="button"
+                      className={styles.backToLoginButton}
+                      onClick={() => {
+                        setForgotMode(false);
+                        setStep('email');
+                        setEmail('');
+                        setOtp('');
+                        setNewPassword('');
+                        setConfirmPassword('');
+                        setError('');
+                        setSuccess('');
+                      }}
+                    >
+                      Back to login
+                    </button>
+                  </div>
+                )}
+              </form>
+            )}
           </div>
         </section>
       </div>
