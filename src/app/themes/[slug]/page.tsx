@@ -344,8 +344,9 @@ export default function ThemeDetailPage({
                   ))}
                 </Stack>
                 <Button
+                  component={Link}
+                  href="/checkout"
                   variant="contained"
-                  onClick={() => setCheckoutOpen(true)}
                   endIcon={<ShoppingBagRoundedIcon />}
                   sx={{
                     mt: 'auto !important',
@@ -364,12 +365,6 @@ export default function ThemeDetailPage({
           </Grid>
         </Grid>
       </Container>
-
-      <ThemeCheckoutDialog
-        open={checkoutOpen}
-        onClose={() => setCheckoutOpen(false)}
-        theme={theme}
-      />
     </Box>
   );
 }

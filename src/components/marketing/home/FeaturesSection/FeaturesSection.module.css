@@ -1,0 +1,221 @@
+/* ---------- Section ---------- */
+.section {
+  position: relative;
+  overflow: hidden;
+  min-height: 720px;
+  display: flex;
+  align-items: center;
+  padding: 96px 0;
+  background:
+    radial-gradient(circle at 12% 18%, rgba(255, 107, 157, 0.14), transparent 22%),
+    radial-gradient(circle at 88% 82%, rgba(94, 200, 242, 0.14), transparent 24%),
+    linear-gradient(135deg, #fffaf4 0%, #fff7fb 52%, #fff1e7 100%);
+  border-bottom: 1px solid rgba(59, 33, 80, 0.08);
+}
+
+.section::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(59, 33, 80, 0.08) 1px, transparent 1.5px);
+  background-size: 28px 28px;
+  mask-image: linear-gradient(to bottom, transparent, #000 20%, #000 80%, transparent);
+  opacity: 0.32;
+  pointer-events: none;
+}
+
+.header {
+  position: relative;
+  z-index: 2;
+  max-width: 760px;
+  margin: 0 auto 44px;
+  text-align: center;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding: 9px 16px;
+  border: 1px solid rgba(255, 107, 157, 0.18);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: 0 10px 24px rgba(59, 33, 80, 0.08);
+  color: var(--primary);
+  font-size: 0.72rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+}
+
+.heading {
+  margin: 0;
+  color: var(--primary);
+  font-family: var(--font-fredoka), Fredoka, system-ui, sans-serif;
+  font-size: clamp(2.35rem, 4.5vw, 4rem);
+  font-weight: 900;
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+}
+
+.headingAccent {
+  display: block;
+  margin-top: 6px;
+  background: linear-gradient(90deg, var(--secondary), #ffb347, #a78bfa);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.subtitle {
+  max-width: 650px;
+  margin: 16px auto 0;
+  color: var(--muted-foreground);
+  font-size: clamp(1rem, 1.5vw, 1.12rem);
+  line-height: 1.7;
+}
+
+.card {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid rgba(59, 33, 80, 0.08) !important;
+  border-radius: 26px !important;
+  background: rgba(255, 255, 255, 0.88) !important;
+  box-shadow: 0 18px 42px rgba(59, 33, 80, 0.08) !important;
+  text-align: center;
+  backdrop-filter: blur(12px);
+  transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
+}
+
+.card::after {
+  content: "";
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  bottom: 0;
+  height: 5px;
+  border-radius: 999px 999px 0 0;
+  background: linear-gradient(90deg, var(--secondary), #ffb347, #5ec8f2);
+  opacity: 0;
+  transition: opacity 0.28s ease;
+}
+
+.card:hover {
+  transform: translateY(-8px);
+  border-color: rgba(255, 107, 157, 0.22) !important;
+  box-shadow: 0 24px 55px rgba(59, 33, 80, 0.13) !important;
+}
+
+.card:hover::after { opacity: 1; }
+
+.cardContent {
+  display: flex;
+  min-height: 270px;
+  flex-direction: column;
+  align-items: center;
+  padding: 30px 22px 28px !important;
+}
+
+.illustration {
+  width: 86px;
+  height: 86px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 20px;
+  border: 1px solid rgba(255, 107, 157, 0.12);
+  border-radius: 50% 50% 44% 44%;
+  background: linear-gradient(145deg, #fff1f7, #f2efff);
+  box-shadow: inset 0 0 0 8px rgba(255, 255, 255, 0.75), 0 14px 30px rgba(59, 33, 80, 0.08);
+}
+
+.illustration svg { font-size: 38px; }
+
+.cardTitle {
+  margin: 0 0 10px;
+  color: var(--primary);
+  font-family: var(--font-fredoka), Fredoka, system-ui, sans-serif;
+  font-size: 1.25rem;
+  font-weight: 900;
+}
+
+.cardDesc {
+  max-width: 250px;
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 0.94rem;
+  line-height: 1.65;
+}
+
+/* ---------- Balloons ---------- */
+.balloonField {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.balloon {
+  position: absolute;
+  width: 58px;
+  height: 72px;
+  border-radius: 52% 52% 48% 48%;
+  box-shadow: inset -10px -12px 18px rgba(59, 33, 80, 0.12), inset 8px 8px 12px rgba(255, 255, 255, 0.55), 0 18px 30px rgba(59, 33, 80, 0.10);
+  animation: balloonFloat 6s ease-in-out infinite;
+}
+
+.balloon::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -7px;
+  width: 11px;
+  height: 10px;
+  transform: translateX(-50%) rotate(45deg);
+  background: inherit;
+  border-radius: 2px;
+}
+
+.balloon::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 1px;
+  height: 74px;
+  background: linear-gradient(rgba(59,33,80,.28), transparent);
+  transform-origin: top;
+  animation: stringSway 3.2s ease-in-out infinite alternate;
+}
+
+.balloonPink { left: 2.5%; top: 12%; background: var(--secondary); animation-delay: -1s; }
+.balloonYellow { right: 4%; top: 8%; width: 66px; height: 82px; background: #ffd93d; animation-delay: -3.4s; }
+.balloonBlue { left: 7%; bottom: 8%; background: #5ec8f2; width: 48px; height: 60px; animation-delay: -2.2s; }
+.balloonPurple { right: 7%; bottom: 10%; background: #a78bfa; width: 52px; height: 65px; animation-delay: -4.6s; }
+.balloonMint { left: 50%; top: 5%; width: 42px; height: 52px; background: #7ed9a1; opacity: 0.8; animation-delay: -5.2s; }
+
+@keyframes balloonFloat {
+  0%, 100% { transform: translateY(0) rotate(-4deg); }
+  50% { transform: translateY(-18px) rotate(5deg); }
+}
+
+@keyframes stringSway {
+  from { transform: rotate(-5deg); }
+  to { transform: rotate(5deg); }
+}
+
+@media (max-width: 899px) {
+  .section { min-height: auto; padding: 72px 0; }
+  .cardContent { min-height: 235px; }
+  .header { margin-bottom: 32px; }
+  .balloonMint { display: none; }
+  .balloon { width: 42px; height: 52px; }
+  .balloonPink { left: -12px; }
+  .balloonYellow { right: -16px; }
+  .balloonBlue, .balloonPurple { bottom: 3%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .balloon { animation: none; }
+  .balloon::after { animation: none; }
+}

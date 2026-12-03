@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Sparkles, X, ChevronLeft, ChevronRight, Eye, Crown } from "lucide-react";
 import { PRINCESSES } from "./FlyingPrincesses";
 
@@ -13,6 +13,43 @@ export default function GallerySection({
 } = {}) {
   const [filter, setFilter] = useState<string>("All");
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const [uploadedItems, setUploadedItems] = useState<Array<{
+    id: string | number;
+    title: string;
+    subtitle: string;
+    category: string;
+    url: string;
+    accentColor: string;
+    caption: string;
+  }>>([]);
+
+  useEffect(() => {
+    if (!websiteId || isPreview) return;
+    let active = true;
+    fetch(`/api/gallery?websiteId=${encodeURIComponent(websiteId)}`, { cache: "no-store" })
+      .then((res) => res.json())
+      .then((data) => {
+        if (!active) return;
+        const photos = Array.isArray(data?.section?.photos) ? data.section.photos : [];
+        if (photos.length > 0) {
+          setUploadedItems(
+            photos.map((p: any, idx: number) => ({
+              id: p.id || idx + 1,
+              title: p.caption || p.title || `Royal Memory ${idx + 1}`,
+              subtitle: "Uploaded Photo",
+              category: "Uploaded Gallery",
+              url: p.imageUrl || p.url,
+              accentColor: "#D6B36A",
+              caption: p.caption || "Uploaded birthday celebration photo.",
+            }))
+          );
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [websiteId, isPreview]);
 
   const categories = ["All", "Royal Princesses", "Palace & Party"];
 
@@ -48,7 +85,7 @@ export default function GallerySection({
     },
   ];
 
-  const allItems = [...princessGalleryItems, ...celebrationItems];
+  const allItems = uploadedItems.length > 0 ? uploadedItems : [...princessGalleryItems, ...celebrationItems];
 
   const filteredItems =
     filter === "All"

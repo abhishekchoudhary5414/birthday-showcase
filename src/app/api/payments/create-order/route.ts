@@ -12,6 +12,7 @@ const createOrderSchema = z.object({
   kidName: z.string().min(1).optional(),
   kidAge: z.number().int().min(1).max(120).optional(),
   provider: z.enum(['RAZORPAY', 'STRIPE']),
+  currency: z.enum(['INR', 'USD', 'GBP', 'EUR', 'AED', 'AUD', 'SGD', 'CAD']).optional(),
 });
 
 async function generateNumberedKidSlug(kidName: string): Promise<string> {

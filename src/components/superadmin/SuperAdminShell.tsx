@@ -26,12 +26,13 @@ import ContactMailIcon from '@mui/icons-material/ContactMail';
 
 const DRAWER_WIDTH = 250;
 
-type SectionKey = 'purchases' | 'themes' | 'websites' | 'enquiries';
+type SectionKey = 'purchases' | 'transactions' | 'themes' | 'websites' | 'enquiries';
 
 export function SuperAdminShell({
   userName,
   userEmail,
   purchasesSection,
+  transactionsSection,
   themesSection,
   websitesSection,
   enquiriesSection,
@@ -39,6 +40,7 @@ export function SuperAdminShell({
   userName: string;
   userEmail: string;
   purchasesSection: React.ReactNode;
+  transactionsSection?: React.ReactNode;
   themesSection: React.ReactNode;
   websitesSection: React.ReactNode;
   enquiriesSection: React.ReactNode;
@@ -66,6 +68,7 @@ export function SuperAdminShell({
         {(
           [
             { key: 'purchases', label: 'All Purchases', icon: <ReceiptLongIcon fontSize="small" /> },
+            { key: 'transactions', label: 'Transactions & Refunds', icon: <ReceiptLongIcon fontSize="small" /> },
             { key: 'themes', label: 'Theme Breakdown', icon: <PaletteIcon fontSize="small" /> },
             { key: 'websites', label: 'Customer Websites', icon: <PublicIcon fontSize="small" /> },
             { key: 'enquiries', label: 'Enquiries & Leads', icon: <ContactMailIcon fontSize="small" /> },
@@ -176,7 +179,12 @@ export function SuperAdminShell({
           minWidth: 0,
         }}
       >
-        {activeSection === 'purchases' && purchasesSection}
+        {activeSection === 'purchases' && (
+          <>
+            {purchasesSection}
+          </>
+        )}
+        {activeSection === 'transactions' && (transactionsSection || purchasesSection)}
         {activeSection === 'themes' && themesSection}
         {activeSection === 'websites' && websitesSection}
         {activeSection === 'enquiries' && enquiriesSection}

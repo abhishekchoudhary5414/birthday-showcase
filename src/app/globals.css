@@ -1,13 +1,16 @@
 :root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
-  --primary: #6c5ce7;
+  --background: #fffaf4;
+  --foreground: #3b2150;
+  --primary: #3b2150;
   --primary-foreground: #ffffff;
-  --secondary: #ec4899;
+  --secondary: #ff6b9d;
   --secondary-foreground: #ffffff;
-  --muted: #f1f5f9;
-  --muted-foreground: #64748b;
-  --border: #e2e8f0;
+  --accent: #5ec8f2;
+  --hero-bg: #fff7fb;
+  --hero-accent: #ffeaf2;
+  --muted: #f7eff3;
+  --muted-foreground: #7a6788;
+  --border: #eadfe6;
   --card: #ffffff;
   --card-foreground: #0f172a;
   --success: #10b981;

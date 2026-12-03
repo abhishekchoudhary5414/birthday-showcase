@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import {
   Box,
+  Button,
   Chip,
   Table,
   TableBody,
@@ -30,6 +31,24 @@ export interface PurchaseRow {
 export function PurchasesTableClient({ purchases }: { purchases: PurchaseRow[] }) {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+  const [refundingId, setRefundingId] = useState<string | null>(null);
+  const [refundedIds, setRefundedIds] = useState<Record<string, boolean>>({});
+
+  const handleRefund = async (purchaseId: string) => {
+    setRefundingId(purchaseId);
+    try {
+      const res = await fetch('/api/superadmin/refund', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ purchaseId }),
+      });
+      if (res.ok) {
+        setRefundedIds((prev) => ({ ...prev, [purchaseId]: true }));
+      }
+    } finally {
+      setRefundingId(null);
+    }
+  };
 
   const paged =
     pageSize === -1

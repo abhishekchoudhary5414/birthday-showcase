@@ -95,7 +95,7 @@ export function EnquiriesTableClient({ enquiries }: { enquiries: EnquiryRow[] })
                   <TableCell>{filtered.indexOf(e) + 1}</TableCell>
                   <TableCell sx={{ fontWeight: 700 }}>{e.name || '—'}</TableCell>
                   <TableCell>{e.email || '—'}</TableCell>
-                  <TableCell>{e.phone || '—'}</TableCell>
+                  <TableCell>{e.phone ? (e.phone.trim().startsWith('+') ? e.phone : `+91 ${e.phone}`) : '—'}</TableCell>
                   <TableCell>{e.message || '—'}</TableCell>
                   <TableCell>{new Date(e.createdAt).toLocaleDateString()}</TableCell>
                   <TableCell align="right">

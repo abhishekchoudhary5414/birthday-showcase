@@ -6,11 +6,11 @@ export const saasTheme = createTheme({
   cssVariables: true,
   palette: {
     primary: {
-      main: '#6c5ce7',
+      main: '#3b2150',
       contrastText: '#ffffff',
     },
     secondary: {
-      main: '#ec4899',
+      main: '#ff6b9d',
       contrastText: '#ffffff',
     },
     success: {

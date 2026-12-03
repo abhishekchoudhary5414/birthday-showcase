@@ -38,6 +38,11 @@ declare global {
 }
 
 export function ThemeCheckoutDialog({ open, onClose, theme }: Props) {
+  useEffect(() => {
+    if (!open || !theme) return;
+    const amount = Math.round((theme.priceInr || 99900) / 100);
+    window.location.href = `/checkout?theme=${encodeURIComponent(theme.name)}&slug=${encodeURIComponent(theme.slug)}&amount=${amount}`;
+  }, [open, theme]);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [kidName, setKidName] = useState('');

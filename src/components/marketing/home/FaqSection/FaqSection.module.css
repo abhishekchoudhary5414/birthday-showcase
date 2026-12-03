@@ -1,0 +1,33 @@
+.section {
+  position: relative;
+  overflow: hidden;
+  background: #fffaf7;
+  padding: 80px 0;
+  border-top: 1px solid rgba(236, 72, 153, 0.1);
+}
+
+.heading {
+  max-width: 760px;
+  font-family: var(--font-fredoka), Fredoka, sans-serif;
+  font-weight: 800;
+  font-size: clamp(2.25rem, 4vw, 3.5rem);
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+}
+
+.headingAccent {
+  display: block;
+  color: #ec4899;
+}
+
+.accordion {
+  border: 1px solid rgba(236, 72, 153, 0.12);
+  border-radius: 20px !important;
+  background: #fff;
+  box-shadow: 0 12px 32px rgba(74, 35, 90, 0.06);
+  overflow: hidden;
+}
+
+.accordion::before {
+  display: none;
+}

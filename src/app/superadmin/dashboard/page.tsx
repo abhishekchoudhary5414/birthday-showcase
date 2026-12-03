@@ -19,6 +19,7 @@ import { prisma } from '@/lib/prisma';
 import { SuperAdminShell } from '@/components/superadmin/SuperAdminShell';
 import { EnquiriesTableClient } from '@/components/superadmin/EnquiriesTableClient';
 import { PurchasesTableClient } from '@/components/superadmin/PurchasesTableClient';
+import { SuperAdminCharts } from '@/components/superadmin/SuperAdminCharts';
 
 export default async function SuperAdminDashboardPage() {
   const user = await getCurrentUser();
@@ -53,6 +54,29 @@ export default async function SuperAdminDashboardPage() {
     purchases
       .filter((p) => p.order?.currency === 'INR')
       .reduce((sum, p) => sum + (p.order?.amount || 0), 0) / 100;
+
+  const revenueByDate = new Map<string, { revenue: number; purchases: number }>();
+  const themeCounts = new Map<string, number>();
+
+  for (const p of [...purchases].reverse()) {
+    const label = new Date(p.purchasedAt).toLocaleDateString('en-IN', { month: 'short', day: 'numeric' });
+    const prev = revenueByDate.get(label) || { revenue: 0, purchases: 0 };
+    const inr = p.order?.currency === 'INR' ? (p.order?.amount || 0) / 100 : 0;
+    revenueByDate.set(label, { revenue: prev.revenue + inr, purchases: prev.purchases + 1 });
+
+    const themeName = p.theme?.name || 'Other';
+    themeCounts.set(themeName, (themeCounts.get(themeName) || 0) + 1);
+  }
+
+  const revenueSeries = Array.from(revenueByDate.entries()).map(([date, val]) => ({
+    date,
+    revenue: val.revenue,
+    purchases: val.purchases,
+  }));
+  const themeBreakdown = Array.from(themeCounts.entries()).map(([theme, count]) => ({
+    theme,
+    count,
+  }));
 
   const stats = [
     { label: 'Total Purchases', value: purchases.length, icon: <ReceiptLongIcon />, color: '#4f46e5' },

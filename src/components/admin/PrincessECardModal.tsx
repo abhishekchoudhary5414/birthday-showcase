@@ -101,6 +101,17 @@ export function PrincessECardModal({
             border: '2px solid #d4af37',
           }}
         >
+          <Box
+            sx={{
+              position: 'absolute',
+              inset: 0,
+              backgroundImage: 'url(/fairy-castle.jpg)',
+              backgroundSize: 'cover',
+              backgroundPosition: 'center',
+              opacity: 0.16,
+              pointerEvents: 'none',
+            }}
+          />
           <Stack direction="row" justifyContent="center" alignItems="center" spacing={1.5} mb={2}>
             <Box
               component="img"
@@ -129,23 +140,48 @@ export function PrincessECardModal({
             />
           </Stack>
 
-          <Typography variant="subtitle1" sx={{ color: '#9d174d', fontStyle: 'italic', fontWeight: 600 }}>
+          <Typography
+            variant="subtitle1"
+            sx={{ color: '#6b1d3a', fontFamily: 'Georgia, "Times New Roman", serif', fontStyle: 'italic', fontWeight: 600 }}
+          >
             {mode === 'thankyou' ? 'With Royal Gratitude, Thank You' : 'By Royal Decree, You Are Invited to'}
           </Typography>
-          <Typography variant="h5" fontWeight={800} sx={{ color: '#4a044e', mb: 1.5 }}>
+          <Typography
+            variant="h4"
+            sx={{
+              color: '#7a0e36',
+              fontFamily: '"Brush Script MT", "Segoe Script", Georgia, serif',
+              fontStyle: 'italic',
+              fontWeight: 700,
+              lineHeight: 1.1,
+              mt: 0.5,
+            }}
+          >
             {childName}&apos;s {age}
-            {age === 1 ? 'st' : age === 2 ? 'nd' : age === 3 ? 'rd' : 'th'} Royal{' '}
-            <span style={{ color: '#b45309' }}>Birthday</span>
+            {age === 1 ? 'st' : age === 2 ? 'nd' : age === 3 ? 'rd' : 'th'} Royal
+          </Typography>
+          <Typography
+            variant="h3"
+            sx={{
+              color: '#c68b1f',
+              fontFamily: '"Brush Script MT", "Segoe Script", Georgia, serif',
+              fontStyle: 'italic',
+              fontWeight: 700,
+              lineHeight: 1.05,
+              mb: 1.5,
+            }}
+          >
+            Birthday
           </Typography>
 
-          <Typography variant="caption" sx={{ color: '#b45309', letterSpacing: 1.5, fontWeight: 700 }}>
+          <Typography variant="caption" sx={{ color: '#7a0e36', letterSpacing: 2.5, fontWeight: 700, fontFamily: 'Georgia, serif' }}>
             HONORED GUEST
           </Typography>
-          <Typography variant="h6" fontWeight={800} sx={{ color: '#4a044e', mb: 1.5 }}>
+          <Typography variant="h6" fontWeight={800} sx={{ color: '#6b0f32', fontFamily: 'Georgia, "Times New Roman", serif', mb: 1.5 }}>
             {guestName}
           </Typography>
 
-          <Typography variant="body2" sx={{ color: '#6b21a8', mb: 2 }}>
+          <Typography variant="body2" sx={{ color: '#6b1d3a', fontFamily: 'Georgia, "Times New Roman", serif', fontStyle: 'italic', mb: 2 }}>
             {mode === 'thankyou'
               ? `Thank you for gracing ${childName}'s royal celebration with your presence and blessings!`
               : `Join us for an enchanting evening of royal elegance, music, and fairytale magic!`}
@@ -153,12 +189,13 @@ export function PrincessECardModal({
 
           <Box
             sx={{
-              bgcolor: 'rgba(255,255,255,0.92)',
-              borderRadius: 2.5,
-              p: 2,
+              bgcolor: 'rgba(255,255,255,0.95)',
+              borderRadius: 3,
+              p: 2.2,
               textAlign: 'left',
-              border: '1px solid #f3e8ff',
-              mb: 2,
+              border: '1.5px solid #d4af37',
+              boxShadow: '0 6px 20px rgba(212, 175, 55, 0.16)',
+              mb: 2.5,
             }}
           >
             <Stack spacing={1.2}>
@@ -177,9 +214,22 @@ export function PrincessECardModal({
             </Stack>
           </Box>
 
-          <Typography variant="subtitle2" sx={{ color: '#9d174d', fontStyle: 'italic', fontWeight: 700 }}>
-            Warmly, {childName} &amp; Royal Family
-          </Typography>
+          <Box
+            sx={{
+              display: 'inline-block',
+              px: 3.5,
+              py: 1,
+              borderRadius: '999px',
+              background: 'linear-gradient(135deg, #881337 0%, #9f1239 50%, #881337 100%)',
+              border: '1.5px solid #d4af37',
+              boxShadow: '0 6px 16px rgba(136, 19, 55, 0.28)',
+              mt: 0.5,
+            }}
+          >
+            <Typography variant="subtitle2" sx={{ color: '#fff8e7', fontStyle: 'italic', fontWeight: 700, letterSpacing: 0.4 }}>
+              Warmly, {childName} &amp; Royal Family
+            </Typography>
+          </Box>
         </Box>
       </DialogContent>
       <DialogActions>

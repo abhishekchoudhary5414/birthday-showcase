@@ -230,7 +230,7 @@ export default function GiftRegistrySection({
                     objectFit: "cover",
                   }}
                 />
-                {item.isReserved && (
+                {(item.isReserved || (item as any).reserved || item.reservedBy) && (
                   <div
                     style={{
                       position: "absolute",
@@ -300,7 +300,7 @@ export default function GiftRegistrySection({
                 </p>
 
                 <div style={{ display: "flex", gap: "10px", marginTop: "auto" }}>
-                  {!item.isReserved ? (
+                  {!(item.isReserved || (item as any).reserved || item.reservedBy) ? (
                     <button
                       onClick={() => setReservingGift(item)}
                       style={{

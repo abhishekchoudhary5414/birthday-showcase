@@ -12,13 +12,28 @@ import {
   Stack,
   Alert,
   Grid2 as Grid,
+  MenuItem,
 } from '@mui/material';
 import SendIcon from '@mui/icons-material/Send';
 import SupportAgentIcon from '@mui/icons-material/SupportAgent';
 
+const COUNTRY_CODES = [
+  { code: '+91', label: '🇮🇳 +91 (India)' },
+  { code: '+1', label: '🇺🇸 +1 (US/Canada)' },
+  { code: '+44', label: '🇬🇧 +44 (UK)' },
+  { code: '+971', label: '🇦🇪 +971 (UAE)' },
+  { code: '+61', label: '🇦🇺 +61 (Australia)' },
+  { code: '+65', label: '🇸🇬 +65 (Singapore)' },
+  { code: '+49', label: '🇩🇪 +49 (Germany)' },
+  { code: '+33', label: '🇫🇷 +33 (France)' },
+  { code: '+81', label: '🇯🇵 +81 (Japan)' },
+  { code: '+966', label: '🇸🇦 +966 (Saudi Arabia)' },
+];
+
 export function ContactEnquirySection() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  const [countryCode, setCountryCode] = useState('+1');
   const [phone, setPhone] = useState('');
   const [message, setMessage] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -35,7 +50,13 @@ export function ContactEnquirySection() {
       const res = await fetch('/api/enquiries', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, email, phone, message, source: 'contact_section' }),
+        body: JSON.stringify({
+          name,
+          email,
+          phone: phone.trim() ? `${countryCode} ${phone.trim()}` : '',
+          message,
+          source: 'contact_section',
+        }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed to submit');
@@ -85,7 +106,21 @@ export function ContactEnquirySection() {
                     <TextField label="Email Address" type="email" value={email} onChange={(e) => setEmail(e.target.value)} fullWidth size="small" />
                   </Grid>
                   <Grid size={{ xs: 12, sm: 4 }}>
-                    <TextField label="Phone / WhatsApp" value={phone} onChange={(e) => setPhone(e.target.value)} fullWidth size="small" />
+                    <Stack direction="row" spacing={1}>
+                      <TextField
+                        select
+                        label="Code"
+                        value={countryCode}
+                        onChange={(e) => setCountryCode(e.target.value)}
+                        size="small"
+                        sx={{ minWidth: 110 }}
+                      >
+                        {COUNTRY_CODES.map((c) => (
+                          <MenuItem key={c.code} value={c.code}>{c.label}</MenuItem>
+                        ))}
+                      </TextField>
+                      <TextField label="Phone / WhatsApp" value={phone} onChange={(e) => setPhone(e.target.value)} fullWidth size="small" />
+                    </Stack>
                   </Grid>
                 </Grid>
                 <TextField

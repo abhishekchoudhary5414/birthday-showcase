@@ -14,11 +14,25 @@ import {
   Alert,
   Tooltip,
   IconButton,
+  MenuItem,
 } from '@mui/material';
 import WhatsAppIcon from '@mui/icons-material/WhatsApp';
 import SupportAgentIcon from '@mui/icons-material/SupportAgent';
 import CelebrationIcon from '@mui/icons-material/Celebration';
 import CloseIcon from '@mui/icons-material/Close';
+
+const COUNTRY_CODES = [
+  { code: '+91', label: '🇮🇳 +91 (India)' },
+  { code: '+1', label: '🇺🇸 +1 (US/Canada)' },
+  { code: '+44', label: '🇬🇧 +44 (UK)' },
+  { code: '+971', label: '🇦🇪 +971 (UAE)' },
+  { code: '+61', label: '🇦🇺 +61 (Australia)' },
+  { code: '+65', label: '🇸🇬 +65 (Singapore)' },
+  { code: '+49', label: '🇩🇪 +49 (Germany)' },
+  { code: '+33', label: '🇫🇷 +33 (France)' },
+  { code: '+81', label: '🇯🇵 +81 (Japan)' },
+  { code: '+966', label: '🇸🇦 +966 (Saudi Arabia)' },
+];
 
 export function MarketingFloatingWidgets() {
   const [open, setOpen] = useState(false);
@@ -29,6 +43,7 @@ export function MarketingFloatingWidgets() {
   }, []);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  const [countryCode, setCountryCode] = useState('+1');
   const [phone, setPhone] = useState('');
   const [message, setMessage] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -135,7 +150,21 @@ export function MarketingFloatingWidgets() {
               {error && <Alert severity="error">{error}</Alert>}
               <TextField label="Your Name *" value={name} onChange={(e) => setName(e.target.value)} required fullWidth size="small" />
               <TextField label="Email Address" type="email" value={email} onChange={(e) => setEmail(e.target.value)} fullWidth size="small" />
-              <TextField label="Phone / WhatsApp" value={phone} onChange={(e) => setPhone(e.target.value)} fullWidth size="small" />
+              <Stack direction="row" spacing={1}>
+                <TextField
+                  select
+                  label="Code"
+                  value={countryCode}
+                  onChange={(e) => setCountryCode(e.target.value)}
+                  size="small"
+                  sx={{ minWidth: 115 }}
+                >
+                  {COUNTRY_CODES.map((c) => (
+                    <MenuItem key={c.code} value={c.code}>{c.label}</MenuItem>
+                  ))}
+                </TextField>
+                <TextField label="Phone / WhatsApp" value={phone} onChange={(e) => setPhone(e.target.value)} fullWidth size="small" />
+              </Stack>
               <TextField
                 label="Message / Enquiry *"
                 multiline
