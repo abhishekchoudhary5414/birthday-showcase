@@ -1,19 +1,19 @@
 /* ============================ Design tokens ============================ */
 .hero {
-  --cream: #fffaf4;
-  --blush: #ffeaf2;
-  --pink: #ff6b9d;
-  --coral: #ff8a65;
-  --sun: #ffd93d;
-  --orange: #ffb347;
-  --sky: #5ec8f2;
-  --mint: #7ed9a1;
-  --lilac: #a78bfa;
-  --ink: #3b2150;
-  --muted: #7a6788;
-  --card: rgba(255, 255, 255, 0.82);
-  --card-border: rgba(255, 107, 157, 0.18);
-  --shadow: 0 14px 34px rgba(173, 95, 140, 0.18);
+  --cream: var(--background);
+  --blush: var(--hero-accent);
+  --pink: var(--secondary);
+  --coral: var(--warning);
+  --sun: var(--warning);
+  --orange: var(--warning);
+  --sky: var(--accent);
+  --mint: var(--success);
+  --lilac: var(--accent);
+  --ink: var(--foreground);
+  --muted: var(--muted-foreground);
+  --card: color-mix(in srgb, var(--card) 82%, transparent);
+  --card-border: color-mix(in srgb, var(--secondary) 18%, transparent);
+  --shadow: 0 14px 34px color-mix(in srgb, var(--primary) 18%, transparent);
   --mx: 0;
   --my: 0;
 
@@ -26,7 +26,7 @@
   color: var(--ink);
   background:
     radial-gradient(circle at 1px 1px, rgba(255, 107, 157, 0.12) 1.5px, transparent 2px) 0 0 / 28px 28px,
-    linear-gradient(160deg, var(--cream) 0%, var(--blush) 55%, #fff1e0 100%);
+    linear-gradient(160deg, var(--cream) 0%, var(--blush) 55%, var(--accent-bg) 100%);
   font-family: "Poppins", "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
   isolation: isolate;
 }
@@ -45,9 +45,9 @@
   opacity: 0.55;
   animation: blobMove 20s ease-in-out infinite alternate;
 }
-.blobOne   { width: 420px; height: 420px; background: #ffc2d9; top: -120px; left: -100px; }
-.blobTwo   { width: 380px; height: 380px; background: #bfe9fb; bottom: -140px; right: -60px; animation-delay: -7s; }
-.blobThree { width: 280px; height: 280px; background: #ffe6a3; top: 38%; left: 42%; opacity: 0.45; animation-delay: -13s; }
+.blobOne   { width: 420px; height: 420px; background: var(--pink); top: -120px; left: -100px; }
+.blobTwo   { width: 380px; height: 380px; background: var(--sky); bottom: -140px; right: -60px; animation-delay: -7s; }
+.blobThree { width: 280px; height: 280px; background: var(--coral); top: 38%; left: 42%; opacity: 0.45; animation-delay: -13s; }
 
 @keyframes blobMove {
   from { transform: translate3d(0, 0, 0) scale(1); }
@@ -171,7 +171,6 @@
   font-weight: 900;
   font-size: 1.1rem;
   color: var(--pink);
-  text-shadow: 0 2px 0 #fff;
   opacity: 0;
   white-space: nowrap;
 }
