@@ -23,7 +23,11 @@ export function ThemeDetailsClient({ params }: { params: Promise<{ slug: string 
 
     const isPrincess = /barbie|princess/i.test(theme.slug);
     const variant = isPrincess ? 'princess' : 'panda';
-    const checkoutUrl = `/checkout?theme=${encodeURIComponent(theme.name)}&slug=${encodeURIComponent(theme.slug)}&amount=${theme.priceInr}`;
+    const openCheckout = () => {
+        window.sessionStorage.setItem('checkoutThemeSlug', theme.slug);
+    };
+
+    const checkoutUrl = '/checkout';
 
     return (
         <main className={styles.page} data-variant={variant}>
@@ -70,7 +74,7 @@ export function ThemeDetailsClient({ params }: { params: Promise<{ slug: string 
                                 <Link href={`/preview/${theme.slug}`} className={`${styles.action} ${styles.previewAction}`}>
                                     Live preview
                                 </Link>
-                                <Link href={checkoutUrl} className={`${styles.action} ${styles.getNow}`}>
+                                <Link href={checkoutUrl} className={`${styles.action} ${styles.getNow}`} onClick={openCheckout}>
                                     Get now <span aria-hidden="true">→</span>
                                 </Link>
                             </div>
@@ -153,7 +157,7 @@ export function ThemeDetailsClient({ params }: { params: Promise<{ slug: string 
                                 ))}
                             </ol>
 
-                            <Link href={checkoutUrl} className={styles.customizeAction}>
+                            <Link href={checkoutUrl} className={styles.customizeAction} onClick={openCheckout}>
                                 Get this theme <span aria-hidden="true">→</span>
                             </Link>
                         </aside>

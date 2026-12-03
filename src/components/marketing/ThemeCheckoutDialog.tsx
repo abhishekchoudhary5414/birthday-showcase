@@ -40,7 +40,8 @@ declare global {
 export function ThemeCheckoutDialog({ open, onClose, theme }: Props) {
   useEffect(() => {
     if (!open || !theme) return;
-    window.location.href = `/checkout?theme=${encodeURIComponent(theme.name)}&slug=${encodeURIComponent(theme.slug)}&amount=${theme.priceInr}`;
+    window.sessionStorage.setItem('checkoutThemeSlug', theme.slug);
+    window.location.href = '/checkout';
   }, [open, theme]);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');

@@ -1,7 +1,6 @@
 'use client';
 
-import React, { Suspense, useState } from 'react';
-import Link from 'next/link';
+import React, { Suspense, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
   Alert,
@@ -15,6 +14,8 @@ import {
   Divider,
   Stack,
   TextField,
+  ToggleButton,
+  ToggleButtonGroup,
   Typography,
 } from '@mui/material';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
@@ -36,16 +37,33 @@ function CheckoutContent() {
   const searchParams = useSearchParams();
   const slug = searchParams.get('slug') || '';
   const selectedTheme = getThemeDefinition(slug);
-  const themeName = selectedTheme?.name || searchParams.get('theme') || 'BirthdayShowcase Premium';
-  const amount = selectedTheme?.priceInr || 4999;
-  const websiteId = searchParams.get('websiteId') || '';
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [kidName, setKidName] = useState('');
   const [kidAge, setKidAge] = useState('1');
+  const [currency, setCurrency] = useState<'USD' | 'INR'>('USD');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [selectedThemeState, setSelectedThemeState] = useState(selectedTheme);
+
+  useEffect(() => {
+    if (selectedThemeState) {
+      window.sessionStorage.setItem('checkoutThemeSlug', selectedThemeState.slug);
+      window.history.replaceState(null, '', '/checkout');
+      return;
+    }
+
+    const storedSlug = window.sessionStorage.getItem('checkoutThemeSlug');
+    if (storedSlug) {
+      setSelectedThemeState(getThemeDefinition(storedSlug));
+      window.history.replaceState(null, '', '/checkout');
+    }
+  }, [selectedThemeState]);
+
+  const checkoutTheme = selectedThemeState;
+  const themeName = checkoutTheme?.name || 'BirthdayShowcase Premium';
+  const amount = currency === 'USD' ? checkoutTheme?.priceUsd || 49 : checkoutTheme?.priceInr || 4999;
 
   const handlePay = async () => {
     if (!name.trim() || !email.trim() || !kidName.trim()) {
@@ -53,7 +71,7 @@ function CheckoutContent() {
       return;
     }
 
-    if (!selectedTheme) {
+    if (!checkoutTheme) {
       setError('Please select a valid theme before continuing.');
       return;
     }
@@ -65,12 +83,12 @@ function CheckoutContent() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          themeSlug: selectedTheme.slug,
+          themeSlug: checkoutTheme.slug,
           customerName: name.trim(),
           customerEmail: email.trim().toLowerCase(),
           kidName: kidName.trim(),
           kidAge: Number(kidAge) || 1,
-          provider: 'RAZORPAY',
+          provider: currency === 'USD' ? 'STRIPE' : 'RAZORPAY',
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -94,8 +112,8 @@ function CheckoutContent() {
     <Box sx={{ minHeight: '100dvh', bgcolor: '#fdf8f5' }}>
       <ShowcaseNavbar />
       <MarketingBreadcrumb
-        items={[{ label: 'Home', href: '/' }, { label: 'Birthday Themes', href: '/theme' }, ...(selectedTheme ? [{ label: selectedTheme.name, href: `/themes/${selectedTheme.slug}` }] : []), { label: 'Checkout' }]}
-        backHref={selectedTheme ? `/themes/${selectedTheme.slug}` : '/theme'}
+        items={[{ label: 'Home', href: '/' }, { label: 'Birthday Themes', href: '/theme' }, ...(checkoutTheme ? [{ label: checkoutTheme.name, href: `/themes/${checkoutTheme.slug}` }] : []), { label: 'Checkout' }]}
+        backHref={checkoutTheme ? `/themes/${checkoutTheme.slug}` : '/theme'}
         backLabel="Back to Theme"
       />
       <Box sx={{ py: { xs: 3, md: 6 }, px: { xs: 2, sm: 3 } }}>
@@ -118,14 +136,33 @@ function CheckoutContent() {
                   {error && <Alert severity="error">{error}</Alert>}
 
                   <Box sx={{ p: 2, borderRadius: 3, bgcolor: '#faf5f8', border: '1px solid #f0dbe7' }}>
-                    <Stack direction="row" justifyContent="space-between" alignItems="center">
-                      <Box>
-                        <Typography fontWeight={800} color="#382344">{themeName}</Typography>
-                        <Typography variant="caption" color="text.secondary">Full access • Instant publish</Typography>
-                      </Box>
-                      <Typography variant="h6" fontWeight={900} color="#ad1457">
-                        ₹{amount}
-                      </Typography>
+                    <Stack spacing={1.5}>
+                      <Stack direction="row" justifyContent="space-between" alignItems="center" gap={1}>
+                        <Box>
+                          <Typography fontWeight={800} color="#382344">{themeName}</Typography>
+                          <Typography variant="caption" color="text.secondary">Full access • Instant publish</Typography>
+                        </Box>
+                        <Typography component="div" sx={{ textAlign: 'right' }}>
+                          <Typography component="span" variant="h6" fontWeight={900} color="#ad1457">
+                            {currency === 'USD' ? `$${checkoutTheme?.priceUsd || 49}` : `₹${checkoutTheme?.priceInr || 4999}`}
+                          </Typography>
+                          <Typography component="span" variant="body2" fontWeight={800} color="text.secondary">
+                            {' / '}{currency === 'USD' ? `₹${checkoutTheme?.priceInr || 4999}` : `$${checkoutTheme?.priceUsd || 49}`}
+                          </Typography>
+                        </Typography>
+                      </Stack>
+
+                      <ToggleButtonGroup
+                        value={currency}
+                        exclusive
+                        onChange={(_, value) => value && setCurrency(value)}
+                        fullWidth
+                        aria-label="Payment currency"
+                        sx={{ '& .MuiToggleButton-root': { borderRadius: '12px !important', py: 0.75, textTransform: 'none', fontWeight: 800 } }}
+                      >
+                        <ToggleButton value="USD">$49 USD</ToggleButton>
+                        <ToggleButton value="INR">₹4,999 INR</ToggleButton>
+                      </ToggleButtonGroup>
                     </Stack>
                   </Box>
 
@@ -183,24 +220,26 @@ function CheckoutContent() {
                     ))}
                   </Stack>
 
-                  <Button
-                    variant="contained"
-                    size="large"
-                    fullWidth
-                    disabled={loading}
-                    onClick={handlePay}
-                    startIcon={loading ? <CircularProgress size={18} color="inherit" /> : <LockOutlinedIcon />}
-                    sx={{
-                      mt: 1,
-                      py: 1.5,
-                      borderRadius: 999,
-                      fontWeight: 800,
-                      bgcolor: '#ad1457',
-                      '&:hover': { bgcolor: '#880e4f' },
-                    }}
-                  >
-                    {loading ? 'Processing...' : `Pay ₹${amount} & Publish`}
-                  </Button>
+                  <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.25}>
+                    <Button
+                      variant="contained"
+                      size="large"
+                      fullWidth
+                      disabled={loading}
+                      onClick={handlePay}
+                      startIcon={loading ? <CircularProgress size={18} color="inherit" /> : <LockOutlinedIcon />}
+                      sx={{
+                        mt: 1,
+                        py: 1.5,
+                        borderRadius: 999,
+                        fontWeight: 800,
+                        bgcolor: '#ad1457',
+                        '&:hover': { bgcolor: '#880e4f' },
+                      }}
+                    >
+                      {loading ? 'Processing...' : `Pay ${currency === 'USD' ? `$${checkoutTheme?.priceUsd || 49}` : `₹${checkoutTheme?.priceInr || 4999}`} & Publish`}
+                    </Button>
+                  </Stack>
                 </Stack>
               </CardContent>
             </Card>
