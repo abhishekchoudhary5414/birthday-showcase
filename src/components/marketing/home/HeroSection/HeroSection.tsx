@@ -517,10 +517,7 @@ const HeroSection: React.FC<BirthdayHeroProps> = ({
                     style={{ left: `${s.left}%`, top: `${s.top}%`, background: s.color, transform: `rotate(${s.rotate}deg)` }}
                   />
                 ))}
-                <span className={styles.ageBadge}>
-                  <small>turning</small>
-                  {age}
-                </span>
+
               </div>
 
               {/* Plate */}

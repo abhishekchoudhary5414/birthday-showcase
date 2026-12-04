@@ -1,82 +1,96 @@
 import React from 'react';
 import Link from 'next/link';
-import { Box, Button, Container, Stack, Typography } from '@mui/material';
-import CakeIcon from '@mui/icons-material/Cake';
-import CelebrationIcon from '@mui/icons-material/Celebration';
+import CakeRoundedIcon from '@mui/icons-material/CakeRounded';
+import CelebrationRoundedIcon from '@mui/icons-material/CelebrationRounded';
+import StarRoundedIcon from '@mui/icons-material/StarRounded';
+import FavoriteRoundedIcon from '@mui/icons-material/FavoriteRounded';
+import AutoAwesomeRoundedIcon from '@mui/icons-material/AutoAwesomeRounded';
+import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded';
+import KeyboardArrowUpRoundedIcon from '@mui/icons-material/KeyboardArrowUpRounded';
 import styles from './FooterSection.module.css';
+
+const EXPLORE_LINKS = [
+  { label: 'Themes', href: '/#themes' },
+  { label: 'Features', href: '/#features' },
+  { label: 'How it works', href: '/#how-it-works' },
+];
+
+const SUPPORT_LINKS = [
+  { label: 'FAQ', href: '/#faq' },
+  { label: 'Live demo', href: '/preview/panda-theme' },
+  { label: 'Admin login', href: '/admin/login' },
+];
 
 export function FooterSection() {
   return (
-    <Box component="footer" className={styles.footer}>
-      <Container maxWidth="lg" sx={{ position: 'relative', zIndex: 1 }}>
-        <Box className={styles.grid}>
-          <Box>
-            <Stack direction="row" spacing={1.25} alignItems="center" mb={2.5}>
-              <Box className={styles.brandBadge}>
-                <CakeIcon />
-              </Box>
-              <Typography sx={{ fontFamily: 'var(--font-fredoka), Fredoka, sans-serif', fontWeight: 800, fontSize: '1.25rem' }}>
-                BirthdayShowcase
-              </Typography>
-            </Stack>
-            <Typography sx={{ maxWidth: 430, color: 'rgba(255,255,255,.68)', lineHeight: 1.75, mb: 3 }}>
-              Create a beautiful birthday website with treasured photos, heartfelt wishes, RSVP updates, a gift wish list, countdown, music, and interactive moments—all personalized for the person you love.
-            </Typography>
-            <Button
-              component={Link}
-              href="/#themes"
-              variant="contained"
-              size="large"
-              startIcon={<CelebrationIcon />}
-              sx={{ borderRadius: 99, px: 3, py: 1.25, bgcolor: '#ec4899', '&:hover': { bgcolor: '#db2777' } }}
-            >
-              Find a birthday theme
-            </Button>
-          </Box>
+    <footer className={styles.footer}>
+      <span className={`${styles.ring} ${styles.ringOne}`} aria-hidden="true" />
+      <span className={`${styles.ring} ${styles.ringTwo}`} aria-hidden="true" />
+      <StarRoundedIcon className={`${styles.float} ${styles.floatStar}`} aria-hidden="true" />
+      <FavoriteRoundedIcon className={`${styles.float} ${styles.floatHeart}`} aria-hidden="true" />
+      <AutoAwesomeRoundedIcon className={`${styles.float} ${styles.floatSpark}`} aria-hidden="true" />
 
-          <Stack spacing={1.5}>
-            <Typography sx={{ fontFamily: 'var(--font-fredoka), Fredoka, sans-serif', fontWeight: 800, mb: 0.5 }}>
-              Explore
-            </Typography>
-            {[
-              ['Themes', '/#themes'],
-              ['Features', '/#features'],
-              ['How it works', '/#how-it-works'],
-            ].map(([label, href]) => (
-              <Link key={href} href={href} className={styles.link}>
-                {label}
-              </Link>
-            ))}
-          </Stack>
-
-          <Stack spacing={1.5}>
-            <Typography sx={{ fontFamily: 'var(--font-fredoka), Fredoka, sans-serif', fontWeight: 800, mb: 0.5 }}>
-              Support
-            </Typography>
-            {[
-              ['FAQ', '/#faq'],
-              ['Live demo', '/preview/panda-theme'],
-              ['Admin login', '/admin/login'],
-            ].map(([label, href]) => (
-              <Link key={href} href={href} className={styles.link}>
-                {label}
-              </Link>
-            ))}
-          </Stack>
-        </Box>
-
-        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} justifyContent="space-between" alignItems="center" className={styles.bottomBar}>
-          <Typography variant="caption" sx={{ color: 'rgba(255,255,255,.52)' }}>
-            © {new Date().getFullYear()} BirthdayShowcase. All rights reserved.
-          </Typography>
-          <Typography variant="caption" sx={{ color: 'rgba(255,255,255,.52)' }}>
-            Made for families, birthdays &amp; unforgettable moments •{' '}
-            <Link href="/blog" style={{ color: '#c7d2fe', textDecoration: 'underline' }}>
-              Read our Blog
+      <div className={styles.container}>
+        <div className={styles.grid}>
+          {/* ───────── Brand ───────── */}
+          <div className={styles.brand}>
+            <Link href="/" className={styles.brandRow} aria-label="BirthdayShowcase home">
+              <span className={styles.brandBadge} aria-hidden="true"><CakeRoundedIcon /></span>
+              <span className={styles.brandName}>BirthdayShowcase</span>
             </Link>
-          </Typography>
-        </Stack>
-      </Container>
-    </Box>
+
+            <p className={styles.about}>
+              Create a beautiful birthday website with treasured photos, heartfelt wishes, RSVP
+              updates, a gift wish list, countdown, music, and interactive moments—all personalized
+              for the person you love.
+            </p>
+
+            <Link href="/#themes" className={styles.cta}>
+              <CelebrationRoundedIcon aria-hidden="true" />
+              Find a birthday theme
+              <ArrowForwardRoundedIcon className={styles.ctaArrow} aria-hidden="true" />
+            </Link>
+          </div>
+
+          {/* ───────── Explore ───────── */}
+          <nav className={styles.column} aria-label="Explore">
+            <h2 className={styles.columnTitle}>Explore</h2>
+            <ul className={styles.linkList}>
+              {EXPLORE_LINKS.map((item) => (
+                <li key={item.href}>
+                  <Link href={item.href} className={styles.link}>{item.label}</Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          {/* ───────── Support ───────── */}
+          <nav className={styles.column} aria-label="Support">
+            <h2 className={styles.columnTitle}>Support</h2>
+            <ul className={styles.linkList}>
+              {SUPPORT_LINKS.map((item) => (
+                <li key={item.href}>
+                  <Link href={item.href} className={styles.link}>{item.label}</Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
+
+        {/* ───────── Bottom bar ───────── */}
+        <div className={styles.bottomBar}>
+          <p className={styles.copy}>© {new Date().getFullYear()} BirthdayShowcase. All rights reserved.</p>
+
+          <p className={styles.made}>
+            Made for families, birthdays &amp; unforgettable moments •{' '}
+            <Link href="/blog" className={styles.blogLink}>Read our Blog</Link>
+          </p>
+
+          <a href="#top" className={styles.toTop} aria-label="Back to top">
+            <KeyboardArrowUpRoundedIcon />
+          </a>
+        </div>
+      </div>
+    </footer>
   );
 }
