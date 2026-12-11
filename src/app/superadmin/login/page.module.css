@@ -1,0 +1,341 @@
+.page {
+    --plum: #3b1648;
+    --raspberry: #c2255c;
+    --marigold: #ffb627;
+    --teal: #0b7274;
+    --icing: #fff6fa;
+    --muted: #6e5a76;
+
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 16px;
+    font-family: var(--font-body), system-ui, sans-serif;
+    color: var(--plum);
+    background-color: var(--icing);
+    /* confetti */
+    background-image:
+        radial-gradient(circle, var(--marigold) 4px, transparent 5px),
+        radial-gradient(circle, var(--raspberry) 3px, transparent 4px),
+        radial-gradient(circle, var(--teal) 3px, transparent 4px);
+    background-size: 130px 130px, 170px 170px, 210px 210px;
+    background-position: 10px 20px, 70px 90px, 140px 40px;
+}
+
+.page *,
+.page *::before,
+.page *::after {
+    box-sizing: border-box;
+}
+
+.card {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+    max-width: 880px;
+    overflow: hidden;
+    background: #fff;
+    border-radius: 28px;
+    box-shadow: 0 24px 60px rgba(59, 22, 72, 0.22);
+}
+
+/* Left: party panel */
+.party {
+    display: flex;
+    flex-direction: column;
+    padding: 40px;
+    background: var(--plum);
+    color: var(--icing);
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--marigold);
+    font-weight: 700;
+}
+
+.headline {
+    margin: 32px 0 12px;
+    font-family: var(--font-display), system-ui, sans-serif;
+    font-size: 2.4rem;
+    font-weight: 600;
+    line-height: 1.1;
+}
+
+.intro {
+    margin: 0;
+    max-width: 34ch;
+    line-height: 1.6;
+    opacity: 0.85;
+}
+
+/* Cake */
+.cake {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: auto;
+    padding-top: 48px;
+}
+
+.candles {
+    display: flex;
+    gap: 22px;
+}
+
+.candle {
+    position: relative;
+    width: 8px;
+    height: 36px;
+    border-radius: 3px;
+    background: repeating-linear-gradient(45deg, #fff 0 5px, var(--teal) 5px 10px);
+}
+
+.candle::after {
+    content: '';
+    position: absolute;
+    left: -3px;
+    bottom: calc(100% + 4px);
+    width: 14px;
+    height: 20px;
+    border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%;
+    background: var(--marigold);
+    box-shadow: 0 0 18px 6px rgba(255, 182, 39, 0.45);
+    opacity: 0;
+    transform: scale(0.2);
+    transform-origin: bottom;
+    transition: opacity 0.25s, transform 0.25s;
+}
+
+.lit::after {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.tierTop,
+.tierBottom {
+    height: 54px;
+    border-radius: 14px 14px 0 0;
+}
+
+.tierTop {
+    width: 190px;
+    background:
+        radial-gradient(circle at 12px 0, var(--icing) 12px, transparent 13px) 0 0 / 24px 100% repeat-x,
+        var(--raspberry);
+}
+
+.tierBottom {
+    width: 260px;
+    background:
+        radial-gradient(circle at 13px 0, var(--icing) 12px, transparent 13px) 0 0 / 26px 100% repeat-x,
+        var(--teal);
+}
+
+.plate {
+    width: 290px;
+    max-width: 100%;
+    height: 10px;
+    border-radius: 10px;
+    background: var(--marigold);
+}
+
+/* Right: form */
+.panel {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 48px 40px;
+}
+
+.badge {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: #ffe3ee;
+    color: var(--raspberry);
+}
+
+.title {
+    margin: 16px 0 24px;
+    font-family: var(--font-display), system-ui, sans-serif;
+    font-size: 1.7rem;
+    font-weight: 600;
+}
+
+.alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 18px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    font-size: 0.92rem;
+}
+
+.alert svg {
+    flex-shrink: 0;
+}
+
+.alertError {
+    background: #fdecee;
+    color: #9b1c31;
+}
+
+.alertSuccess {
+    background: #e5f6ee;
+    color: #0f6b45;
+}
+
+.form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.label {
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
+.control {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 14px;
+    border: 2px solid #eadbe7;
+    border-radius: 14px;
+    color: var(--muted);
+    transition: border-color 0.2s;
+}
+
+.control:focus-within {
+    border-color: var(--raspberry);
+}
+
+.control input {
+    flex: 1;
+    min-width: 0;
+    padding: 13px 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    font: inherit;
+    color: var(--plum);
+}
+
+.toggle,
+.link {
+    border: 0;
+    background: none;
+    cursor: pointer;
+    font: inherit;
+    color: var(--muted);
+}
+
+.toggle {
+    display: flex;
+    padding: 4px;
+}
+
+.submit {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 14px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--raspberry);
+    color: #fff;
+    font-family: var(--font-display), system-ui, sans-serif;
+    font-size: 1.05rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.submit:hover:not(:disabled) {
+    background: #a51d4d;
+}
+
+.submit:disabled {
+    opacity: 0.7;
+    cursor: wait;
+}
+
+.link {
+    display: inline-flex;
+    align-self: center;
+    align-items: center;
+    gap: 6px;
+    font-weight: 700;
+}
+
+.link:hover {
+    color: var(--raspberry);
+}
+
+.submit:focus-visible,
+.link:focus-visible,
+.toggle:focus-visible {
+    outline: 3px solid var(--marigold);
+    outline-offset: 2px;
+}
+
+.spin {
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (max-width: 760px) {
+    .card {
+        grid-template-columns: 1fr;
+        max-width: 440px;
+    }
+
+    .party {
+        padding: 28px 24px 0;
+    }
+
+    .headline {
+        margin-top: 20px;
+        font-size: 1.8rem;
+    }
+
+    .cake {
+        padding-top: 36px;
+    }
+
+    .panel {
+        padding: 28px 24px 32px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .candle::after,
+    .control,
+    .submit {
+        transition: none;
+    }
+
+    .spin {
+        animation-duration: 2s;
+    }
+}
