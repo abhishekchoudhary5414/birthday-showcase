@@ -75,6 +75,7 @@ export default async function SuperAdminDashboardPage() {
       email: String(m.email || ''),
       phone: String(m.phone || ''),
       message: String(m.message || ''),
+      status: String(m.status || 'NEW'),
       createdAt: e.createdAt.toISOString(),
     };
   });

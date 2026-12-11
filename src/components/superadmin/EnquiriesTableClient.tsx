@@ -26,10 +26,23 @@ export interface EnquiryRow {
   email: string;
   phone: string;
   message: string;
+  status?: string;
   createdAt: string;
 }
 
+const STATUS_OPTIONS = ['NEW', 'CONTACTED', 'CONVERTED', 'CLOSED'] as const;
+
 export function EnquiriesTableClient({ enquiries }: { enquiries: EnquiryRow[] }) {
+  const [statuses, setStatuses] = useState<Record<string, string>>({});
+
+  const handleStatusChange = async (id: string, nextStatus: string) => {
+    setStatuses((prev) => ({ ...prev, [id]: nextStatus }));
+    await fetch('/api/enquiries', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id, status: nextStatus }),
+    }).catch(() => {});
+  };
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState<number>(10);
@@ -85,6 +98,7 @@ export function EnquiriesTableClient({ enquiries }: { enquiries: EnquiryRow[] })
                 <TableCell>Email</TableCell>
                 <TableCell>Phone</TableCell>
                 <TableCell>Message</TableCell>
+                <TableCell>Status</TableCell>
                 <TableCell>Date</TableCell>
                 <TableCell align="right">Actions</TableCell>
               </TableRow>
@@ -97,6 +111,28 @@ export function EnquiriesTableClient({ enquiries }: { enquiries: EnquiryRow[] })
                   <TableCell>{e.email || '—'}</TableCell>
                   <TableCell>{e.phone ? (e.phone.trim().startsWith('+') ? e.phone : `+91 ${e.phone}`) : '—'}</TableCell>
                   <TableCell>{e.message || '—'}</TableCell>
+                  <TableCell>
+                    <select
+                      value={statuses[e.id] ?? e.status ?? 'NEW'}
+                      onChange={(ev) => handleStatusChange(e.id, ev.target.value)}
+                      style={{
+                        padding: '5px 10px',
+                        borderRadius: 8,
+                        border: '1px solid #cbd5e1',
+                        fontSize: '0.78rem',
+                        fontWeight: 700,
+                        backgroundColor: '#fff',
+                        color: '#0f172a',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      {STATUS_OPTIONS.map((opt) => (
+                        <option key={opt} value={opt}>
+                          {opt}
+                        </option>
+                      ))}
+                    </select>
+                  </TableCell>
                   <TableCell>{new Date(e.createdAt).toLocaleDateString()}</TableCell>
                   <TableCell align="right">
                     <Stack direction="row" spacing={0.5} justifyContent="flex-end">

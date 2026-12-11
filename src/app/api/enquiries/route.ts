@@ -43,3 +43,35 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Failed to submit enquiry' }, { status: 500 });
   }
 }
+
+export async function PATCH(req: NextRequest) {
+  try {
+    const body = await req.json();
+    const id = typeof body?.id === 'string' ? body.id : '';
+    const status = typeof body?.status === 'string' ? body.status : '';
+    if (!id || !status) {
+      return NextResponse.json({ error: 'id and status are required' }, { status: 400 });
+    }
+
+    const existing = await prisma.activityLog.findUnique({ where: { id } });
+    if (!existing) {
+      return NextResponse.json({ error: 'Enquiry not found' }, { status: 404 });
+    }
+
+    const details = (existing.details as Record<string, unknown>) || {};
+    await prisma.activityLog.update({
+      where: { id },
+      data: {
+        details: {
+          ...details,
+          status,
+        },
+      },
+    });
+
+    return NextResponse.json({ ok: true, status });
+  } catch (err) {
+    console.error('Enquiry status update error:', err);
+    return NextResponse.json({ error: 'Failed to update status' }, { status: 500 });
+  }
+}
